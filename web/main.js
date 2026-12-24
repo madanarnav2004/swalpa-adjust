@@ -1,0 +1,337 @@
+import './style.css'
+import book from '../content/book.json'
+import { speak, hear, improvise } from './voice.js'
+import { beats, replies, record, fill } from './engine.js'
+import { makeStage } from './stage.js'
+
+const actions = import.meta.glob('./gags/*.js', { eager: true })
+const chapter = book.chapters.find((c) => c.id === 'auto')
+const ui = book.ui
+const $ = (selector) => document.querySelector(selector)
+const text = (selector, value) => {
+  $(selector).textContent = value
+}
+const phase = (name) => {
+  $('#game').dataset.phase = name
+}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const stats = $('#stats')
+stats.hidden = !new URLSearchParams(location.search).has('perf')
+document.title = chapter.title + ' · ' + ui.title
+
+let stage,
+  sound = true,
+  recording,
+  exercise = false,
+  scores = [],
+  index = 0,
+  question
+let action = null,
+  transition = false,
+  visit = 0,
+  last = 0,
+  elapsed = 0
+let frames = 0,
+  sample = 0,
+  slow = 0,
+  peakCalls = 0,
+  peakTriangles = 0
+
+function measure() {
+  const w = $('#game').clientWidth,
+    h = $('#game').clientHeight
+  const wide = matchMedia('(max-height:520px) and (orientation:landscape)').matches
+  const above = $('#bubble').getBoundingClientRect().bottom + (wide ? 4 : 16)
+  const below = $('#answers').offsetHeight
+  stage.resize(w, h, above, wide ? 6 : below)
+  $('#game').style.setProperty('--panel', ($('#reaction').offsetHeight || below) + 'px')
+}
+
+function stopSound() {
+  recording?.pause()
+  recording = null
+}
+function replay() {
+  if (sound) recording = speak(chapter, question)
+}
+function volume(value) {
+  sound = value
+  $('#volume').setAttribute('aria-pressed', String(sound))
+  if (!sound) stopSound()
+  else if ($('#game').dataset.phase === 'question') replay()
+}
+
+function showHint(enabled) {
+  $('#lesson').hidden = !enabled
+  $('#choices').hidden = enabled
+  if (enabled) $('#hideHint').focus({ preventScroll: true })
+  else $('#options button')?.focus({ preventScroll: true })
+}
+function makeReplies(options) {
+  $('#options').replaceChildren(
+    ...options.map((reply) => {
+      const button = document.createElement('button')
+      button.textContent = reply.said || ui.silent
+      button.onclick = () => answer(reply)
+      return button
+    }),
+  )
+}
+
+async function ask(nextIndex, wrong = false) {
+  const here = ++visit
+  index = nextIndex
+  question = chapter.moments[index]
+  action = null
+  $('#card').close()
+  $('#lesson').hidden = true
+  $('#choices').hidden = false
+  $('#reaction').hidden = true
+  $('#hint').hidden = exercise
+  $('#payoff').classList.add('waiting')
+  $('#payoff').inert = true
+  text(
+    '#back span',
+    fill(ui.count, {
+      title: exercise ? ui.review : chapter.title,
+      step: index + 1,
+      total: chapter.moments.length,
+    }),
+  )
+  text('#kannada', question.they.kannada)
+  text('#roman', question.they.roman)
+  text('#meaning', question.they.english)
+  text('#lesson strong', question.you.roman)
+  text('#translation', question.you.english)
+  text('#prompt', wrong ? ui.again : ui.tap)
+  const options = replies(chapter, question)
+  // Recall swaps the order as well as hiding the hint.
+  if (exercise) options.unshift(options.splice(2, 1)[0])
+  makeReplies(options)
+  stage.reset(question)
+  phase('question')
+  measure()
+  stage.idle(elapsed, 0, reduced.matches)
+  stage.render()
+  replay()
+  const said = await hear(chapter, question)
+  if (!said || visit !== here || action) return
+  const known = options.find((item) => item.said === said)
+  const reply = known || { id: 'other', said, outcome: await improvise(chapter, question, said) }
+  if (visit === here) answer(reply)
+}
+
+async function change(index, wrong = false) {
+  if (transition) return
+  transition = true
+  $('#answers').inert = true
+  stopSound()
+  $('#card').close()
+  action = null
+  phase('wipe')
+  if (!reduced.matches) {
+    const curtain = $('#curtain')
+    const pos = (n) => ({ transform: 'translateX(' + n + '%) skewX(-8deg)' })
+    const cover = curtain.animate([pos(-130), pos(0)], {
+      duration: 210,
+      easing: 'ease-out',
+      fill: 'forwards',
+    })
+    await cover.finished
+    ask(index, wrong)
+    const uncover = curtain.animate([pos(0), pos(130)], {
+      duration: 240,
+      delay: 88,
+      easing: 'ease-in',
+      fill: 'both',
+    })
+    await uncover.finished
+    cover.cancel()
+    uncover.cancel()
+  } else ask(index, wrong)
+  transition = false
+  $('#answers').inert = false
+}
+
+function answer(reply) {
+  if (action || transition || $('#game').dataset.phase !== 'question') return
+  stopSound()
+  phase('play')
+  record(scores, index, reply)
+  const { outcome, id } = reply
+  const gag = actions['./gags/' + outcome.gag + '.js']
+  action = {
+    gag,
+    outcome,
+    time: 0,
+    beats: beats(gag.duration),
+    held: false,
+    revealed: false,
+    done: false,
+  }
+  text('#reaction h1', outcome.headline)
+  text('#line', outcome.punchline)
+  text('#correct', fill(ui.missed, { line: question.you.roman }))
+  $('#correct').hidden = id === 'right' || exercise
+  text('#next', index + 1 === chapter.moments.length ? ui.result : ui.next)
+  text('#again', id === 'right' ? ui.wrong : ui.retry)
+  $('#again').onclick = () => change(index, id === 'right')
+}
+
+function tick(a, dt) {
+  a.time += dt
+  if (!a.held) {
+    stage.reaction(a.gag, a.outcome, Math.min(a.time, a.beats.hold), reduced.matches)
+    a.held = a.time >= a.beats.hold
+  }
+  if (!a.revealed && a.time >= a.beats.headline) {
+    a.revealed = true
+    phase('result')
+    $('#reaction').hidden = false
+    $('#game').style.setProperty('--panel', $('#reaction').offsetHeight + 'px')
+  }
+  if (!a.done && a.time >= a.beats.payoff) {
+    a.done = true
+    $('#payoff').classList.remove('waiting')
+    $('#payoff').inert = false
+    $('#next').focus({ preventScroll: true })
+  }
+}
+function draw(dt) {
+  const { calls, triangles } = stage.render()
+  frames++
+  sample += dt
+  peakCalls = Math.max(peakCalls, calls)
+  peakTriangles = Math.max(peakTriangles, triangles)
+  if (sample >= 1) {
+    const fps = Math.round(frames / sample)
+    if (!stats.hidden)
+      stats.textContent = fps + ' fps · ' + peakCalls + ' calls · ' + peakTriangles + ' tris'
+    slow = fps < 34 ? slow + 1 : 0
+    if (slow >= 2) {
+      stage.conserve()
+      slow = 0
+    }
+    sample = frames = 0
+  }
+}
+function frame(now) {
+  const dt = last ? (now - last) / 1000 : 0
+  last = now
+  if (!document.hidden && !transition) {
+    const playing = action && !action.held
+    if (action && !action.done) tick(action, Math.min(0.08, dt))
+    if (!action && !reduced.matches) {
+      elapsed += dt
+      const mouth = recording?.mouth() || 0
+      stage.idle(elapsed, mouth, false)
+    }
+    if (playing || (!action && !reduced.matches)) draw(dt)
+  }
+  requestAnimationFrame(frame)
+}
+
+function report() {
+  phase('card')
+  const rows = scores.map(({ said, outcome }, i) => {
+    const row = document.createElement('tr')
+    const prompt = document.createElement('b')
+    prompt.textContent = chapter.moments[i].they.roman
+    row.insertCell().append(prompt, '“' + (said || ui.silenceSaid) + '”')
+    row.insertCell().textContent = outcome.mark || ui.silenceMark
+    return row
+  })
+  $('#card tbody').replaceChildren(...rows)
+  $('#card textarea').hidden = true
+  text('#share', ui.copy)
+  $('#card').showModal()
+}
+async function copyCard() {
+  const card = [
+    $('.school').innerText,
+    ui.congrats,
+    $('#summary').innerText,
+    $('table').innerText,
+    ui.remark,
+  ].join('\n')
+  try {
+    await navigator.clipboard.writeText(card)
+    text('#share', ui.copied)
+  } catch {
+    const area = $('#card textarea')
+    area.value = card
+    area.hidden = false
+    area.select()
+  }
+}
+
+function setup() {
+  text('#hint', ui.hint)
+  text('#teach', ui.teach)
+  text('#hideHint', ui.hide)
+  text('.school b', ui.school)
+  text('.school span', chapter.title)
+  text('#congrats', ui.congrats)
+  text('#summary', chapter.done + ' ' + chapter.but)
+  text('#remark', ui.remark)
+  text('#restart', ui.restart)
+  text('#review', ui.review)
+  text('#curtain', ui.wipe)
+  $('#volume').ariaLabel = ui.sound
+  $('#bubble').title = ui.replay
+  $('#back').title = ui.back
+  $('#volume').onclick = () => volume(!sound)
+  $('#bubble').onclick = () => volume(true)
+  $('#hint').onclick = () => showHint(true)
+  $('#hideHint').onclick = () => showHint(false)
+  $('#next').onclick = () => (index + 1 < chapter.moments.length ? change(index + 1) : report())
+  $('#share').onclick = copyCard
+  $('#back').onclick = $('#restart').onclick = () => {
+    exercise = false
+    scores = []
+    change(0)
+  }
+  $('#review').onclick = () => {
+    exercise = true
+    scores = []
+    change(0)
+  }
+  $('#card').onclose = () => {
+    if ($('#game').dataset.phase === 'card') phase('result')
+  }
+  window.addEventListener('resize', () => {
+    measure()
+    stage.render()
+  })
+  document.addEventListener('visibilitychange', () => {
+    last = 0
+    if (document.hidden) stopSound()
+  })
+  $('#world').addEventListener('webglcontextrestored', () => {
+    measure()
+    stage.render()
+  })
+}
+
+async function start() {
+  text('#loader p', chapter.title)
+  try {
+    stage = await makeStage($('#world'), chapter.set)
+    setup()
+    await ask(0)
+    $('#loader').hidden = true
+    requestAnimationFrame(frame)
+    document.fonts.ready.then(() => {
+      measure()
+      stage.render()
+    })
+  } catch (error) {
+    console.error(error)
+    text('#loader p', error.message.includes('WebGL') ? ui.unsupported : ui.failed)
+    const retry = $('#loader button')
+    retry.hidden = false
+    retry.textContent = ui.retry
+    retry.onclick = () => location.reload()
+  }
+}
+start()

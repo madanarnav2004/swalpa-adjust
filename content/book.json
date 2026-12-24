@@ -59,6 +59,15 @@
       "punchline": "Four autos. They don’t know each other. They just agree.",
       "mark": "0/10",
       "said": "Koramangala?"
+     },
+     "scene": {
+      "rain": false,
+      "fare": 300,
+      "choices": [
+       "wrong",
+       "right",
+       "english"
+      ]
      }
     },
     {
@@ -78,14 +87,16 @@
       "gag": "drop",
       "headline": "₹300 → ₹180",
       "punchline": "He’s hurt. He’s also still making a profit.",
-      "mark": "8/10"
+      "mark": "8/10",
+      "fare": 180
      },
      "wrong": {
       "gag": "rise",
       "headline": "₹300 → ₹900",
       "punchline": "You asked him to increase it. He’s calling his wife.",
       "mark": "−3/10",
-      "said": "Jaasti maadi, guru"
+      "said": "Jaasti maadi, guru",
+      "fare": 900
      },
      "english": {
       "gag": "app",
@@ -93,6 +104,15 @@
       "punchline": "The app says ₹140. The app also says nobody is coming.",
       "mark": "1/10",
       "said": "But the app says ₹140"
+     },
+     "scene": {
+      "rain": false,
+      "fare": 300,
+      "choices": [
+       "right",
+       "wrong",
+       "english"
+      ]
      }
     },
     {
@@ -112,14 +132,16 @@
       "gag": "deal",
       "headline": "Get in",
       "punchline": "₹20 off, in the rain. This is how legends start.",
-      "mark": "10/10"
+      "mark": "10/10",
+      "fare": 220
      },
      "wrong": {
       "gag": "dance",
       "headline": "He danced",
       "punchline": "You said dance. Choreography is ₹50 extra.",
       "mark": "7/10",
-      "said": "Swalpa dance maadi"
+      "said": "Swalpa dance maadi",
+      "fare": 290
      },
      "english": {
       "gag": "walk",
@@ -127,9 +149,38 @@
       "punchline": "Auto: 1 hr 57. Walking: 1 hr 58. Nobody wins.",
       "mark": "3/10",
       "said": "Fine, I’ll walk"
+     },
+     "scene": {
+      "rain": true,
+      "fare": 240,
+      "choices": [
+       "wrong",
+       "right",
+       "english"
+      ]
      }
     }
-   ]
+   ],
+   "set": {
+    "visor": "THIS IS NOT AIRPLANE",
+    "side": "NOT AIRPLANE",
+    "shops": [
+     "PG FOR GENTS",
+     "TO-LET",
+     "BAKERY",
+     "TO-LET",
+     "PG FOR GENTS"
+    ],
+    "phone": {
+     "title": "AUTO APP",
+     "price": "₹140",
+     "status": "Cancelled",
+     "detail": [
+      "Raju",
+      "didn’t like your location"
+     ]
+    }
+   }
   },
   {
    "id": "darshini",
@@ -2544,5 +2595,37 @@
     }
    }
   ]
+ },
+ "ui": {
+  "title": "Swalpa Adjust",
+  "school": "Swalpa Adjust Public School",
+  "congrats": "Congratulations!",
+  "remark": "Remark: Tries hard. Should try less.",
+  "copy": "Copy my report card",
+  "copied": "Copied!",
+  "tap": "Fine. Tap what you’d say.",
+  "teach": "Say it out loud",
+  "again": "Go on. Say it wrong.",
+  "hint": "Show hint",
+  "hide": "Tap an answer",
+  "silent": "Say nothing",
+  "missed": "Next time: “{line}”",
+  "retry": "Try again",
+  "wrong": "Say it wrong",
+  "next": "Next",
+  "result": "Report card",
+  "restart": "Play again",
+  "sound": "Sound",
+  "replay": "Hear again",
+  "back": "Restart chapter",
+  "loading": "Auto Basics",
+  "unsupported": "This street needs WebGL 2. Open it in a recent version of Safari or Chrome.",
+  "failed": "The street didn’t load. Check your connection and try again.",
+  "count": "{title} · {step} of {total}",
+  "silenceMark": "0/10",
+  "silenceSaid": "…",
+  "wipe": "THIS IS NOT AIRPLANE",
+  "review": "Final round",
+  "complete": "See report card"
  }
 }

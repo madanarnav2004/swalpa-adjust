@@ -1,0 +1,96 @@
+import * as THREE from 'three'
+import { group, place, model, sign, pool } from './library.js'
+import { actor } from './actor.js'
+
+function digits(ctx, write, w, h, fare = 0) {
+  const segments = [
+    'abcdef',
+    'bc',
+    'abdeg',
+    'abcdg',
+    'bcfg',
+    'acdfg',
+    'acdefg',
+    'abc',
+    'abcdefg',
+    'abcdfg',
+  ]
+  ctx.fillStyle = '#180f19'
+  ctx.fillRect(0, 0, w, h)
+  for (const [i, digit] of [...String(fare).padStart(3, '0')].entries()) {
+    ctx.save()
+    ctx.translate(60 + i * 139, 4)
+    const strips = [
+      [12, 10, 89, 17],
+      [95, 23, 17, 69],
+      [95, 105, 17, 69],
+      [12, 170, 89, 17],
+      [2, 105, 17, 69],
+      [2, 23, 17, 69],
+      [12, 90, 89, 17],
+    ]
+    strips.forEach((rect, index) => {
+      const on = segments[digit].includes('abcdefg'[index])
+      ctx.fillStyle = on ? '#ff6441' : '#351a23'
+      ctx.shadowBlur = on ? 12 : 0
+      ctx.shadowColor = '#fd3023'
+      ctx.fillRect(...rect)
+    })
+    ctx.restore()
+  }
+}
+
+export function auto(parent, style, copy) {
+  const p = model('auto')
+  const base = group(parent)
+  const shade = pool(base, 4.53, 2.18, 0x201329, 0.84)
+  shade.position.set(-0.08, 0.014, 0)
+  const shell = place(base, p.shell)
+  const wheels = place(base, p.tyres)
+  const garland = place(shell, p.flowers, 1.155, 1.965, 0)
+  const driver = actor(shell, style)
+  driver.hip.position.set(0.127, 0.852, 0)
+  driver.hip.rotation.y = Math.PI / 2
+  driver.hip.scale.setScalar(0.846)
+  const badge = sign(1.395, 0.181, (_, write, w, h) => write(copy.visor, h * 0.56, 55, '#381717', 0.95))
+  place(shell, badge, 1.312, 2.084, 0).rotation.y = Math.PI / 2
+  const side = sign(0.442, 0.114, (_, write, w, h) => write(copy.side, h * 0.61, 92, '#802f22'))
+  place(shell, side, -1.293, 1.877, 0.767)
+  const halo = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: shade.material.map,
+      color: 0xffae38,
+      transparent: true,
+      opacity: 0.52,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  )
+  place(shell, halo, 1.668, 0.907, 0).scale.setScalar(0.855)
+  const light = pool(base, 1.97, 0.634, 0xffb643, 0.45, true)
+  light.position.set(2.182, 0.017, 0)
+  const meter = place(shell, p.meter, -0.17, 2.707, 0)
+  const dial = place(meter, sign(1.067, 0.427, digits), 0, 0.018, 0.119)
+  let last
+  function fare(value) {
+    value = Math.round(value)
+    if (value !== last) dial.repaint((last = value))
+  }
+  function reset(value) {
+    base.visible = style === 'curly'
+    base.position.set(-0.885, 0, 0.064)
+    base.rotation.set(0, -0.391, 0)
+    wheels.rotation.set(0, 0, 0)
+    wheels.position.set(0, 0, 0)
+    shell.rotation.set(0, 0, 0)
+    shell.position.set(0, 0, 0)
+    garland.rotation.set(0, 0, 0)
+    meter.visible = style === 'curly'
+    meter.position.set(-0.17, 2.707, 0)
+    meter.rotation.set(0, -base.rotation.y, 0)
+    meter.scale.setScalar(1)
+    fare(value)
+    driver.pose({ seat: 1, reach: 1, turn: -0.75, look: 1 })
+  }
+  return { base, shell, wheels, driver, garland, meter, fare, reset }
+}
