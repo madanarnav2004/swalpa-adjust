@@ -2,7 +2,8 @@ import './style.css'
 import book from '../content/book.json'
 import { speak, hear, improvise } from './voice.js'
 import { beats, replies, record, fill } from './engine.js'
-import { makeStage } from './stage.js'
+import { quality } from './quality.js'
+import { stillStage } from './stills.js'
 
 const actions = import.meta.glob('./gags/*.js', { eager: true })
 const chapter = book.chapters.find((c) => c.id === 'auto')
@@ -16,7 +17,13 @@ const phase = (name) => {
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const stats = $('#stats')
-stats.hidden = !new URLSearchParams(location.search).has('perf')
+const params = new URLSearchParams(location.search)
+const budget = quality(navigator, params)
+stats.hidden = !params.has('perf')
+const card = $('#card')
+const legacyCard = !card.showModal
+card.classList.toggle('legacy', legacyCard)
+const closeCard = () => (legacyCard ? card.removeAttribute('open') : card.close())
 document.title = chapter.title + ' · ' + ui.title
 
 let stage,
@@ -33,7 +40,6 @@ let action = null,
   elapsed = 0
 let frames = 0,
   sample = 0,
-  slow = 0,
   peakCalls = 0,
   peakTriangles = 0
 
@@ -41,9 +47,9 @@ function measure() {
   const w = $('#game').clientWidth,
     h = $('#game').clientHeight
   const wide = matchMedia('(max-height:520px) and (orientation:landscape)').matches
-  const above = $('#bubble').getBoundingClientRect().bottom + (wide ? 4 : 16)
+  const above = $('#bubble').offsetTop + $('#bubble').offsetHeight + (wide ? 4 : 16)
   const below = $('#answers').offsetHeight
-  stage.resize(w, h, above, wide ? 6 : below)
+  stage.resize(w, h, above, wide ? 6 : below, wide)
   $('#game').style.setProperty('--panel', ($('#reaction').offsetHeight || below) + 'px')
 }
 
@@ -52,7 +58,8 @@ function stopSound() {
   recording = null
 }
 function replay() {
-  if (sound) recording = speak(chapter, question)
+  stopSound()
+  if (sound && !document.hidden) recording = speak(chapter, question)
 }
 function volume(value) {
   sound = value
@@ -68,7 +75,8 @@ function showHint(enabled) {
   else $('#options button')?.focus({ preventScroll: true })
 }
 function makeReplies(options) {
-  $('#options').replaceChildren(
+  $('#options').textContent = ''
+  $('#options').append(
     ...options.map((reply) => {
       const button = document.createElement('button')
       button.textContent = reply.said || ui.silent
@@ -78,12 +86,12 @@ function makeReplies(options) {
   )
 }
 
-async function ask(nextIndex, wrong = false) {
-  const here = ++visit
+function ask(nextIndex, wrong = false) {
+  ++visit
   index = nextIndex
   question = chapter.moments[index]
   action = null
-  $('#card').close()
+  closeCard()
   $('#lesson').hidden = true
   $('#choices').hidden = false
   $('#reaction').hidden = true
@@ -113,6 +121,11 @@ async function ask(nextIndex, wrong = false) {
   measure()
   stage.idle(elapsed, 0, reduced.matches)
   stage.render()
+}
+
+async function listen() {
+  const here = visit
+  const options = replies(chapter, question)
   replay()
   const said = await hear(chapter, question)
   if (!said || visit !== here || action) return
@@ -126,10 +139,10 @@ async function change(index, wrong = false) {
   transition = true
   $('#answers').inert = true
   stopSound()
-  $('#card').close()
+  closeCard()
   action = null
   phase('wipe')
-  if (!reduced.matches) {
+  if (!reduced.matches && $('#curtain').animate) {
     const curtain = $('#curtain')
     const pos = (n) => ({ transform: 'translateX(' + n + '%) skewX(-8deg)' })
     const cover = curtain.animate([pos(-130), pos(0)], {
@@ -151,6 +164,8 @@ async function change(index, wrong = false) {
   } else ask(index, wrong)
   transition = false
   $('#answers').inert = false
+  listen()
+  wake()
 }
 
 function answer(reply) {
@@ -169,6 +184,8 @@ function answer(reply) {
     revealed: false,
     done: false,
   }
+  stage.prepare?.(outcome)
+  wake()
   text('#reaction h1', outcome.headline)
   text('#line', outcome.punchline)
   text('#correct', fill(ui.missed, { line: question.you.roman }))
@@ -207,28 +224,38 @@ function draw(dt) {
     const fps = Math.round(frames / sample)
     if (!stats.hidden)
       stats.textContent = fps + ' fps · ' + peakCalls + ' calls · ' + peakTriangles + ' tris'
-    slow = fps < 34 ? slow + 1 : 0
-    if (slow >= 2) {
-      stage.conserve()
-      slow = 0
-    }
+    if (fps < 28) stage.conserve()
     sample = frames = 0
   }
 }
-function frame(now) {
-  const dt = last ? (now - last) / 1000 : 0
-  last = now
-  if (!document.hidden && !transition) {
-    const playing = action && !action.held
-    if (action && !action.done) tick(action, Math.min(0.08, dt))
-    if (!action && !reduced.matches) {
-      elapsed += dt
-      const mouth = recording?.mouth() || 0
-      stage.idle(elapsed, mouth, false)
-    }
-    if (playing || (!action && !reduced.matches)) draw(dt)
-  }
+let pending = false
+function wake() {
+  if (pending || document.hidden) return
+  pending = true
+  last = performance.now()
   requestAnimationFrame(frame)
+}
+function frame(now) {
+  pending = false
+  if (document.hidden || transition) return
+  const animating = !action && !stage.still && !reduced.matches
+  if (!animating && (!action || action.done)) return
+  pending = true
+  requestAnimationFrame(frame)
+  // Charge the full elapsed time to acting even when skipping a render.
+  const dt = Math.max(0, now - last) / 1000
+  const interval = budget.low ? 1 / 30 : 1 / 60
+  if (dt < interval - 0.002) return
+  last = now
+
+  const playing = action && !action.held
+  if (action && !action.done) tick(action, Math.min(0.08, dt))
+  if (animating) {
+    elapsed += dt
+    const mouth = recording?.mouth() || 0
+    stage.idle(elapsed, mouth, false)
+  }
+  if (!stage.still && (playing || animating)) draw(dt)
 }
 
 function report() {
@@ -241,10 +268,14 @@ function report() {
     row.insertCell().textContent = outcome.mark || ui.silenceMark
     return row
   })
-  $('#card tbody').replaceChildren(...rows)
+  $('#card tbody').textContent = ''
+  $('#card tbody').append(...rows)
   $('#card textarea').hidden = true
   text('#share', ui.copy)
-  $('#card').showModal()
+  if (legacyCard) {
+    card.setAttribute('open', '')
+    $('#restart').focus()
+  } else card.showModal()
 }
 async function copyCard() {
   const card = [
@@ -277,7 +308,7 @@ function setup() {
   text('#restart', ui.restart)
   text('#review', ui.review)
   text('#curtain', ui.wipe)
-  $('#volume').ariaLabel = ui.sound
+  $('#volume').setAttribute('aria-label', ui.sound)
   $('#bubble').title = ui.replay
   $('#back').title = ui.back
   $('#volume').onclick = () => volume(!sound)
@@ -304,24 +335,55 @@ function setup() {
     stage.render()
   })
   document.addEventListener('visibilitychange', () => {
-    last = 0
     if (document.hidden) stopSound()
+    else {
+      last = performance.now()
+      wake()
+    }
   })
-  $('#world').addEventListener('webglcontextrestored', () => {
-    measure()
-    stage.render()
-  })
+  reduced.addEventListener?.('change', wake)
+  if (!stage.still)
+    $('#world').addEventListener('webglcontextlost', () => {
+      // A memory eviction should not throw away the current question or score.
+      stage = useStills()
+      stage.reset(question)
+      if (action) {
+        stage.prepare(action.outcome)
+        stage.reaction(action.gag, action.outcome, action.time)
+      }
+      measure()
+    })
+}
+
+function useStills() {
+  if (!stats.hidden) stats.textContent = 'Still frames'
+  return stillStage($('#world'))
+}
+
+async function loadStage() {
+  if (budget.stills) return useStills()
+  const canvas = $('#world')
+  try {
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: !budget.low })
+    if (!context) return useStills()
+    const { makeStage } = await import('./stage.js')
+    return await makeStage(canvas, chapter.set, context, budget.low)
+  } catch (error) {
+    console.warn('Switching to still frames', error)
+    return useStills()
+  }
 }
 
 async function start() {
   text('#loader p', chapter.title)
   try {
-    stage = await makeStage($('#world'), chapter.set)
+    stage = await loadStage()
     setup()
-    await ask(0)
+    ask(0)
     $('#loader').hidden = true
-    requestAnimationFrame(frame)
-    document.fonts.ready.then(() => {
+    listen()
+    wake()
+    document.fonts?.ready.then(() => {
       measure()
       stage.render()
     })

@@ -2,7 +2,12 @@ import * as THREE from 'three'
 import { group, place, model, sign, pool } from './library.js'
 import { actor } from './actor.js'
 
-function digits(ctx, write, w, h, fare = 0) {
+// Paint the ten glowing digits once. During fare changes we only copy three tiles.
+function paintDial() {
+  const sheet = document.createElement('canvas')
+  sheet.width = 1390
+  sheet.height = 205
+  const ctx = sheet.getContext('2d')
   const segments = [
     'abcdef',
     'bc',
@@ -15,11 +20,9 @@ function digits(ctx, write, w, h, fare = 0) {
     'abcdefg',
     'abcdfg',
   ]
-  ctx.fillStyle = '#180f19'
-  ctx.fillRect(0, 0, w, h)
-  for (const [i, digit] of [...String(fare).padStart(3, '0')].entries()) {
+  for (let digit = 0; digit < 10; digit++) {
     ctx.save()
-    ctx.translate(60 + i * 139, 4)
+    ctx.translate(11 + digit * 139, 4)
     const strips = [
       [12, 10, 89, 17],
       [95, 23, 17, 69],
@@ -37,6 +40,24 @@ function digits(ctx, write, w, h, fare = 0) {
       ctx.fillRect(...rect)
     })
     ctx.restore()
+  }
+  return (ctx, write, w, h, fare = 0) => {
+    ctx.fillStyle = '#180f19'
+    ctx.fillRect(0, 0, w, h)
+    const digits = String(fare).padStart(3, '0')
+    for (let i = 0; i < 3; i++) {
+      ctx.drawImage(
+        sheet,
+        Number(digits[i]) * 139,
+        0,
+        139,
+        205,
+        ((49 + i * 139) * w) / 512,
+        0,
+        (139 * w) / 512,
+        h,
+      )
+    }
   }
 }
 
@@ -70,11 +91,16 @@ export function auto(parent, style, copy) {
   const light = pool(base, 1.97, 0.634, 0xffb643, 0.45, true)
   light.position.set(2.182, 0.017, 0)
   const meter = place(shell, p.meter, -0.17, 2.707, 0)
-  const dial = place(meter, sign(1.067, 0.427, digits), 0, 0.018, 0.119)
+  let dial
+  if (style === 'curly') {
+    dial = place(meter, sign(1.067, 0.427, paintDial(), 256), 0, 0.018, 0.119)
+    dial.material.map.generateMipmaps = false
+    dial.material.map.minFilter = THREE.LinearFilter
+  }
   let last
   function fare(value) {
     value = Math.round(value)
-    if (value !== last) dial.repaint((last = value))
+    if (dial && value !== last) dial.repaint((last = value))
   }
   function reset(value) {
     base.visible = style === 'curly'

@@ -5,10 +5,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 // The Blender exports are rigid pieces. Joint names are the only shared contract.
 const urls = import.meta.glob('./preview/*.glb', { eager: true, query: '?url', import: 'default' })
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.79 })
 const assets = new Map()
 
-export async function loadModels() {
+export async function loadModels(low) {
+  const material = low
+    ? new THREE.MeshLambertMaterial({ vertexColors: true })
+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.79 })
   await Promise.all(
     Object.entries(urls).map(async ([path, url]) => {
       const { scene } = await loader.loadAsync(url)

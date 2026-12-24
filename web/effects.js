@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { place } from './models/library.js'
 
-export function weather(scene) {
-  const positions = new THREE.BufferAttribute(new Float32Array(6 * 460), 3)
+export function weather(scene, low) {
+  const positions = new THREE.BufferAttribute(new Float32Array(6 * (low ? 160 : 460)), 3)
   positions.setUsage(THREE.DynamicDrawUsage)
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', positions)
@@ -24,7 +24,7 @@ export function weather(scene) {
     new THREE.InstancedMesh(
       new THREE.PlaneGeometry(0.052, 0.117),
       new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),
-      104,
+      low ? 42 : 104,
     ),
   )
   confetti.frustumCulled = false

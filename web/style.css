@@ -192,7 +192,8 @@ header button {
 #answers {
   padding-bottom: max(6px, calc(var(--foot) - 6px));
 }
-#game:not([data-phase='question']) :is(#answers, #bubble) {
+#game:not([data-phase='question']) #answers,
+#game:not([data-phase='question']) #bubble {
   visibility: hidden;
   pointer-events: none;
 }
@@ -222,7 +223,9 @@ header button {
   display: block;
   width: 100%;
   border-top: 1px solid #fbf6ed55;
+  height: 48px;
   height: clamp(46px, 6.18dvh, 64px);
+  font-size: 22px;
   font-size: clamp(22px, 3.03dvh, 30px);
   line-height: 1;
   font-variation-settings: var(--heavy);
@@ -268,6 +271,7 @@ h1 {
   text-transform: uppercase;
   line-height: 0.99;
   letter-spacing: -0.032em;
+  font-size: 44px;
   font-size: clamp(44px, min(16.35vw, 8.55dvh), 86px);
   transform-origin: left bottom;
   animation: slam 0.205s cubic-bezier(0.16, 0.9, 0.28, 1.16);
@@ -283,11 +287,13 @@ h1 {
 }
 #line {
   font-weight: 695;
+  font-size: 17px;
   font-size: clamp(17px, 2.42dvh, 23px);
   line-height: 1.26;
   margin: 10px 0;
 }
 #correct {
+  font-size: 15px;
   font-size: clamp(15px, 1.93dvh, 18px);
   font-weight: 707;
   color: var(--gold);
@@ -307,6 +313,7 @@ h1 {
   border-radius: 6px;
   padding: 8px 12px 4px;
   font-variation-settings: var(--heavy);
+  font-size: 22px;
   font-size: clamp(21px, 2.91dvh, 26px);
   min-height: 47px;
 }
@@ -325,6 +332,7 @@ h1 {
   padding: 16px;
   width: min(100%, 456px);
   max-width: 100%;
+  max-height: 96vh;
   max-height: 96dvh;
 }
 #card::backdrop {
@@ -569,9 +577,6 @@ textarea {
   #correct {
     font-size: 14px;
   }
-  #world {
-    left: -20%;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -580,4 +585,34 @@ textarea {
     animation: none !important;
     transition: none !important;
   }
+}
+#world > img {
+  position: absolute;
+  left: 50%;
+  top: var(--centre);
+  transform: translate(-50%, -50%);
+  width: var(--width);
+  height: var(--height);
+  object-fit: cover;
+}
+#world.side > img {
+  left: 30%;
+}
+@media (min-aspect-ratio: 5/6) {
+  #world > img {
+    mask-image: linear-gradient(to right, transparent, #000 8% 92%, transparent);
+  }
+}
+#card:not([open]) {
+  display: none;
+}
+#card.legacy[open] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  margin: auto;
+  overflow: auto;
+  box-shadow: 0 0 0 100vmax #150f26ae;
+  z-index: 4;
 }

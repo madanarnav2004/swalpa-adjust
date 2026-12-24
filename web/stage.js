@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { timing } from './engine.js'
+import { pixelRatio } from './quality.js'
 import { loadModels, pool } from './models/library.js'
 import { actor } from './models/actor.js'
 import { auto } from './models/auto.js'
@@ -9,15 +10,10 @@ import { phone } from './models/phone.js'
 import { cameraRig } from './camera.js'
 import { weather } from './effects.js'
 
-export async function makeStage(canvas, copy) {
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    alpha: true,
-    antialias: true,
-    powerPreference: 'high-performance',
-  })
+export async function makeStage(canvas, copy, context, low = false) {
+  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true })
   renderer.setClearColor(0, 0)
-  await Promise.all([loadModels(), document.fonts.load('800 60px "Anek Kannada Variable"')])
+  await Promise.all([loadModels(low), document.fonts.load('800 60px "Anek Kannada Variable"')])
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2(0xf0a079, 0.027)
   const sky = new THREE.HemisphereLight(0xffeddf, 0xe4b5cf, 1.69)
@@ -26,8 +22,8 @@ export async function makeStage(canvas, copy) {
   const rim = new THREE.DirectionalLight(0xff9641, 3.55)
   rim.position.set(-2, 2, -4)
   scene.add(sky, sun, rim)
-  const set = street(scene, copy)
-  const fx = weather(scene)
+  const set = street(scene, copy, low)
+  const fx = weather(scene, low)
   const rig = cameraRig()
   const fleet = ['curly', 'elder', 'twist', 'beard'].map((name) => auto(scene, name, copy))
   const car = fleet[0]
@@ -134,12 +130,18 @@ export async function makeStage(canvas, copy) {
     shot = gag.play(state, p, line.scene.fare, outcome.fare, reduced) || {}
     if (!reduced) cameraTime = clock * 0.78 + p
   }
-  const big = matchMedia('(min-width: 900px)')
-  let dpr = Math.min(devicePixelRatio, big.matches ? 1.35 : 1.8)
-  function resize(w, h, above, below) {
-    rig.resize(w, h, above, below)
-    renderer.setPixelRatio(dpr)
-    renderer.setSize(w, h, false)
+  let limit = Infinity,
+    width,
+    height,
+    ratio
+  function resize(w, h, above, below, landscape, density = devicePixelRatio) {
+    rig.resize(w, h, above, below, landscape)
+    const dpr = Math.min(limit, pixelRatio(w, h, density, low))
+    if (w === width && h === height && dpr === ratio) return
+    width = w
+    height = h
+    ratio = dpr
+    renderer.setDrawingBufferSize(w, h, dpr)
   }
   function render() {
     rig.shoot(shot, cameraTime)
@@ -153,7 +155,10 @@ export async function makeStage(canvas, copy) {
     render,
     resize,
     conserve() {
-      if (dpr > 1) renderer.setPixelRatio((dpr = Math.max(1, dpr - 0.3)))
+      if (ratio <= 0.75) return
+      limit = ratio = Math.max(0.75, ratio * 0.75)
+      renderer.setDrawingBufferSize(width, height, ratio)
+      render()
     },
   }
 }
