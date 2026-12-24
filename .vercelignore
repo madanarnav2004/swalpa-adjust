@@ -1,0 +1,8 @@
+reference/
+.env
+.env.*
+art/
+.git/
+node_modules/
+dist/
+*.blend*

@@ -1,0 +1,2548 @@
+{
+ "flyover": {
+  "pct": 82,
+  "since": 2017,
+  "open": false
+ },
+ "parts": [
+  "Survive week one",
+  "Get a house",
+  "Run a life",
+  "Become local"
+ ],
+ "chapters": [
+  {
+   "id": "auto",
+   "part": "Survive week one",
+   "title": "Auto Basics",
+   "learn": "rejection",
+   "done": "You now know how to get an auto.",
+   "but": "He took the long route.",
+   "place": "street (hand-made)",
+   "who": "auto driver",
+   "search": "auto rickshaw driver anna ride meter fare travel",
+   "silence": {
+    "gag": "aunty",
+    "headline": "Gone",
+    "punchline": "You said nothing. An aunty took your auto. She didn’t even ask the price."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಎಲ್ಲಿ ಹೋಗ್ಬೇಕು?",
+      "roman": "Elli hogbeku?",
+      "english": "Where do you want to go?"
+     },
+     "you": {
+      "roman": "Koramangala, barthira?",
+      "kannada": "ಕೋರಮಂಗಲ, ಬರ್ತೀರಾ?",
+      "english": "Koramangala, will you come?"
+     },
+     "search": "refuse refusing reject no come destination go koramangala get auto",
+     "checked_by": null,
+     "right": {
+      "gag": "yes",
+      "headline": "He said yes",
+      "punchline": "Take a photo. Nobody will believe you.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "leave",
+      "headline": "He agreed",
+      "punchline": "You said you don’t want Koramangala. Neither does he.",
+      "mark": "2/10",
+      "said": "Koramangala beda"
+     },
+     "english": {
+      "gag": "reject",
+      "headline": "Rejected ×4",
+      "punchline": "Four autos. They don’t know each other. They just agree.",
+      "mark": "0/10",
+      "said": "Koramangala?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಮೀಟರ್ ಮೇಲೆ ನೂರು.",
+      "roman": "Meter mele nooru.",
+      "english": "Meter plus a hundred."
+     },
+     "you": {
+      "roman": "Jaasti aaytu, guru",
+      "kannada": "ಜಾಸ್ತಿ ಆಯ್ತು, ಗುರು",
+      "english": "That’s too much, boss."
+     },
+     "search": "too much price expensive overcharge extra hundred 300 bargain cheat costly",
+     "checked_by": null,
+     "right": {
+      "gag": "drop",
+      "headline": "₹300 → ₹180",
+      "punchline": "He’s hurt. He’s also still making a profit.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "rise",
+      "headline": "₹300 → ₹900",
+      "punchline": "You asked him to increase it. He’s calling his wife.",
+      "mark": "−3/10",
+      "said": "Jaasti maadi, guru"
+     },
+     "english": {
+      "gag": "app",
+      "headline": "71 min away",
+      "punchline": "The app says ₹140. The app also says nobody is coming.",
+      "mark": "1/10",
+      "said": "But the app says ₹140"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಮಳೆ ಬರ್ತಿದೆ!",
+      "roman": "Maley barthide!",
+      "english": "It’s raining! (So, ₹60 more.)"
+     },
+     "you": {
+      "roman": "Swalpa kammi maadi",
+      "kannada": "ಸ್ವಲ್ಪ ಕಮ್ಮಿ ಮಾಡಿ",
+      "english": "Reduce it a little."
+     },
+     "search": "rain raining discount reduce less cheaper surge",
+     "checked_by": null,
+     "right": {
+      "gag": "deal",
+      "headline": "Get in",
+      "punchline": "₹20 off, in the rain. This is how legends start.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "dance",
+      "headline": "He danced",
+      "punchline": "You said dance. Choreography is ₹50 extra.",
+      "mark": "7/10",
+      "said": "Swalpa dance maadi"
+     },
+     "english": {
+      "gag": "walk",
+      "headline": "1 minute slower",
+      "punchline": "Auto: 1 hr 57. Walking: 1 hr 58. Nobody wins.",
+      "mark": "3/10",
+      "said": "Fine, I’ll walk"
+     }
+    }
+   ]
+  },
+  {
+   "id": "darshini",
+   "part": "Survive week one",
+   "title": "Darshini Basics",
+   "learn": "speed",
+   "done": "You now know how to eat standing up.",
+   "but": "You delayed only three uncles.",
+   "place": "counter",
+   "who": "waiter",
+   "sign": "ಶ್ರೀ ಅಡ್ಜಸ್ಟ್ ದರ್ಶಿನಿ",
+   "search": "darshini restaurant hotel idli dosa coffee breakfast food order eat tiffin hungry",
+   "silence": {
+    "gag": "launch:me",
+    "headline": "Moved",
+    "punchline": "You stood still at a darshini counter. You have been moved."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಏನ್ ಬೇಕು?",
+      "roman": "Yen beku?",
+      "english": "What do you want?"
+     },
+     "you": {
+      "roman": "Ond coffee kodi",
+      "kannada": "ಒಂದ್ ಕಾಫಿ ಕೊಡಿ",
+      "english": "Give me one coffee."
+     },
+     "search": "order coffee tea one menu",
+     "checked_by": null,
+     "right": {
+      "gag": "fling:coffee",
+      "headline": "11 seconds",
+      "punchline": "Ordered, paid, made and finished. The uncle behind you still sighed.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "rain:coffee",
+      "headline": "Ten coffees",
+      "punchline": "You said ten. You will sleep again in March.",
+      "mark": "4/10",
+      "said": "Hattu coffee kodi"
+     },
+     "english": {
+      "gag": "crowd:pguncle",
+      "headline": "14 uncles",
+      "punchline": "The menu is on the wall. It has been on the wall since 1974.",
+      "mark": "1/10",
+      "said": "Can I see the menu?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಸಾಂಬಾರ್ ಮಿಕ್ಸಾ?",
+      "roman": "Sambar mix-aa?",
+      "english": "Sambar on top, or separate?"
+     },
+     "you": {
+      "roman": "Bere bere kodi",
+      "kannada": "ಬೇರೆ ಬೇರೆ ಕೊಡಿ",
+      "english": "Give it separately."
+     },
+     "search": "sambar chutney separate dip mix idli",
+     "checked_by": null,
+     "right": {
+      "gag": "halo:you",
+      "headline": "A scholar",
+      "punchline": "You have opinions about sambar. You live here now.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "exit:you",
+      "headline": "No idli",
+      "punchline": "You said no, no. He gave your idli to someone with a plan.",
+      "mark": "2/10",
+      "said": "Beda, beda"
+     },
+     "english": {
+      "gag": "cry:you",
+      "headline": "He needs a minute",
+      "punchline": "Thirty years behind this counter. Nobody had ever asked that.",
+      "mark": "0/10",
+      "said": "What’s the difference?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಹೇಗಿದೆ?",
+      "roman": "Hegide?",
+      "english": "How is it?"
+     },
+     "you": {
+      "roman": "Sakkathaagide",
+      "kannada": "ಸಖತ್ತಾಗಿದೆ",
+      "english": "It’s awesome."
+     },
+     "search": "compliment taste good nice food awesome",
+     "checked_by": null,
+     "right": {
+      "gag": "tower:idli",
+      "headline": "Fourth plate",
+      "punchline": "A compliment here is an order.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "stare",
+      "headline": "He heard that",
+      "punchline": "You said you’re fed up. He is still holding the ladle.",
+      "mark": "1/10",
+      "said": "Saakaagide"
+     },
+     "english": {
+      "gag": "shut:CLOSED",
+      "headline": "Closed",
+      "punchline": "Not for lunch. For you.",
+      "mark": "−5/10",
+      "said": "Do you have cappuccino?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cab",
+   "part": "Survive week one",
+   "title": "Cab Basics",
+   "learn": "waiting",
+   "done": "You now know how to make a cab move.",
+   "but": "It moved away from you.",
+   "place": "street",
+   "decor": "car",
+   "who": "cabbie",
+   "search": "cab taxi uber ola driver app ride booking airport",
+   "silence": {
+    "gag": "phone:Cancelled by you",
+    "headline": "You cancelled",
+    "punchline": "You said nothing. The app says you cancelled. ₹60, please."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಬರ್ತಾ ಇದ್ದೀನಿ",
+      "roman": "Bartha iddini",
+      "english": "I’m coming. (He hasn’t moved in 20 minutes.)"
+     },
+     "you": {
+      "roman": "Bega banni",
+      "kannada": "ಬೇಗ ಬನ್ನಿ",
+      "english": "Come quickly."
+     },
+     "search": "late not moving waiting where coming fast hurry stuck two minutes away",
+     "checked_by": null,
+     "right": {
+      "gag": "phone:2 min away|2 min away|He woke up",
+      "headline": "He moved",
+      "punchline": "He was asleep. You are his alarm now.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "exit:you",
+      "headline": "He went",
+      "punchline": "You said go quickly. He is in Tumakuru.",
+      "mark": "2/10",
+      "said": "Bega hogi"
+     },
+     "english": {
+      "gag": "age",
+      "headline": "2 min away",
+      "punchline": "It has been two minutes away since the monsoon.",
+      "mark": "1/10",
+      "said": "Are you coming?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಕ್ಯಾಶಾ, ಆನ್‌ಲೈನಾ?",
+      "roman": "Cash-aa, online-aa?",
+      "english": "Cash or online?"
+     },
+     "you": {
+      "roman": "Cash kodteeni",
+      "kannada": "ಕ್ಯಾಶ್ ಕೊಡ್ತೀನಿ",
+      "english": "I’ll pay cash."
+     },
+     "search": "cash online upi pay payment",
+     "checked_by": null,
+     "right": {
+      "gag": "halo:me",
+      "headline": "Upgraded",
+      "punchline": "Correct. You are now a human being, with AC.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "grow:you",
+      "headline": "Excuse me?",
+      "punchline": "You asked him for cash. He would also like some.",
+      "mark": "1/10",
+      "said": "Cash kodi"
+     },
+     "english": {
+      "gag": "sign:HELLO? HELLO?",
+      "headline": "Network problem",
+      "punchline": "Full signal. It disappears only after this word.",
+      "mark": "0/10",
+      "said": "Online"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಟ್ರಾಫಿಕ್ ಇದೆ, ಕ್ಯಾನ್ಸಲ್ ಮಾಡಿ",
+      "roman": "Traffic ide, cancel maadi",
+      "english": "There’s traffic. Please cancel."
+     },
+     "you": {
+      "roman": "Cancel maadbedi",
+      "kannada": "ಕ್ಯಾನ್ಸಲ್ ಮಾಡ್ಬೇಡಿ",
+      "english": "Don’t cancel."
+     },
+     "search": "cancel cancelled cancelling asking to cancel",
+     "checked_by": null,
+     "right": {
+      "gag": "hug",
+      "headline": "He stayed",
+      "punchline": "This is your longest relationship in this city.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "launch:you",
+      "headline": "Gone",
+      "punchline": "You said cancel. Nobody has ever obeyed you this fast.",
+      "mark": "0/10",
+      "said": "Cancel maadi"
+     },
+     "english": {
+      "gag": "price:50:500",
+      "headline": "₹50 → ₹500",
+      "punchline": "The tip is now the fare. The fare is a formality.",
+      "mark": "3/10",
+      "said": "I’ll add a tip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bus",
+   "part": "Survive week one",
+   "title": "Bus Basics",
+   "learn": "physics",
+   "done": "You now know how to get your ₹5 back.",
+   "but": "It took 40 minutes and you missed your stop.",
+   "place": "street",
+   "decor": "bus",
+   "who": "conductor",
+   "search": "bus bmtc conductor ticket majestic stop seat crowd",
+   "silence": {
+    "gag": "pass:bus",
+    "headline": "Next stop, Mysuru",
+    "punchline": "You didn’t say anything. The bus made a decision."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಒಳಗೆ ಹೋಗಿ!",
+      "roman": "Olage hogi!",
+      "english": "Move inside!"
+     },
+     "you": {
+      "roman": "Jaaga illa",
+      "kannada": "ಜಾಗ ಇಲ್ಲ",
+      "english": "There’s no space."
+     },
+     "search": "crowded no space inside push full packed",
+     "checked_by": null,
+     "right": {
+      "gag": "shrink:me",
+      "headline": "Adjusted",
+      "punchline": "You now occupy the space of one lunchbox. Well done.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "crowd",
+      "headline": "They heard",
+      "punchline": "You said there is space. All of Majestic got in.",
+      "mark": "2/10",
+      "said": "Jaaga ide"
+     },
+     "english": {
+      "gag": "sign:SORRY WHAT?",
+      "headline": "Nobody moved",
+      "punchline": "Sorry is not a direction.",
+      "mark": "1/10",
+      "said": "Excuse me, sorry"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಎಲ್ಲಿ ಇಳ್ಕೊಳ್ತೀರಾ?",
+      "roman": "Elli ilkoltheera?",
+      "english": "Where will you get down?"
+     },
+     "you": {
+      "roman": "Majestic hogbeku",
+      "kannada": "ಮೆಜೆಸ್ಟಿಕ್ ಹೋಗ್ಬೇಕು",
+      "english": "I need to go to Majestic."
+     },
+     "search": "route which bus get down stop where majestic",
+     "checked_by": null,
+     "right": {
+      "gag": "scroll:HOW TO REACH MAJESTIC|This bus|Not this bus|The last bus|Next bus|Walk, faster|Ask him|Don’t ask him|Change at Majestic",
+      "headline": "63 answers",
+      "punchline": "You asked one man. The whole bus has a plan for you.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "drop:key",
+      "headline": "You own it",
+      "punchline": "You said you want Majestic. Collect the keys on Monday.",
+      "mark": "5/10",
+      "said": "Majestic beku"
+     },
+     "english": {
+      "gag": "stare",
+      "headline": "He is the app",
+      "punchline": "Version 1987. No updates needed.",
+      "mark": "2/10",
+      "said": "Is there an app?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಚೇಂಜ್ ಇಲ್ಲ",
+      "roman": "Change illa",
+      "english": "I don’t have change."
+     },
+     "you": {
+      "roman": "Change kodi",
+      "kannada": "ಚೇಂಜ್ ಕೊಡಿ",
+      "english": "Give me the change."
+     },
+     "search": "change money coins balance five rupees return no change",
+     "checked_by": null,
+     "right": {
+      "gag": "rain:coin",
+      "headline": "₹5 recovered",
+      "punchline": "He had it all along. They always have it.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "hug",
+      "headline": "A friend for life",
+      "punchline": "You gave up ₹5. They will tell stories about you.",
+      "mark": "4/10",
+      "said": "Change beda"
+     },
+     "english": {
+      "gag": "cry:you",
+      "headline": "₹500?",
+      "punchline": "You have brought violence to a ₹12 transaction.",
+      "mark": "0/10",
+      "said": "Here’s ₹500"
+     }
+    }
+   ]
+  },
+  {
+   "id": "landlord",
+   "part": "Get a house",
+   "title": "Landlord Basics",
+   "learn": "fiction",
+   "done": "You now know how to be a bachelor whose family is coming later.",
+   "but": "They are not coming. He knows.",
+   "place": "gate (hand-made)",
+   "who": "landlord",
+   "search": "landlord owner house flat rent bachelor tenant house hunting interview",
+   "silence": {
+    "gag": "cctv",
+    "headline": "9 cameras",
+    "punchline": "You went quiet. The society group already has your photo."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಫ್ಯಾಮಿಲಿ ಇದ್ಯಾ?",
+      "roman": "Family idya?",
+      "english": "Do you have a family?"
+     },
+     "you": {
+      "roman": "Family aamele barthare",
+      "kannada": "ಫ್ಯಾಮಿಲಿ ಆಮೇಲೆ ಬರ್ತಾರೆ",
+      "english": "Family will come later."
+     },
+     "search": "bachelor family married single only families allowed",
+     "checked_by": null,
+     "right": {
+      "gag": "photo",
+      "headline": "Family: loading",
+      "punchline": "They’re coming next month. They’ve been coming next month since 2019.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "mother",
+      "headline": "She heard",
+      "punchline": "You said you don’t want a family. She brought pickle.",
+      "mark": "−10/10",
+      "said": "Family beda"
+     },
+     "english": {
+      "gag": "shut",
+      "headline": "Not to-let",
+      "punchline": "This house is no longer vacant. It was never vacant.",
+      "mark": "0/10",
+      "said": "I’m a bachelor"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಅಡ್ವಾನ್ಸ್ ಹತ್ತು ತಿಂಗಳು.",
+      "roman": "Advance hattu tingalu.",
+      "english": "Ten months’ advance."
+     },
+     "you": {
+      "roman": "Aaru tingalu saaku",
+      "kannada": "ಆರು ತಿಂಗಳು ಸಾಕು",
+      "english": "Six months is enough."
+     },
+     "search": "advance deposit ten months security too much",
+     "checked_by": null,
+     "right": {
+      "gag": "cut",
+      "headline": "10 → 8 months",
+      "punchline": "You said six. He said ten. Everyone is unhappy, so it’s fair.",
+      "mark": "7/10"
+     },
+     "wrong": {
+      "gag": "tower",
+      "headline": "72 months",
+      "punchline": "You said six years. He’s already counting.",
+      "mark": "−6/10",
+      "said": "Aaru varsha saaku"
+     },
+     "english": {
+      "gag": "kidney",
+      "headline": "He wants both",
+      "punchline": "One kidney is five months. You need ten. One of them is refundable.",
+      "mark": "5/10",
+      "said": "Can I pay with a kidney?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಪಾರ್ಟಿ ಮಾಡ್ತೀರಾ?",
+      "roman": "Party maadthira?",
+      "english": "Do you party?"
+     },
+     "you": {
+      "roman": "Party maadalla",
+      "kannada": "ಪಾರ್ಟಿ ಮಾಡಲ್ಲ",
+      "english": "I don’t party."
+     },
+     "search": "party friends late night rules drink smoke",
+     "checked_by": null,
+     "right": {
+      "gag": "uncle",
+      "headline": "You got the house",
+      "punchline": "You sleep at 9:30 now. You have always slept at 9:30.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "party",
+      "headline": "He’s in",
+      "punchline": "You said let’s party. Rent is up 20%. He’s bringing the speakers.",
+      "mark": "6/10",
+      "said": "Party maadona!"
+     },
+     "english": {
+      "gag": "rules",
+      "headline": "47 rules",
+      "punchline": "Rule 12: no laughing after 10. Rule 13: no reason to laugh before 10.",
+      "mark": "2/10",
+      "said": "Only on weekends"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rent",
+   "part": "Get a house",
+   "title": "Rent Basics",
+   "learn": "sighing",
+   "done": "You now know how to bring the rent down.",
+   "but": "Maintenance went up by exactly the same amount.",
+   "place": "room",
+   "decor": "nail",
+   "who": "broker",
+   "search": "broker brokerage flat 1bhk 2bhk rent furnished metro house visit",
+   "silence": {
+    "gag": "uncle",
+    "headline": "Sold",
+    "punchline": "You stood there quietly. He took it as a yes. Welcome home."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "1BHK, ಫುಲ್ ಫರ್ನಿಶ್ಡ್",
+      "roman": "1BHK, fully furnished",
+      "english": "Fully furnished. (There is one nail.)"
+     },
+     "you": {
+      "roman": "Baadige eshtu?",
+      "kannada": "ಬಾಡಿಗೆ ಎಷ್ಟು?",
+      "english": "How much is the rent?"
+     },
+     "search": "how much rent furnished furniture",
+     "checked_by": null,
+     "right": {
+      "gag": "price:68000:38000",
+      "headline": "He blinked",
+      "punchline": "You asked in Kannada. It came down before you even sighed.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "tower:cash",
+      "headline": "He’s thinking",
+      "punchline": "You said you want rent. He is checking if tenants can do that.",
+      "mark": "4/10",
+      "said": "Baadige beku"
+     },
+     "english": {
+      "gag": "drop:nail",
+      "headline": "The furniture",
+      "punchline": "One nail. You can hang a shirt. Or your hopes.",
+      "mark": "2/10",
+      "said": "Where’s the furniture?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಮೂವತ್ತೆಂಟು ಸಾವಿರ",
+      "roman": "Muvattentu saavira",
+      "english": "₹38,000."
+     },
+     "you": {
+      "roman": "Thumba jaasti aaytu",
+      "kannada": "ತುಂಬಾ ಜಾಸ್ತಿ ಆಯ್ತು",
+      "english": "That’s too much."
+     },
+     "search": "rent too high expensive negotiate reduce rent",
+     "checked_by": null,
+     "right": {
+      "gag": "price:38000:36000",
+      "headline": "₹2,000 off",
+      "punchline": "Maintenance just went up ₹2,000. The universe is balanced.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "price:38000:52000",
+      "headline": "He agrees",
+      "punchline": "You said it’s too little. He has always felt that.",
+      "mark": "−4/10",
+      "said": "Thumba kammi aaytu"
+     },
+     "english": {
+      "gag": "sign:YOUR FRIEND LIVES IN A LIFT",
+      "headline": "He does",
+      "punchline": "With a view of every floor.",
+      "mark": "1/10",
+      "said": "My friend pays 20"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಮೆಟ್ರೋ ಹತ್ರನೇ ಇದೆ",
+      "roman": "Metro hatrane ide",
+      "english": "The metro is very close."
+     },
+     "you": {
+      "roman": "Elli ide?",
+      "kannada": "ಎಲ್ಲಿ ಇದೆ?",
+      "english": "Where is it?"
+     },
+     "search": "metro near location distance close far",
+     "checked_by": null,
+     "right": {
+      "gag": "sign:METRO. OPENING SOON.",
+      "headline": "He pointed",
+      "punchline": "At a pencil line on the wall. It has been opening soon since 2014.",
+      "mark": "7/10"
+     },
+     "wrong": {
+      "gag": "price:36000:41000",
+      "headline": "A quiet area",
+      "punchline": "You said you don’t want a metro. Silence is ₹5,000 extra.",
+      "mark": "2/10",
+      "said": "Metro beda"
+     },
+     "english": {
+      "gag": "age",
+      "headline": "Five minutes",
+      "punchline": "By 2031. He said minutes. He didn’t say whose.",
+      "mark": "3/10",
+      "said": "How many minutes?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pg",
+   "part": "Get a house",
+   "title": "PG Basics",
+   "learn": "sharing",
+   "done": "You now know how to get a second chapati.",
+   "but": "Your name is on a list now.",
+   "place": "room",
+   "decor": "beds",
+   "who": "pguncle",
+   "search": "pg paying guest hostel roommate food chapati geyser bed sharing curfew",
+   "silence": {
+    "gag": "shut:10 PM",
+    "headline": "Curfew",
+    "punchline": "You were quiet till ten. The clock is 20 minutes fast."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಸಾಕಾ?",
+      "roman": "Saaka?",
+      "english": "Enough? (He is holding the chapati.)"
+     },
+     "you": {
+      "roman": "Innond kodi",
+      "kannada": "ಇನ್ನೊಂದ್ ಕೊಡಿ",
+      "english": "Give me one more."
+     },
+     "search": "more food another chapati extra hungry serve",
+     "checked_by": null,
+     "right": {
+      "gag": "drop:chapati",
+      "headline": "Second chapati",
+      "punchline": "You can read tomorrow’s menu through it.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "exit:you",
+      "headline": "Portion control",
+      "punchline": "You said no more. He has updated your file.",
+      "mark": "2/10",
+      "said": "Innond beda"
+     },
+     "english": {
+      "gag": "sign:MON TO SUN: DAL",
+      "headline": "Dal",
+      "punchline": "Monday, dal. Tuesday, dal, but it knows your name.",
+      "mark": "3/10",
+      "said": "What’s the curry?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ನೀರು ಬಂತಾ?",
+      "roman": "Neeru bantha?",
+      "english": "Did the water come?"
+     },
+     "you": {
+      "roman": "Bisi neeru illa",
+      "kannada": "ಬಿಸಿ ನೀರು ಇಲ್ಲ",
+      "english": "There’s no hot water."
+     },
+     "search": "hot water geyser bath cold no water",
+     "checked_by": null,
+     "right": {
+      "gag": "flood",
+      "headline": "Too much",
+      "punchline": "He hit the geyser once with a slipper. Success rate: 100%.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "ice",
+      "headline": "Granted",
+      "punchline": "You said you don’t want hot water. The penguin is your roommate now.",
+      "mark": "1/10",
+      "said": "Bisi neeru beda"
+     },
+     "english": {
+      "gag": "age",
+      "headline": "11:40 am",
+      "punchline": "It came. Your stand-up was at 9.",
+      "mark": "4/10",
+      "said": "I’ll wait"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಡಬಲ್ ಶೇರಿಂಗ್",
+      "roman": "Double sharing",
+      "english": "Double sharing. (There are four beds.)"
+     },
+     "you": {
+      "roman": "Naalku jana iddare",
+      "kannada": "ನಾಲ್ಕು ಜನ ಇದ್ದಾರೆ",
+      "english": "There are four people."
+     },
+     "search": "sharing beds four people crowded roommates",
+     "checked_by": null,
+     "right": {
+      "gag": "sign:PREMIUM DOUBLE SHARING",
+      "headline": "Corrected",
+      "punchline": "₹1,500 more, for the word “premium”.",
+      "mark": "6/10"
+     },
+     "wrong": {
+      "gag": "crowd",
+      "headline": "Done",
+      "punchline": "You asked for four people. Here are their alarms.",
+      "mark": "2/10",
+      "said": "Naalku jana beku"
+     },
+     "english": {
+      "gag": "tower:suitcase",
+      "headline": "On the bed",
+      "punchline": "The bag has seniority. You will stand.",
+      "mark": "3/10",
+      "said": "Where do I keep my bag?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "deposit",
+   "part": "Get a house",
+   "title": "Deposit Basics",
+   "learn": "tomorrow",
+   "done": "You now know how to get your deposit back.",
+   "but": "You received ₹4,200 and a ladder.",
+   "place": "gate",
+   "who": "landlord",
+   "search": "deposit refund vacate moving out money back painting charge",
+   "silence": {
+    "gag": "exit:you",
+    "headline": "Blue ticks",
+    "punchline": "You went quiet. So did your money."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಹಲೋ, ಯಾರು?",
+      "roman": "Hello, yaaru?",
+      "english": "Hello, who is this?"
+     },
+     "you": {
+      "roman": "Deposit vaapas kodi",
+      "kannada": "ಡೆಪಾಸಿಟ್ ವಾಪಸ್ ಕೊಡಿ",
+      "english": "Return the deposit."
+     },
+     "search": "get deposit back return refund ignoring",
+     "checked_by": null,
+     "right": {
+      "gag": "stare",
+      "headline": "He froze",
+      "punchline": "He’s holding very still. He thinks you can’t see him.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "party",
+      "headline": "His best day",
+      "punchline": "You offered to raise it. He’s telling everyone.",
+      "mark": "−8/10",
+      "said": "Deposit jaasti maadi"
+     },
+     "english": {
+      "gag": "age",
+      "headline": "His knee",
+      "punchline": "You now know everything about his knee. Nothing about your money.",
+      "mark": "1/10",
+      "said": "Hi uncle, how are you?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಪೇಂಟಿಂಗ್ ಚಾರ್ಜ್, ಕ್ಲೀನಿಂಗ್ ಚಾರ್ಜ್",
+      "roman": "Painting charge, cleaning charge",
+      "english": "You owe me, actually."
+     },
+     "you": {
+      "roman": "Yaake?",
+      "kannada": "ಯಾಕೆ?",
+      "english": "Why?"
+     },
+     "search": "painting cleaning charge deduct cut why unfair",
+     "checked_by": null,
+     "right": {
+      "gag": "scroll:THE BILL|Painting|Repainting|Wall looked sad|Nail removal|Nail counselling|Fan, used|Fan, not used|Smell of noodles|Memories|Billing charge",
+      "headline": "14 items",
+      "punchline": "Item 3 is “wall looked sad”.",
+      "mark": "7/10"
+     },
+     "wrong": {
+      "gag": "crowd:plumber",
+      "headline": "All of them",
+      "punchline": "You asked who. The painter, his cousin and the cousin’s painter came.",
+      "mark": "2/10",
+      "said": "Yaaru?"
+     },
+     "english": {
+      "gag": "photo:THE WALL, AGE 2",
+      "headline": "He has proof",
+      "punchline": "He kept a baby photo of the wall.",
+      "mark": "1/10",
+      "said": "It was already dirty"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ನಾಳೆ ಕೊಡ್ತೀನಿ",
+      "roman": "Naale kodteeni",
+      "english": "I’ll give it tomorrow."
+     },
+     "you": {
+      "roman": "Ivattu beku",
+      "kannada": "ಇವತ್ತು ಬೇಕು",
+      "english": "I need it today."
+     },
+     "search": "tomorrow delay today now excuses",
+     "checked_by": null,
+     "right": {
+      "gag": "price:0:4200",
+      "headline": "₹4,200",
+      "punchline": "And a ladder. Out of ₹2 lakh. It’s a city record.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "age",
+      "headline": "Tomorrow",
+      "punchline": "You agreed with him. This is a time loop now.",
+      "mark": "0/10",
+      "said": "Naale beku"
+     },
+     "english": {
+      "gag": "hug",
+      "headline": "Same batch",
+      "punchline": "Your dad and he went to college together. You owe ₹3,000.",
+      "mark": "−3/10",
+      "said": "I’ll call my dad"
+     }
+    }
+   ]
+  },
+  {
+   "id": "aunty",
+   "part": "Run a life",
+   "title": "Aunty Basics",
+   "learn": "lying",
+   "done": "You now know how to lie about lunch, lovingly.",
+   "but": "She knew. She has sent up a tiffin.",
+   "place": "gate",
+   "who": "aunty",
+   "search": "aunty neighbour uncle nosy questions marriage lunch food building",
+   "silence": {
+    "gag": "mother",
+    "headline": "Escalated",
+    "punchline": "You didn’t answer. She called your mother. Directly."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಊಟ ಆಯ್ತಾ?",
+      "roman": "Oota aaytha?",
+      "english": "Have you eaten?"
+     },
+     "you": {
+      "roman": "Aaytu, aunty",
+      "kannada": "ಆಯ್ತು, ಆಂಟಿ",
+      "english": "Yes, done."
+     },
+     "search": "eaten lunch dinner food did you eat",
+     "checked_by": null,
+     "right": {
+      "gag": "yes",
+      "headline": "A perfect lie",
+      "punchline": "You had biscuits at 4 pm. This was never a question about food.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "rain:idli",
+      "headline": "She’s cooking",
+      "punchline": "You said no. Cancel everything till Sunday.",
+      "mark": "4/10",
+      "said": "Illa, aunty"
+     },
+     "english": {
+      "gag": "cry:you",
+      "headline": "She’s calling your mother",
+      "punchline": "Nobody has hurt this building like this before.",
+      "mark": "0/10",
+      "said": "I’m on a diet"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಮದುವೆ ಯಾವಾಗ?",
+      "roman": "Maduve yaavaga?",
+      "english": "When is the wedding?"
+     },
+     "you": {
+      "roman": "Mundina varsha",
+      "kannada": "ಮುಂದಿನ ವರ್ಷ",
+      "english": "Next year."
+     },
+     "search": "marriage married wedding when single relationship",
+     "checked_by": null,
+     "right": {
+      "gag": "phone:Reminder set|1 January, 6 am",
+      "headline": "Safe for a year",
+      "punchline": "She has set a reminder. It has a ringtone.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "crowd",
+      "headline": "Next week",
+      "punchline": "You said next week. The band has confirmed.",
+      "mark": "2/10",
+      "said": "Mundina vaara"
+     },
+     "english": {
+      "gag": "scroll:BIODATAS|Engineer, own flat|Engineer, two flats|Doctor, no time|Engineer, covered parking|CA, opinions|Engineer, US return|Engineer, likes trekking|Also an engineer",
+      "headline": "11 biodatas",
+      "punchline": "You said career. She heard “available”.",
+      "mark": "1/10",
+      "said": "I’m focusing on my career"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಎಲ್ಲಿ ಕೆಲಸ?",
+      "roman": "Elli kelsa?",
+      "english": "Where do you work?"
+     },
+     "you": {
+      "roman": "Maneyinda kelsa",
+      "kannada": "ಮನೆಯಿಂದ ಕೆಲಸ",
+      "english": "I work from home."
+     },
+     "search": "job work office wfh home salary startup",
+     "checked_by": null,
+     "right": {
+      "gag": "photo:UNEMPLOYED?",
+      "headline": "So, unemployed",
+      "punchline": "She has told the second floor. Kindly.",
+      "mark": "6/10"
+     },
+     "wrong": {
+      "gag": "fling:bucket",
+      "headline": "Start Monday",
+      "punchline": "You said housework. She has a list, and now you have a bucket.",
+      "mark": "3/10",
+      "said": "Mane kelsa"
+     },
+     "english": {
+      "gag": "grow:you",
+      "headline": "Which bank is that?",
+      "punchline": "She will pray for you. And for the startup.",
+      "mark": "2/10",
+      "said": "An AI startup"
+     }
+    }
+   ]
+  },
+  {
+   "id": "delivery",
+   "part": "Run a life",
+   "title": "Delivery Basics",
+   "learn": "geography",
+   "done": "You now know how to explain where you live.",
+   "but": "You walked down and got it yourself.",
+   "place": "street",
+   "decor": "scooter",
+   "who": "delivery",
+   "search": "delivery food order swiggy zomato blinkit parcel address location directions lift",
+   "silence": {
+    "gag": "drop:biryani",
+    "headline": "Delivered",
+    "punchline": "To 4B. You are 4D. 4B says thanks."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಲೊಕೇಶನ್ ಎಲ್ಲಿ?",
+      "roman": "Location elli?",
+      "english": "Where is the location?"
+     },
+     "you": {
+      "roman": "Gate hatra banni",
+      "kannada": "ಗೇಟ್ ಹತ್ರ ಬನ್ನಿ",
+      "english": "Come to the gate."
+     },
+     "search": "location where address gate find lost",
+     "checked_by": null,
+     "right": {
+      "gag": "sign:GATE 7 OF 11",
+      "headline": "A gate",
+      "punchline": "He’s at the gate. Not your gate. A gate.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "exit:you",
+      "headline": "He went",
+      "punchline": "You said go to the gate. He’s at a gate in Hosur.",
+      "mark": "2/10",
+      "said": "Gate hatra hogi"
+     },
+     "english": {
+      "gag": "flood",
+      "headline": "Bellandur lake",
+      "punchline": "The pin is in the lake. So is he.",
+      "mark": "0/10",
+      "said": "I’ve shared the location"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಎಡಗಡೆನಾ, ಬಲಗಡೆನಾ?",
+      "roman": "Edagade-na, balagade-na?",
+      "english": "Left or right?"
+     },
+     "you": {
+      "roman": "Balagade tirugi",
+      "kannada": "ಬಲಗಡೆ ತಿರುಗಿ",
+      "english": "Turn right."
+     },
+     "search": "left right turn directions cross main",
+     "checked_by": null,
+     "right": {
+      "gag": "halo:you",
+      "headline": "A correct turn",
+      "punchline": "The first one in this layout since 1998.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "pass:scooter",
+      "headline": "Still going",
+      "punchline": "You said go straight. He has passed the airport. You never said stop.",
+      "mark": "3/10",
+      "said": "Nera hogi"
+     },
+     "english": {
+      "gag": "sign:5 × 4 + 3 = ?",
+      "headline": "Solve for X",
+      "punchline": "X is your biryani.",
+      "mark": "2/10",
+      "said": "5th Cross, 4th Main, 3rd Stage"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಲಿಫ್ಟ್ ಇಲ್ವಾ?",
+      "roman": "Lift ilva?",
+      "english": "Is there no lift?"
+     },
+     "you": {
+      "roman": "Mele banni",
+      "kannada": "ಮೇಲೆ ಬನ್ನಿ",
+      "english": "Come up."
+     },
+     "search": "lift stairs upstairs floor come up",
+     "checked_by": null,
+     "right": {
+      "gag": "tower:parcel",
+      "headline": "Fourth floor",
+      "punchline": "He has reached the summit. Tip him.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "shrink:you",
+      "headline": "The basement",
+      "punchline": "You said come down. He found a floor you didn’t know about.",
+      "mark": "2/10",
+      "said": "Kelage banni"
+     },
+     "english": {
+      "gag": "stare",
+      "headline": "Security tax",
+      "punchline": "The guard ate one fry. He kept eye contact.",
+      "mark": "3/10",
+      "said": "Leave it with security"
+     }
+    }
+   ]
+  },
+  {
+   "id": "plumber",
+   "part": "Run a life",
+   "title": "Plumber Basics",
+   "learn": "time",
+   "done": "You now know what “five minutes” means.",
+   "but": "It means Thursday.",
+   "place": "room",
+   "decor": "pipe",
+   "who": "plumber",
+   "search": "plumber leak water pipe tap repair electrician carpenter fix broken",
+   "silence": {
+    "gag": "launch:me",
+    "headline": "The pipe spoke",
+    "punchline": "You said nothing. The pipe did."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಏನ್ ಪ್ರಾಬ್ಲಮ್?",
+      "roman": "Yen problem?",
+      "english": "What’s the problem?"
+     },
+     "you": {
+      "roman": "Neeru leak aagthide",
+      "kannada": "ನೀರು ಲೀಕ್ ಆಗ್ತಿದೆ",
+      "english": "Water is leaking."
+     },
+     "search": "leaking leak water tap pipe burst",
+     "checked_by": null,
+     "right": {
+      "gag": "flood",
+      "headline": "He understood",
+      "punchline": "The fish are his concern now.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "exit:you",
+      "headline": "No water?",
+      "punchline": "Then there is no leak. He’s gone home.",
+      "mark": "2/10",
+      "said": "Neeru illa"
+     },
+     "english": {
+      "gag": "drop:tap",
+      "headline": "Skip ad in 5",
+      "punchline": "You’re holding the tap. The wall is not.",
+      "mark": "1/10",
+      "said": "I’ll watch a video"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಐದು ನಿಮಿಷ",
+      "roman": "Aidu nimisha",
+      "english": "Five minutes."
+     },
+     "you": {
+      "roman": "Ivattu barthira?",
+      "kannada": "ಇವತ್ತು ಬರ್ತೀರಾ?",
+      "english": "Will you come today?"
+     },
+     "search": "when coming late not coming today five minutes waiting",
+     "checked_by": null,
+     "right": {
+      "gag": "stare",
+      "headline": "“Today”",
+      "punchline": "A strong word. He respects you for it. He’s coming Thursday.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "age",
+      "headline": "Tomorrow",
+      "punchline": "You gave him one day. He took eleven.",
+      "mark": "2/10",
+      "said": "Naale barthira?"
+     },
+     "english": {
+      "gag": "phone:Day 1|Day 4|Day 19",
+      "headline": "Day 19",
+      "punchline": "He said five minutes. He didn’t say which five.",
+      "mark": "1/10",
+      "said": "Okay, waiting"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ತ್ಸ್ ತ್ಸ್ ತ್ಸ್",
+      "roman": "Tsk. Tsk. Tsk.",
+      "english": "(He is looking at your pipe.)"
+     },
+     "you": {
+      "roman": "Eshtu aagutte?",
+      "kannada": "ಎಷ್ಟು ಆಗುತ್ತೆ?",
+      "english": "How much will it be?"
+     },
+     "search": "how much cost charge price estimate",
+     "checked_by": null,
+     "right": {
+      "gag": "price:200:600",
+      "headline": "Three tsks",
+      "punchline": "₹200 a tsk. It’s the industry standard.",
+      "mark": "7/10"
+     },
+     "wrong": {
+      "gag": "crowd",
+      "headline": "Nine people",
+      "punchline": "You asked how many people. One will work. Eight will supervise.",
+      "mark": "3/10",
+      "said": "Eshtu jana?"
+     },
+     "english": {
+      "gag": "photo:THE LAST PLUMBER",
+      "headline": "It was him",
+      "punchline": "Every plumber hates the last plumber. He was the last plumber.",
+      "mark": "4/10",
+      "said": "Who did this earlier?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "part": "Run a life",
+   "title": "Security Basics",
+   "learn": "belonging",
+   "done": "You now know how to enter your own house.",
+   "but": "Please sign the register on the way to your bedroom.",
+   "place": "gate",
+   "who": "watchman",
+   "search": "security guard watchman society apartment gate entry register visitor terrace",
+   "silence": {
+    "gag": "shut:VISITORS CLOSED",
+    "headline": "Gate closed",
+    "punchline": "You took too long. No visitors after you, including you."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಯಾರ್ ಮನೆಗೆ?",
+      "roman": "Yaar manege?",
+      "english": "Whose house?"
+     },
+     "you": {
+      "roman": "Naanu ille irodu",
+      "kannada": "ನಾನು ಇಲ್ಲೇ ಇರೋದು",
+      "english": "I live right here."
+     },
+     "search": "who are you whose house stopped not letting me in live here",
+     "checked_by": null,
+     "right": {
+      "gag": "photo:NOT SURE",
+      "headline": "He’ll allow it",
+      "punchline": "You’ve lived here two years. He checked you against 400 delivery guys.",
+      "mark": "7/10"
+     },
+     "wrong": {
+      "gag": "launch:me",
+      "headline": "Escorted out",
+      "punchline": "You said you don’t live here. He respects honesty.",
+      "mark": "1/10",
+      "said": "Naanu illi iralla"
+     },
+     "english": {
+      "gag": "phone:Approval needed|Sent to the owner|No response",
+      "headline": "No response",
+      "punchline": "You sent yourself a request. You’re ignoring it.",
+      "mark": "2/10",
+      "said": "I’m the owner"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ರಿಜಿಸ್ಟರ್ ಸೈನ್ ಮಾಡಿ",
+      "roman": "Register sign maadi",
+      "english": "Sign the register."
+     },
+     "you": {
+      "roman": "Sari, kodi",
+      "kannada": "ಸರಿ, ಕೊಡಿ",
+      "english": "Okay, give it."
+     },
+     "search": "register sign book entry write name",
+     "checked_by": null,
+     "right": {
+      "gag": "scroll:VISITOR REGISTER|Name|Father’s name|Flat|Father’s flat|Time in|Time you feel in|Vehicle|Blood group|Purpose of visit: sleep",
+      "headline": "Signed",
+      "punchline": "Purpose of visit: sleep.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "tache",
+      "headline": "Night shift",
+      "punchline": "You asked for a job. You start at ten.",
+      "mark": "6/10",
+      "said": "Sari, kelsa kodi"
+     },
+     "english": {
+      "gag": "stare",
+      "headline": "And tomorrow",
+      "punchline": "So does he.",
+      "mark": "1/10",
+      "said": "I do this every day"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಬ್ಯಾಚುಲರ್ಸ್ ಟೆರೇಸ್‌ಗೆ ಹೋಗಂಗಿಲ್ಲ",
+      "roman": "Bachelors terrace-ge hogangilla",
+      "english": "Bachelors can’t go to the terrace."
+     },
+     "you": {
+      "roman": "Parcel bantha?",
+      "kannada": "ಪಾರ್ಸೆಲ್ ಬಂತಾ?",
+      "english": "Did a parcel come?"
+     },
+     "search": "parcel package terrace rule not allowed courier",
+     "checked_by": null,
+     "right": {
+      "gag": "rain:parcel",
+      "headline": "Subject changed",
+      "punchline": "He forgot the rule. That is fluency.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "cctv",
+      "headline": "9 cameras",
+      "punchline": "You said party. On the intercom.",
+      "mark": "0/10",
+      "said": "Party bantha?"
+     },
+     "english": {
+      "gag": "sign:RULE 31: NO QUESTIONS",
+      "headline": "Rule 31",
+      "punchline": "You broke it by asking.",
+      "mark": "1/10",
+      "said": "Is that a real rule?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "veg",
+   "part": "Run a life",
+   "title": "Vegetable Basics",
+   "learn": "respect",
+   "done": "You now know how to get free coriander.",
+   "but": "Your mother has requested a photo.",
+   "place": "street",
+   "decor": "cart",
+   "who": "vendor",
+   "search": "vegetables market tomato onion coriander sabzi kilo shopping fruits groceries bargaining",
+   "silence": {
+    "gag": "rain:onion",
+    "headline": "She decided",
+    "punchline": "Four kilos of onions. She could see you needed them."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಟೊಮ್ಯಾಟೊ, ಟೊಮ್ಯಾಟೊ!",
+      "roman": "Tomato, tomato, tomato!",
+      "english": "Tomatoes!"
+     },
+     "you": {
+      "roman": "Kilo eshtu?",
+      "kannada": "ಕಿಲೋ ಎಷ್ಟು?",
+      "english": "How much a kilo?"
+     },
+     "search": "how much price kilo rate cost",
+     "checked_by": null,
+     "right": {
+      "gag": "price:60:30",
+      "headline": "₹30",
+      "punchline": "In English it was ₹60. You just saved a small onion.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "fling:tomato",
+      "headline": "One tomato",
+      "punchline": "You said you don’t want a kilo. Here is your tomato. God bless.",
+      "mark": "4/10",
+      "said": "Kilo beda"
+     },
+     "english": {
+      "gag": "cry:you",
+      "headline": "The onion is crying",
+      "punchline": "For you.",
+      "mark": "0/10",
+      "said": "Do you have avocado?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಎಷ್ಟು ಬೇಕು?",
+      "roman": "Eshtu beku?",
+      "english": "How much do you want?"
+     },
+     "you": {
+      "roman": "Ardha kilo kodi",
+      "kannada": "ಅರ್ಧ ಕಿಲೋ ಕೊಡಿ",
+      "english": "Give me half a kilo."
+     },
+     "search": "half kilo quantity weigh buy",
+     "checked_by": null,
+     "right": {
+      "gag": "weigh:tomato:500 g",
+      "headline": "Exactly half",
+      "punchline": "No beep, no app. She has been doing this since before you.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "rain:tomato",
+      "headline": "Ten kilos",
+      "punchline": "One word wrong. Enjoy sambar till June.",
+      "mark": "3/10",
+      "said": "Hattu kilo kodi"
+     },
+     "english": {
+      "gag": "sign:HE LIVES ALONE",
+      "headline": "One carrot",
+      "punchline": "The whole market knows now. She added a prayer.",
+      "mark": "2/10",
+      "said": "Just one carrot"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಅಷ್ಟೇನಾ?",
+      "roman": "Ashtena?",
+      "english": "Is that all?"
+     },
+     "you": {
+      "roman": "Kothambari free-na?",
+      "kannada": "ಕೊತ್ತಂಬರಿ ಫ್ರೀನಾ?",
+      "english": "Is the coriander free?"
+     },
+     "search": "free coriander kothmir extra discount",
+     "checked_by": null,
+     "right": {
+      "gag": "fling:coriander",
+      "headline": "Free coriander",
+      "punchline": "The highest honour in this city. You belong somewhere.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "grow:you",
+      "headline": "Everything?",
+      "punchline": "You asked if everything is free. She is explaining that it is not.",
+      "mark": "1/10",
+      "said": "Ella free-na?"
+     },
+     "english": {
+      "gag": "shut:SAID ITS NAME",
+      "headline": "The market closed",
+      "punchline": "You said its name here.",
+      "mark": "−7/10",
+      "said": "It’s cheaper on the app"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hair",
+   "part": "Become local",
+   "title": "Haircut Basics",
+   "learn": "restraint",
+   "done": "You now know how to say “enough”.",
+   "but": "You learned it one minute late.",
+   "place": "room",
+   "decor": "salon",
+   "who": "barber",
+   "search": "haircut barber salon hair beard shave massage trim",
+   "silence": {
+    "gag": "bald",
+    "headline": "Zero number",
+    "punchline": "You didn’t stop him."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಹೇಗ್ ಬೇಕು?",
+      "roman": "Heg beku?",
+      "english": "How do you want it?"
+     },
+     "you": {
+      "roman": "Swalpa saaku",
+      "kannada": "ಸ್ವಲ್ಪ ಸಾಕು",
+      "english": "Just a little is enough."
+     },
+     "search": "short trim little cut how",
+     "checked_by": null,
+     "right": {
+      "gag": "halo:me",
+      "headline": "One hair",
+      "punchline": "He cut exactly one hair. This is historic.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "bald",
+      "headline": "All of it",
+      "punchline": "You said take it all. Pilots have complained about the glare.",
+      "mark": "2/10",
+      "said": "Ella tegiri"
+     },
+     "english": {
+      "gag": "photo:NOT POSSIBLE",
+      "headline": "He looked twice",
+      "punchline": "He can do the hair. Not the face.",
+      "mark": "3/10",
+      "said": "Like this actor"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಹೆಡ್ ಮಸಾಜ್?",
+      "roman": "Head massage?",
+      "english": "(His hands are already on your head.)"
+     },
+     "you": {
+      "roman": "Beda, saaku",
+      "kannada": "ಬೇಡ, ಸಾಕು",
+      "english": "No, that’s enough."
+     },
+     "search": "massage head stop no neck",
+     "checked_by": null,
+     "right": {
+      "gag": "yes",
+      "headline": "You survived",
+      "punchline": "Your neck still faces forward.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "spin:me",
+      "headline": "Full circle",
+      "punchline": "You said you want it. You can now see your own back.",
+      "mark": "4/10",
+      "said": "Beku, beku"
+     },
+     "english": {
+      "gag": "stare",
+      "headline": "Gently",
+      "punchline": "He cracked his knuckles for twelve seconds.",
+      "mark": "1/10",
+      "said": "Gently, please"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಹೇಗಿದೆ?",
+      "roman": "Hegide?",
+      "english": "How is it? (He is holding up the mirror.)"
+     },
+     "you": {
+      "roman": "Chennagide",
+      "kannada": "ಚೆನ್ನಾಗಿದೆ",
+      "english": "It’s nice."
+     },
+     "search": "how is it mirror nice bad haircut",
+     "checked_by": null,
+     "right": {
+      "gag": "cry:me",
+      "headline": "“It’s nice”",
+      "punchline": "You smiled. Your reflection didn’t. This is manners.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "fling:cap",
+      "headline": "He fixed it",
+      "punchline": "You said it’s not nice. He agrees. Here’s a cap.",
+      "mark": "5/10",
+      "said": "Chennagilla"
+     },
+     "english": {
+      "gag": "rain:hair",
+      "headline": "Of course",
+      "punchline": "Free of cost.",
+      "mark": "3/10",
+      "said": "Can you put it back?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weather",
+   "part": "Become local",
+   "title": "Weather Basics",
+   "learn": "small talk",
+   "done": "You now know how to call 19°C a cold wave.",
+   "but": "A monkey cap has been couriered to you.",
+   "place": "park",
+   "who": "parkuncle",
+   "search": "weather cold rain hot small talk park walk climate umbrella uncle conversation",
+   "silence": {
+    "gag": "exit:you",
+    "headline": "He walked on",
+    "punchline": "You didn’t agree about the weather. He’ll remember."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಚಳಿ ಅಲ್ವಾ?",
+      "roman": "Chali alva?",
+      "english": "Cold, isn’t it? (It’s 19°C.)"
+     },
+     "you": {
+      "roman": "Haudu, thumba chali",
+      "kannada": "ಹೌದು, ತುಂಬಾ ಚಳಿ",
+      "english": "Yes, very cold."
+     },
+     "search": "cold winter chilly temperature degrees",
+     "checked_by": null,
+     "right": {
+      "gag": "uncle",
+      "headline": "You’re in",
+      "punchline": "The 6 am walking group. There is no exit.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "ice",
+      "headline": "He disagrees",
+      "punchline": "You said it’s very hot. He has sent proof.",
+      "mark": "2/10",
+      "said": "Haudu, thumba bisi"
+     },
+     "english": {
+      "gag": "drop:penguin",
+      "headline": "19 degrees",
+      "punchline": "This penguin owns two sweaters. Read the room.",
+      "mark": "1/10",
+      "said": "It’s 19 degrees"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಮೊದಲು ಹೀಗಿರ್ಲಿಲ್ಲ",
+      "roman": "Modalu heegirlilla",
+      "english": "It wasn’t like this before."
+     },
+     "you": {
+      "roman": "Haudu, nija",
+      "kannada": "ಹೌದು, ನಿಜ",
+      "english": "Yes, true."
+     },
+     "search": "before old days better earlier nostalgia lake",
+     "checked_by": null,
+     "right": {
+      "gag": "age",
+      "headline": "You came in August",
+      "punchline": "You also remember when this was all trees.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "stare",
+      "headline": "It was you",
+      "punchline": "You said “yes, me”. You have confessed to the weather.",
+      "mark": "2/10",
+      "said": "Haudu, naane"
+     },
+     "english": {
+      "gag": "scroll:THIS USED TO BE|A lake|A bigger lake|Also a lake|A tank, so a lake|A guava farm|His school|A lake|You also, a lake",
+      "headline": "Slide 1 of 400",
+      "punchline": "This used to be a lake. That also. You also.",
+      "mark": "3/10",
+      "said": "When was before?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಮಳೆ ಬರುತ್ತೆ",
+      "roman": "Maley baruthe",
+      "english": "It’s going to rain."
+     },
+     "you": {
+      "roman": "Chatri ide",
+      "kannada": "ಛತ್ರಿ ಇದೆ",
+      "english": "I have an umbrella."
+     },
+     "search": "rain umbrella raining wet monsoon",
+     "checked_by": null,
+     "right": {
+      "gag": "drop:umbrella",
+      "headline": "Prepared",
+      "punchline": "It rained on the other side of the road.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "flood",
+      "headline": "Now you know",
+      "punchline": "You said you have no umbrella. The cloud heard.",
+      "mark": "2/10",
+      "said": "Chatri illa"
+     },
+     "english": {
+      "gag": "phone:Sunny|Sunny|Sunny",
+      "headline": "Sunny",
+      "punchline": "The app is in California. It’s very nice there.",
+      "mark": "3/10",
+      "said": "I checked the app"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cop",
+   "part": "Become local",
+   "title": "Traffic Cop Basics",
+   "learn": "dignity",
+   "done": "You now know how to accept a fine with dignity.",
+   "but": "The camera had already sent it in October.",
+   "place": "street",
+   "decor": "barricade",
+   "who": "cop",
+   "search": "police cop traffic fine licence license signal helmet challan caught bike",
+   "silence": {
+    "gag": "cctv",
+    "headline": "Already sent",
+    "punchline": "You said nothing. The camera has said everything."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಲೈಸೆನ್ಸ್ ತೋರ್ಸಿ",
+      "roman": "License thorsi",
+      "english": "Show your licence."
+     },
+     "you": {
+      "roman": "Ide, sir",
+      "kannada": "ಇದೆ, ಸರ್",
+      "english": "I have it, sir."
+     },
+     "search": "license licence documents rc papers show",
+     "checked_by": null,
+     "right": {
+      "gag": "photo:LICENCE, 2019",
+      "headline": "Valid",
+      "punchline": "The photo is the real offence.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "price:500:5000",
+      "headline": "Honest",
+      "punchline": "You said you don’t have it. Honesty is ₹5,000.",
+      "mark": "2/10",
+      "said": "Illa, sir"
+     },
+     "english": {
+      "gag": "phone:Updating 1 of 38|Updating 2 of 38|1% battery",
+      "headline": "1%",
+      "punchline": "Installing update 2 of 38.",
+      "mark": "1/10",
+      "said": "It’s on my phone"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಸಿಗ್ನಲ್ ಜಂಪ್ ಮಾಡಿದ್ರಿ",
+      "roman": "Signal jump maadidri",
+      "english": "You jumped the signal."
+     },
+     "you": {
+      "roman": "Thappaaytu, sir",
+      "kannada": "ತಪ್ಪಾಯ್ತು, ಸರ್",
+      "english": "My mistake, sir."
+     },
+     "search": "signal jumped red light caught sorry mistake",
+     "checked_by": null,
+     "right": {
+      "gag": "cry:you",
+      "headline": "He needs to sit",
+      "punchline": "Nobody has ever admitted it before.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "grow:you",
+      "headline": "One word swapped",
+      "punchline": "You said it’s his mistake. The fine grew. So did he.",
+      "mark": "−2/10",
+      "said": "Thappu nimdu, sir"
+     },
+     "english": {
+      "gag": "sign:WHO IS EVERYONE?",
+      "headline": "Who?",
+      "punchline": "The road behind you has never been this empty.",
+      "mark": "1/10",
+      "said": "Everyone was jumping"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಫೈನ್ ಕಟ್ಟಿ",
+      "roman": "Fine katti",
+      "english": "Pay the fine."
+     },
+     "you": {
+      "roman": "Raseedi kodi",
+      "kannada": "ರಸೀದಿ ಕೊಡಿ",
+      "english": "Give me the receipt."
+     },
+     "search": "fine pay receipt money challan",
+     "checked_by": null,
+     "right": {
+      "gag": "scroll:RECEIPT|One signal|One lecture|GST on lecture|Thank you|Please don’t visit again",
+      "headline": "Fully legal",
+      "punchline": "He laminated it. He’s proud of you.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "stare",
+      "headline": "A discount?",
+      "punchline": "He is thinking about what to add.",
+      "mark": "1/10",
+      "said": "Discount kodi"
+     },
+     "english": {
+      "gag": "crowd:parkuncle",
+      "headline": "He’s in the queue",
+      "punchline": "Your uncle is paying his own fine. He’s next.",
+      "mark": "2/10",
+      "said": "Do you know my uncle?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cricket",
+   "part": "Become local",
+   "title": "Cricket Basics",
+   "learn": "happiness",
+   "done": "You now know how to handle happiness.",
+   "but": "It’s a recent development. Nobody is ready.",
+   "place": "room",
+   "decor": "pub",
+   "who": "fan",
+   "search": "cricket rcb ipl match pub score cup game kohli stadium",
+   "silence": {
+    "gag": "rain:cup",
+    "headline": "He’s worried",
+    "punchline": "You didn’t scream. He’s checking your pulse."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಕಾನ್ಫಿಡೆನ್ಸ್ ಇದ್ಯಾ, ಗುರು?",
+      "roman": "Confidence idya, guru?",
+      "english": "Got confidence, boss?"
+     },
+     "you": {
+      "roman": "Ee sala cup namde",
+      "kannada": "ಈ ಸಲ ಕಪ್ ನಮ್ದೇ",
+      "english": "This time the cup is ours."
+     },
+     "search": "cup win confidence support team",
+     "checked_by": null,
+     "right": {
+      "gag": "hug",
+      "headline": "40 new brothers",
+      "punchline": "A stranger hugged you. Then his father. Then the chef.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "exit:you",
+      "headline": "One letter",
+      "punchline": "You said the cup is yours, not ours. ONE LETTER.",
+      "mark": "−9/10",
+      "said": "Ee sala cup nimde"
+     },
+     "english": {
+      "gag": "drop:pillow",
+      "headline": "Feelings only",
+      "punchline": "The cushion arrived before the second syllable.",
+      "mark": "1/10",
+      "said": "Statistically…"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಮ್ಯಾಚ್ ನೋಡ್ತಿದ್ದೀಯಾ?",
+      "roman": "Match nodthiddiya?",
+      "english": "Are you watching the match?"
+     },
+     "you": {
+      "roman": "Score eshtu?",
+      "kannada": "ಸ್ಕೋರ್ ಎಷ್ಟು?",
+      "english": "What’s the score?"
+     },
+     "search": "score match watching runs wickets",
+     "checked_by": null,
+     "right": {
+      "gag": "crowd",
+      "headline": "80 theories",
+      "punchline": "You asked for a score. You got a documentary.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "price:800:8000",
+      "headline": "₹8,000",
+      "punchline": "You asked for the bill. Match-day prices.",
+      "mark": "3/10",
+      "said": "Bill eshtu?"
+     },
+     "english": {
+      "gag": "launch:me",
+      "headline": "A different pub",
+      "punchline": "You’re in a different pub now.",
+      "mark": "0/10",
+      "said": "Who’s playing?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಗೆದ್ವಿ!",
+      "roman": "Gedvi!",
+      "english": "We won!"
+     },
+     "you": {
+      "roman": "Sakkath!",
+      "kannada": "ಸಖತ್!",
+      "english": "Awesome!"
+     },
+     "search": "won win celebrate awesome",
+     "checked_by": null,
+     "right": {
+      "gag": "party",
+      "headline": "3 am",
+      "punchline": "You have a stand-up at 9. It will be about this.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "stare",
+      "headline": "Enough?",
+      "punchline": "You said enough. Eighteen years, guru. It is not enough.",
+      "mark": "1/10",
+      "said": "Saaku!"
+     },
+     "english": {
+      "gag": "halo:me",
+      "headline": "Brave",
+      "punchline": "One yellow light has found you in a red room.",
+      "mark": "2/10",
+      "said": "I support Chennai"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wedding",
+   "part": "Become local",
+   "title": "Wedding Basics",
+   "learn": "surrender",
+   "done": "You now know how to stop a man with a bucket of payasa.",
+   "but": "You don’t. Nobody does. But you tried in Kannada.",
+   "place": "room",
+   "decor": "wedding",
+   "who": "server",
+   "search": "wedding marriage function food lunch banana leaf payasa rice serve reception",
+   "silence": {
+    "gag": "drop:leaf",
+    "headline": "Batch two",
+    "punchline": "You didn’t say stop."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಅನ್ನ ಹಾಕ್ಲಾ?",
+      "roman": "Anna haakla?",
+      "english": "Shall I serve rice?"
+     },
+     "you": {
+      "roman": "Swalpa haaki",
+      "kannada": "ಸ್ವಲ್ಪ ಹಾಕಿ",
+      "english": "Serve a little."
+     },
+     "search": "rice serve little less food too much",
+     "checked_by": null,
+     "right": {
+      "gag": "drop:leaf",
+      "headline": "“A little”",
+      "punchline": "This is the smallest unit he has.",
+      "mark": "8/10"
+     },
+     "wrong": {
+      "gag": "tower:leaf",
+      "headline": "More",
+      "punchline": "You asked for more. In this house.",
+      "mark": "3/10",
+      "said": "Innu haaki"
+     },
+     "english": {
+      "gag": "rain:spoon",
+      "headline": "A spoon",
+      "punchline": "300 people stopped eating to watch your hands.",
+      "mark": "1/10",
+      "said": "Can I have a spoon?"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಪಾಯಸ?",
+      "roman": "Paayasa?",
+      "english": "Payasa? (The bucket is already tilted.)"
+     },
+     "you": {
+      "roman": "Saaku, saaku",
+      "kannada": "ಸಾಕು, ಸಾಕು",
+      "english": "Enough, enough."
+     },
+     "search": "enough stop payasa sweet dessert full",
+     "checked_by": null,
+     "right": {
+      "gag": "flood:payasa",
+      "headline": "“Enough”",
+      "punchline": "He nodded, agreed fully and kept pouring.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "drop:bucket",
+      "headline": "The bucket",
+      "punchline": "You asked for it. It’s yours now. Raise it well.",
+      "mark": "4/10",
+      "said": "Beku, beku"
+     },
+     "english": {
+      "gag": "cry:you",
+      "headline": "The band stopped",
+      "punchline": "The bride is asking what she did wrong.",
+      "mark": "−4/10",
+      "said": "I’m on a diet"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಯಾರ ಕಡೆ?",
+      "roman": "Yaara kade?",
+      "english": "Whose side are you from?"
+     },
+     "you": {
+      "roman": "Hudugana kade",
+      "kannada": "ಹುಡುಗನ ಕಡೆ",
+      "english": "The groom’s side."
+     },
+     "search": "whose side groom bride guest don’t know anyone",
+     "checked_by": null,
+     "right": {
+      "gag": "yes",
+      "headline": "Nobody checked",
+      "punchline": "You don’t know the groom. The sambar doesn’t mind.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "rain:garland",
+      "headline": "Best wishes",
+      "punchline": "You said you’re the groom. The real one looks relieved.",
+      "mark": "5/10",
+      "said": "Naane huduga"
+     },
+     "english": {
+      "gag": "hug",
+      "headline": "Family",
+      "punchline": "So did everyone. He has seated you for batch two.",
+      "mark": "7/10",
+      "said": "I came for the food"
+     }
+    }
+   ]
+  },
+  {
+   "id": "traffic",
+   "part": "Become local",
+   "title": "Traffic Basics",
+   "learn": "patience",
+   "done": "You now know how to get home.",
+   "but": "It’s tomorrow.",
+   "place": "traffic jam (hand-made)",
+   "who": "auto driver",
+   "search": "traffic jam stuck late road silk board signal flyover commute office",
+   "silence": {
+    "gag": "cow",
+    "headline": "She noticed",
+    "punchline": "You went quiet. The cow took it personally."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಎಲ್ಲಿದ್ದೀಯಾ?",
+      "roman": "Elliddiya?",
+      "english": "Your friend is calling. “Where are you?”"
+     },
+     "you": {
+      "roman": "Aidu nimisha!",
+      "kannada": "ಐದು ನಿಮಿಷ!",
+      "english": "Five minutes!"
+     },
+     "search": "late where are you friend calling five minutes on the way",
+     "checked_by": null,
+     "right": {
+      "gag": "tree",
+      "headline": "Five minutes",
+      "punchline": "That was Tuesday. A tree has grown.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "tree5",
+      "headline": "Five years",
+      "punchline": "You said five years. First honest answer this city has heard.",
+      "mark": "8/10",
+      "said": "Aidu varsha!"
+     },
+     "english": {
+      "gag": "honk",
+      "headline": "We know",
+      "punchline": "Everyone honked so your friend could hear the proof.",
+      "mark": "4/10",
+      "said": "I’m stuck in traffic"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಜಾಗ ಇಲ್ಲ!",
+      "roman": "Jaaga illa!",
+      "english": "There’s no space!"
+     },
+     "you": {
+      "roman": "Swalpa adjust maadi",
+      "kannada": "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ",
+      "english": "Adjust a little."
+     },
+     "search": "jam stuck space adjust move traffic",
+     "checked_by": null,
+     "right": {
+      "gag": "squeeze",
+      "headline": "Everything fits",
+      "punchline": "The bus is still holding its breath.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "jamdance",
+      "headline": "0 metres",
+      "punchline": "You said dance a little. You moved zero metres, but beautifully.",
+      "mark": "9/10",
+      "said": "Swalpa dance maadi"
+     },
+     "english": {
+      "gag": "cow",
+      "headline": "The cow heard",
+      "punchline": "She has decided to sit. Right there.",
+      "mark": "1/10",
+      "said": "Excuse me"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಫ್ಲೈಓವರ್ ಹೋಗೋಣ?",
+      "roman": "Flyover hogona?",
+      "english": "Shall we take the flyover?"
+     },
+     "you": {
+      "roman": "Hogona!",
+      "kannada": "ಹೋಗೋಣ!",
+      "english": "Let’s go!"
+     },
+     "search": "flyover ejipura shortcut route go",
+     "checked_by": null,
+     "right": {
+      "gag": "jump",
+      "headline": "Home",
+      "punchline": "Four kilometres in nine seconds. The gate closed at 10. It’s 10:04.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "jump",
+      "headline": "Too late",
+      "punchline": "You said no. He was already on it.",
+      "mark": "5/10",
+      "said": "Beda, beda!"
+     },
+     "english": {
+      "gag": "jump",
+      "headline": "82% finished",
+      "punchline": "You asked if it’s finished. He only heard “finished”.",
+      "mark": "6/10",
+      "said": "Is it finished?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "directions",
+   "part": "Become local",
+   "title": "Local Basics",
+   "learn": "confidence",
+   "done": "You now give directions like you were born here.",
+   "but": "That was the whole course.",
+   "place": "street",
+   "decor": "auto",
+   "who": "newcomer",
+   "search": "directions newcomer new here tourist help guide local lost bengaluru koramangala",
+   "silence": {
+    "gag": "pass:auto",
+    "headline": "He asked an auto",
+    "punchline": "The auto said no."
+   },
+   "moments": [
+    {
+     "they": {
+      "kannada": "ಬ್ರೋ, ಕೋರಮಂಗಲ?",
+      "roman": "Bro, Koramangala?",
+      "english": "(He has your exact suitcase from chapter 1.)"
+     },
+     "you": {
+      "roman": "Ond kelsa maadi",
+      "kannada": "ಒಂದ್ ಕೆಲಸ ಮಾಡಿ",
+      "english": "Do one thing."
+     },
+     "search": "someone asking directions how to go way route tell",
+     "checked_by": null,
+     "right": {
+      "gag": "tache",
+      "headline": "You said it",
+      "punchline": "You grew a moustache mid-sentence. There’s no going back.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "phone:Resume received|We’ll get back|They won’t",
+      "headline": "We’ll get back to you",
+      "punchline": "You asked him for a job. He also needs one.",
+      "mark": "3/10",
+      "said": "Ond kelsa kodi"
+     },
+     "english": {
+      "gag": "flood",
+      "headline": "Maps said left",
+      "punchline": "Left was a lake.",
+      "mark": "2/10",
+      "said": "Use Maps"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಎಷ್ಟು ದೂರ?",
+      "roman": "Eshtu doora?",
+      "english": "How far is it?"
+     },
+     "you": {
+      "roman": "Nera hogi",
+      "kannada": "ನೇರ ಹೋಗಿ",
+      "english": "Go straight."
+     },
+     "search": "how far distance straight long time reach",
+     "checked_by": null,
+     "right": {
+      "gag": "cow",
+      "headline": "Straight",
+      "punchline": "Four metres, then a cow. That’s the whole tradition.",
+      "mark": "9/10"
+     },
+     "wrong": {
+      "gag": "hug",
+      "headline": "He came straight",
+      "punchline": "You said come straight. He lives with you now.",
+      "mark": "4/10",
+      "said": "Nera banni"
+     },
+     "english": {
+      "gag": "age",
+      "headline": "You’re his best man",
+      "punchline": "You aged together at the signal.",
+      "mark": "5/10",
+      "said": "Depends on traffic"
+     }
+    },
+    {
+     "they": {
+      "kannada": "ಬೆಂಗಳೂರು ಹೇಗಿದೆ?",
+      "roman": "Bengaluru hegide?",
+      "english": "How is Bengaluru?"
+     },
+     "you": {
+      "roman": "Namma Bengaluru sakkath",
+      "kannada": "ನಮ್ಮ ಬೆಂಗಳೂರು ಸಖತ್",
+      "english": "Our Bengaluru is awesome."
+     },
+     "search": "like bengaluru bangalore city nice how is it",
+     "checked_by": null,
+     "right": {
+      "gag": "party",
+      "headline": "“Our”",
+      "punchline": "You said our. That was the whole course.",
+      "mark": "10/10"
+     },
+     "wrong": {
+      "gag": "stare",
+      "headline": "“Your”?",
+      "punchline": "You said your Bengaluru. You’re one letter from home.",
+      "mark": "6/10",
+      "said": "Nimma Bengaluru sakkath"
+     },
+     "english": {
+      "gag": "uncle",
+      "headline": "You’re uncle now",
+      "punchline": "Here is your bench, your newspaper and your cap.",
+      "mark": "8/10",
+      "said": "It was better before"
+     }
+    }
+   ]
+  }
+ ],
+ "bonus": {
+  "id": "stag",
+  "title": "Stag Basics",
+  "learn": "hope",
+  "done": "You now know how to get free stag entry.",
+  "but": "For two minutes.",
+  "opens": "when all 20 planks are down",
+  "place": "club",
+  "who": "bouncer",
+  "search": "club pub bar stag entry bouncer couple couples only cover charge guest list party night out nightclub",
+  "silence": {
+   "gag": "photo:BOUNCER NO. 2",
+   "headline": "You’re hired",
+   "punchline": "You stood there looking serious. People are now showing you their IDs."
+  },
+  "moments": [
+   {
+    "they": {
+     "kannada": "ಸ್ಟ್ಯಾಗ್ ಎಂಟ್ರಿ ಇಲ್ಲ.",
+     "roman": "Stag entry illa.",
+     "english": "No stag entry. (You are the stag.)"
+    },
+    "you": {
+     "roman": "Friends iddare",
+     "kannada": "ಫ್ರೆಂಡ್ಸ್ ಇದ್ದಾರೆ",
+     "english": "My friends are here."
+    },
+    "search": "stag entry not allowed no entry club pub bouncer single guy alone friends inside",
+    "checked_by": null,
+    "right": {
+     "gag": "phone:Bro, come out|10 min bro|5 min bro",
+     "headline": "Call them",
+     "punchline": "He asked you to call them. They’re five minutes away. So is everyone in Bengaluru.",
+     "mark": "6/10"
+    },
+    "wrong": {
+     "gag": "hug",
+     "headline": "He understands",
+     "punchline": "You said you have no friends. Eleven years at this door. First time he’s hugged anyone.",
+     "mark": "4/10",
+     "said": "Friends illa"
+    },
+    "english": {
+     "gag": "scroll:THE LIST|Rahul (says he’s on it)|Rahul’s friend|Karthik + 6|You, at 10 pm|You, at 10:20|You, now",
+     "headline": "The list",
+     "punchline": "There is a list. It’s people who said they’re on the list.",
+     "mark": "1/10",
+     "said": "Bro, I’m on the list"
+    }
+   },
+   {
+    "they": {
+     "kannada": "ಕಪಲ್ಸ್‌ಗೆ ಮಾತ್ರ.",
+     "roman": "Couples-ge maatra.",
+     "english": "Couples only."
+    },
+    "you": {
+     "roman": "Family barthare",
+     "kannada": "ಫ್ಯಾಮಿಲಿ ಬರ್ತಾರೆ",
+     "english": "My wife is coming."
+    },
+    "search": "couples only couple entry girlfriend wife alone club couple not allowed",
+    "checked_by": null,
+    "right": {
+     "gag": "age",
+     "headline": "Any minute now",
+     "punchline": "Same wife you promised the landlord. She’s still on her way.",
+     "mark": "8/10"
+    },
+    "wrong": {
+     "gag": "mother",
+     "headline": "She’s here",
+     "punchline": "You said your mother is coming. She was already in the area.",
+     "mark": "−2/10",
+     "said": "Amma barthare"
+    },
+    "english": {
+     "gag": "crowd:newcomer",
+     "headline": "She’s parking",
+     "punchline": "So are theirs. Six wives, one parking spot, since 2019.",
+     "mark": "3/10",
+     "said": "She’s just parking, bro"
+    }
+   },
+   {
+    "they": {
+     "kannada": "ಸರಿ. ಮೂರು ಸಾವಿರ.",
+     "roman": "Sari. Mooru saavira.",
+     "english": "Okay. Three thousand."
+    },
+    "you": {
+     "roman": "Swalpa adjust maadi",
+     "kannada": "ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ",
+     "english": "Please adjust a little."
+    },
+    "search": "cover charge expensive three thousand free entry club discount entry fee stag price",
+    "checked_by": null,
+    "right": {
+     "gag": "free",
+     "headline": "Free entry",
+     "punchline": "You got in at 12:58. Everything shuts at one.",
+     "mark": "10/10"
+    },
+    "wrong": {
+     "gag": "party",
+     "headline": "He danced",
+     "punchline": "The auto danced. The traffic danced. He was just waiting to be asked.",
+     "mark": "11/10",
+     "said": "Swalpa dance maadi"
+    },
+    "english": {
+     "gag": "price:3000:5000",
+     "headline": "₹3,000 → ₹5,000",
+     "punchline": "You asked in English. That’s the airport rate.",
+     "mark": "0/10",
+     "said": "Any student discount?"
+    }
+   }
+  ]
+ }
+}
