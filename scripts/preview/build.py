@@ -1,0 +1,10 @@
+"""Run with Blender in background mode, independently of the game."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bachelor, driver, aunty, suitcase
+
+import auto, phone
+import street
