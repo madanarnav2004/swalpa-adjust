@@ -13,7 +13,10 @@ function words(text) {
 
 // Roman Kannada varies by vowel length, aspiration and doubled consonants.
 function sound(word) {
+  // Saaras expands the clipped vowel in "ond" and "innond". Keep "hattu"
+  // distinct and keep the strict edit threshold for other short words.
   return word
+    .replace(/^(in+)?ondu$/, '$1ond')
     .replace(/ee/g, 'i')
     .replace(/oo/g, 'u')
     .replace(/([tdkgpb])h/g, '$1')

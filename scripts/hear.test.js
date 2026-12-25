@@ -36,6 +36,18 @@ test('the contrasting word outranks a shared place or phrase', () => {
   assert.equal(match(2, 'Swalpa maadi'), undefined)
   assert.equal(match(2, 'Fine, I will walk.'), 'english')
 })
+test('spoken quantities keep one coffee separate from ten and another from no more', () => {
+  const answer = (id, said) => {
+    const page = book.chapters.find((chapter) => chapter.id === id)
+    return matchReply(page, page.moments[0], said)?.id
+  }
+  assert.equal(answer('darshini', 'Ondu coffee kodi.'), 'right')
+  assert.equal(answer('darshini', 'Hattu coffee kodi.'), 'wrong')
+  assert.equal(answer('darshini', 'Coffee kodi'), undefined)
+  assert.equal(answer('pg', 'Innondu kodi.'), 'right')
+  assert.equal(answer('pg', 'Innondu beda.'), 'wrong')
+})
+
 test('preserve one-letter contrasts even between similar words', () => {
   const q = { ...c.moments[0], you: { roman: 'idu namde' }, wrong: { said: 'idu nimde' } }
   assert.equal(matchReply(c, q, 'idu nimde').id, 'wrong')

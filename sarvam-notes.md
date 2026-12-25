@@ -67,3 +67,8 @@ Sent “food poisoning” through language identification and English translatio
 Expected those two English words back.\
 Our route returned HTTP 502 once. On two retries the translation was a 197-character explanation.\
 A confidence score for short text and an example of handling uncertain English would have helped.
+
+Sent Bulbul’s recording of “ಒಂದ್ ಕಾಫಿ ಕೊಡಿ” through Saaras with “Ond coffee kodi” and “Hattu coffee kodi” as keyterms.\
+Expected the book’s spelling for one coffee.\
+Saaras returned “Ondu coffee kodi.” Our matcher missed the extra vowel and the improvised reply selected ten coffees.\
+A Kannada example showing how transliteration handles clipped vowels with keyterms would have helped.
