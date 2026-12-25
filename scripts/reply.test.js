@@ -64,7 +64,7 @@ test('the server alone supplies the live writer, exercise and ten allowed scenes
   assert.equal(response_format.json_schema.strict, true)
   const schema = response_format.json_schema.schema
   assert.equal(schema.additionalProperties, false)
-  const fields = ['meant', 'gag', 'mark', 'detail', 'literal', 'headline', 'punchline']
+  const fields = ['meant', 'detail', 'literal', 'headline', 'punchline', 'gag', 'mark']
   assert.deepEqual(Object.keys(schema.properties), fields)
   assert.deepEqual(schema.required, fields)
   assert.equal(schema.properties.detail.type, 'string')
@@ -102,11 +102,12 @@ test('the server alone supplies the live writer, exercise and ten allowed scenes
     q.you.kannada,
     q.you.english,
     q.wrong.said,
-    ...chapterScenes(chapter)
-      .filter((scene) => scene.fare)
-      .map((scene) => '₹' + scene.fare),
   ]) {
     assert.ok(system.content.includes(line))
+  }
+  // Gags and their prices belong to the renderer. They must not seed the joke.
+  for (const { fare } of chapterScenes(chapter)) {
+    if (fare) assert.ok(!system.content.includes('₹' + fare))
   }
   assert.ok(!system.content.includes('## New page') && !system.content.includes(input.said))
   assert.equal(user.role, 'user')
@@ -196,6 +197,16 @@ test('restricted words need a spoken match and paperwork titles stay out', async
     message = { ...draft, headline }
     assert.equal((await send({ ...input, said: headline })).status, 502)
   }
+})
+
+test('payment app names stay out of both captions', async (t) => {
+  const send = await endpoint(t)
+  t.mock.method(globalThis, 'fetch', async () =>
+    completion({ ...draft, headline: 'GPay Wins', punchline: 'He opened Google Pay. It worked.' }),
+  )
+  const body = await (await send(input)).json()
+  assert.equal(body.headline, 'UPI Wins')
+  assert.equal(body.punchline, 'He opened UPI. It worked.')
 })
 
 test('improvisation can use every gag on every question with the book meter settings', async (t) => {

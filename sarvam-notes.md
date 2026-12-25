@@ -37,3 +37,8 @@ Sent a strict seven-field reply schema with an 11-word cap and punctuation allow
 Expected a short English punchline.\
 Got HTTP 200 and valid JSON, but the last word of the umbrella joke ended in `autos.','u003e`.\
 A pattern example with punctuation only at word boundaries would have helped.
+
+Sent five unexpected lines three times each, with meter settings in the prompt and the gag before the joke.\
+Expected the passenger’s detail to drive the joke and scene.\
+Twelve of fifteen picked `deal`. One reply named a payment app despite the no-brands instruction.\
+An example showing how schema field order can affect later fields would have helped.
