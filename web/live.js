@@ -22,7 +22,7 @@ export function validReply(reply) {
     typeof reply.gag === 'string' &&
     Object.keys(autoScenes).includes(reply.gag) &&
     line(reply.headline, 4, 42) &&
-    line(reply.punchline, 18, 150) &&
+    line(reply.punchline, 16, 150) &&
     typeof reply.mark === 'string' &&
     /^[-−]?(?:10|[0-9])\/10$/.test(reply.mark)
   )

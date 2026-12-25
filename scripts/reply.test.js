@@ -71,26 +71,10 @@ test('the server alone supplies the live writer, exercise and ten allowed scenes
   assert.equal(schema.properties.literal.type, 'string')
   assert.deepEqual(schema.properties.gag.enum, Object.keys(autoScenes))
   assert.equal(schema.properties.gag.enum.length, 10)
-  for (const [key, limit] of [
-    ['headline', 4],
-    ['punchline', 11],
-  ]) {
-    const field = schema.properties[key]
-    const allowed = new RegExp(field.pattern)
-    const line = Array(limit).fill('word').join(' ')
-    assert.match(line, allowed)
-    assert.doesNotMatch(line + ' extra', allowed)
-    if (key === 'punchline') {
-      assert.match('one two three four', allowed)
-      assert.doesNotMatch('one two three', allowed)
-      assert.match("He owns 40% now. You're fired.", allowed)
-      assert.match('He scans the UPI code. It sends ₹500.', allowed)
-      assert.doesNotMatch('He can buy50%today with cash.', allowed)
-      assert.doesNotMatch('She reached SilkBoard for lunch.', allowed)
-    }
-    assert.equal(field.maxLength, undefined)
-  }
+  assert.deepEqual(schema.properties.headline, { type: 'string' })
+  assert.deepEqual(schema.properties.punchline, { type: 'string' })
   const [system, user] = messages
+  assert.match(system.content, /4 to 11 words/)
   const writer = await readFile('content/writer.md', 'utf8')
   assert.equal(system.role, 'system')
   assert.ok(
@@ -140,6 +124,103 @@ test('reject prompt, model, chapter, question and transcript overrides before bi
   assert.equal(model.mock.callCount(), 0)
 })
 
+test('the writing target allows complete short, 12-word and 16-word captions that fit', async (t) => {
+  const send = await endpoint(t)
+  let punchline
+  const model = t.mock.method(globalThis, 'fetch', async () => completion({ ...draft, punchline }))
+  for (const [count, text] of [
+    [3, 'Now he drives.'],
+    [12, 'He handed you the keys. Then he asked for a ride home.'],
+    [16, 'He gave you the keys. He sat in the back and asked for a ride home.'],
+  ]) {
+    punchline = text
+    assert.equal(punchline.split(' ').length, count)
+    const response = await send(input)
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), { ...other, punchline })
+  }
+  assert.equal(model.mock.callCount(), 3)
+})
+
+test('an overlong, too wide or malformed draft gets one fresh attempt', async (t) => {
+  const send = await endpoint(t)
+  let first
+  const model = t.mock.method(globalThis, 'fetch', async () => {
+    const response = first ?? completion(draft)
+    first = null
+    return response
+  })
+  for (first of [
+    completion({ ...draft, punchline: Array(17).fill('go').join(' ') }),
+    completion({ ...draft, punchline: Array(16).fill('WWWWWW').join(' ') }),
+    completion({ ...draft, headline: 'WWWWWWWW WWWWWWWW WWWWWWWW' }),
+    completion({ ...draft, literal: null }),
+    completion(draft, 'length'),
+    Response.json({ choices: [{ finish_reason: 'stop', message: { content: '{broken' } }] }),
+    new Response('not JSON'),
+  ]) {
+    model.mock.resetCalls()
+    const response = await send(input)
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), other)
+    assert.equal(model.mock.callCount(), 2)
+    const [original, retry] = model.mock.calls.map((call) => call.arguments[1])
+    assert.equal(retry.signal, original.signal)
+    const [system, user] = JSON.parse(retry.body).messages
+    assert.match(system.content, /shorter reply/)
+    assert.deepEqual(user, JSON.parse(original.body).messages[1])
+  }
+})
+
+test('two bad drafts play the current question’s English scene', async (t) => {
+  const send = await endpoint(t)
+  let attempts = 0
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url === '/api/reply') return send(JSON.parse(options.body))
+    attempts++
+    return completion({ ...draft, punchline: Array(17).fill('word').join(' ') })
+  })
+  const question = chapter.moments[2]
+  assert.equal(await improvise(chapter, question, input.said), question.english)
+  assert.equal(attempts, 2)
+})
+
+test('a late invalid draft falls back without starting another request', async (t) => {
+  const send = await endpoint(t)
+  let clock = Date.now()
+  t.mock.method(Date, 'now', () => clock)
+  const model = t.mock.method(globalThis, 'fetch', async () => {
+    clock += 5000
+    return completion(null)
+  })
+  const response = await send(input)
+  assert.equal(response.status, 502)
+  assert.equal(model.mock.callCount(), 1)
+})
+
+test('a stalled retry uses only the time left on the server clock', async (t) => {
+  const send = await endpoint(t)
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() })
+  const second = Promise.withResolvers()
+  let calls = 0
+  t.mock.method(globalThis, 'fetch', async (_, { signal }) => {
+    if (++calls === 1) {
+      t.mock.timers.tick(3500)
+      return completion(null)
+    }
+    second.resolve(signal)
+    return { ok: true, json: () => new Promise(() => {}) }
+  })
+  const pending = send(input)
+  const signal = await second.promise
+  t.mock.timers.tick(1999)
+  assert.equal(signal.aborted, false)
+  t.mock.timers.tick(1)
+  assert.equal(signal.aborted, true)
+  assert.equal((await pending).status, 504)
+  assert.equal(calls, 2)
+})
+
 test('rejected, truncated, invalid or off-script completions are never forwarded', async (t) => {
   const send = await endpoint(t)
   const responses = [
@@ -151,15 +232,19 @@ test('rejected, truncated, invalid or off-script completions are never forwarded
     completion({ ...draft, literal: null }),
     completion({ ...draft, extra: 'not public' }),
     completion({ ...draft, gag: 'missing' }),
-    completion({ ...draft, punchline: 'one two three' }),
-    completion({ ...draft, punchline: Array(12).fill('word').join(' ') }),
+    completion({ ...draft, punchline: '   ' }),
+    completion({ ...draft, punchline: 'He owns40%now and sells it.' }),
+    completion({ ...draft, punchline: 'She reached SilkBoard for lunch.' }),
+    completion({ ...draft, punchline: Array(17).fill('word').join(' ') }),
     completion(null),
     Response.json({ choices: [{ finish_reason: 'stop', message: { content: '{broken' } }] }),
   ]
   let upstream
-  t.mock.method(globalThis, 'fetch', async () => upstream)
+  const model = t.mock.method(globalThis, 'fetch', async () => upstream.clone())
   for (upstream of responses) {
+    model.mock.resetCalls()
     const response = await send(input)
+    assert.equal(model.mock.callCount(), upstream.ok ? 2 : 1)
     assert.equal(response.status, 502)
     assert.equal(await response.text(), '')
   }
@@ -243,7 +328,7 @@ test('broken responses always use the current question’s English scene', async
     { fare: 99 },
     { punchline: '' },
     { headline: 'a b c d e' },
-    { punchline: 'word '.repeat(19) },
+    { punchline: 'word '.repeat(17) },
     { mark: '999/10' },
     { meant: 'yes' },
     { headline: '<img>' },
