@@ -2,7 +2,7 @@ import book from '../content/book.json' with { type: 'json' }
 import { chapterScenes } from './engine.js'
 import { validReply, autoScenes } from './live.js'
 import mumbles from './audio/levels.json' with { type: 'json' }
-import takes from './audio/driver-levels.json' with { type: 'json' }
+import takes from './audio/cast-levels.json' with { type: 'json' }
 
 const bookAuto = book.chapters.find((c) => c.id === 'auto')
 const clips = [
@@ -164,7 +164,7 @@ export function speak(chapter, question) {
     if (stopped) return
     if (typeof Audio === 'undefined') return finish('failed')
     const player = (media = new Audio())
-    levels = mumble ? mumbles[slot] : takes[slot]
+    levels = mumble ? mumbles[slot] : takes[chapter.id]?.[slot]
     function failed(error) {
       if (stopped || player !== media) return
       clearTimeout(timer)

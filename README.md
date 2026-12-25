@@ -47,11 +47,11 @@ After a correct answer, **Say it wrong** lets you explore while keeping the mark
 
 Completing a chapter adds one plank. **See the flyover** returns to the landing. This browser saves completed chapter IDs when local storage is available. Replays keep the same plank.
 
-The driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). The three saved takes work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound.
+The auto driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). All 54 question recordings, including the 51 for the shared cast, work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound.
 
 ## Run locally
 
-Install Git and Node.js 22.12 or newer with npm. The models and driver recordings are included. You can finish all 18 chapters by tapping with no account or API key.
+Install Git and Node.js 22.12 or newer with npm. The models and all 54 character recordings are included. You can finish all 18 chapters by tapping with no account or API key.
 
 ```sh
 git clone https://github.com/madanarnav2004/swalpa-adjust.git
