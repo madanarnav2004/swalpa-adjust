@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import book from './content/book.json' with { type: 'json' }
 import hear from './api/hear.js'
 import reply from './api/reply.js'
 import speak from './api/speak.js'
@@ -20,6 +21,14 @@ function serveSpeech(server) {
 const offlineGame = {
   name: 'offline-game',
   enforce: 'post',
+  transformIndexHtml: {
+    order: 'pre',
+    handler(html) {
+      return html
+        .replace('<!--load-error-->', book.ui.failed)
+        .replace('<!--retry-->', book.ui.retry)
+    },
+  },
   generateBundle(_, bundle) {
     const assets = Object.keys(bundle)
       .filter(

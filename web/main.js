@@ -493,6 +493,8 @@ async function loadStage() {
 
 async function start() {
   text('#loader p', chapter.title)
+  $('#loader p').hidden = false
+  $('#loader button').hidden = true
   try {
     stage = await loadStage()
     setup()
@@ -511,10 +513,7 @@ async function start() {
   } catch (error) {
     console.error(error)
     text('#loader p', error.message.includes('WebGL') ? ui.unsupported : ui.failed)
-    const retry = $('#loader button')
-    retry.hidden = false
-    retry.textContent = ui.retry
-    retry.onclick = () => location.reload()
+    $('#loader button').hidden = false
   }
 }
 start()
