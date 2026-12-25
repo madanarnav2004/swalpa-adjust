@@ -2,9 +2,6 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import book from '../content/book.json' with { type: 'json' }
-import { withLimit } from './_lib/limit.js'
-
-export default withLimit(speak)
 
 // A recorded take belongs to this exact text, voice and model. A script edit
 // must never play the old line, even if its chapter and number are unchanged.
@@ -61,7 +58,7 @@ for (const chapter of book.chapters) {
 }
 const recordings = new Map()
 
-export async function speak(request, response) {
+export default async function speak(request, response) {
   response.setHeader('Cache-Control', 'no-store')
   if (request.method !== 'GET') {
     response.setHeader('Allow', 'GET')

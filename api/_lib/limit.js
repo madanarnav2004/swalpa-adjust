@@ -1,7 +1,7 @@
-// Vercel Firewall counts /api/ across instances, including CDN hits. This
+// Vercel Firewall counts /api/hear and /api/reply across instances. This
 // shared counter also protects local Vite and individual warm functions.
 const visitors = new Map()
-const perMinute = 18
+const perMinute = 60
 let minute
 
 export function withLimit(handler) {

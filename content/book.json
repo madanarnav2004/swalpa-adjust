@@ -2621,7 +2621,7 @@
   "micError": "Couldn’t hear you. Tap or retry.",
   "offline": "Offline. Tap an answer.",
   "interrupted": "Mic paused. Tap or retry.",
-  "limited": "Voice limit. Tap or retry in 1 min.",
+  "limited": "Mic's busy. Tap an answer.",
   "again": "Go on. Say it wrong.",
   "hint": "Show hint",
   "hide": "Tap an answer",

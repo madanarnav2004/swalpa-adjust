@@ -22,26 +22,35 @@ async function server(t, deployed) {
   return (path, headers) => send('http://127.0.0.1:' + app.address().port + path, { headers })
 }
 
-test('one local limit covers all routes, refuses concurrent excess and resets each minute', async (t) => {
+test('hear and reply share 60 requests per minute while saved recordings stay free', async (t) => {
   const send = await server(t, false)
-  const take = '/api/speak?chapter=auto&question=1'
+  const play = async (number) => {
+    const take = await send('/api/speak?chapter=auto&question=' + number)
+    assert.equal(take.status, 200)
+    assert.equal(take.headers.get('content-type'), 'audio/mpeg')
+    assert.ok((await take.arrayBuffer()).byteLength > 1000)
+  }
   let clock = 120000
   t.mock.method(Date, 'now', () => clock)
   const upstream = t.mock.method(globalThis, 'fetch', () => assert.fail('Paid request'))
-  for (let n = 0; n < 17; n++) {
+  for (const number of [1, 2, 3]) await play(number)
+  for (let n = 0; n < 59; n++) {
     const response = await send(n % 2 ? '/api/hear' : '/api/reply')
     assert.equal(response.status, 405)
   }
-  const pair = await Promise.all([send(take), send(take)])
-  assert.deepEqual(pair.map((r) => r.status).sort(), [200, 429])
-  for (const path of Object.keys(routes)) {
+  await play(1)
+  const pair = await Promise.all([send('/api/hear'), send('/api/reply')])
+  assert.deepEqual(pair.map((r) => r.status).sort(), [405, 429])
+  for (const path of ['/api/hear', '/api/reply']) {
     const response = await send(path, { 'x-forwarded-for': '192.0.2.2', 'x-real-ip': '192.0.2.3' })
     assert.equal(response.status, 429)
     assert.equal(response.headers.get('cache-control'), 'no-store')
     assert.equal(response.headers.get('retry-after'), '60')
   }
+  for (const number of [1, 2, 3]) await play(number)
   clock += 60000
-  assert.equal((await send(take)).status, 200)
+  assert.equal((await send('/api/hear')).status, 405)
+  assert.equal((await send('/api/reply')).status, 405)
   assert.equal(upstream.mock.callCount(), 0)
 })
 
@@ -50,7 +59,7 @@ test('different visitor IPs get independent allowances on a warm function', asyn
   t.mock.method(Date, 'now', () => 310000)
   const first = { 'x-real-ip': '192.0.2.1' }
   const second = { 'x-real-ip': '192.0.2.2' }
-  for (let i = 0; i < 18; i++) assert.equal((await send('/api/hear', first)).status, 405)
+  for (let i = 0; i < 60; i++) assert.equal((await send('/api/hear', first)).status, 405)
   const denied = await send('/api/reply', { ...first, 'x-forwarded-for': second['x-real-ip'] })
   assert.equal(denied.status, 429)
   assert.equal(denied.headers.get('retry-after'), '50')

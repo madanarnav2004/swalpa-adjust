@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { readdir, readFile } from 'node:fs/promises'
 import book from '../content/book.json' with { type: 'json' }
-import { speak } from '../api/speak.js'
+import speak from '../api/speak.js'
 
 const chapter = book.chapters.find((c) => c.id === 'auto')
 const url = '/api/speak?chapter=auto&question='
