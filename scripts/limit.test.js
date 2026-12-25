@@ -11,15 +11,12 @@ async function server(t, deployed) {
   const app = createServer((req, res) => routes[req.url.split('?')[0]](req, res))
   app.listen(0, '127.0.0.1')
   await once(app, 'listening')
-  const { VERCEL, VERCEL_URL } = process.env
+  const { VERCEL } = process.env
   process.env.VERCEL = deployed ? '1' : '0'
-  process.env.VERCEL_URL = 'swalpa-test.vercel.app'
   t.after(() => {
     app.close()
-    for (const [key, value] of Object.entries({ VERCEL, VERCEL_URL })) {
-      if (value === undefined) delete process.env[key]
-      else process.env[key] = value
-    }
+    if (VERCEL === undefined) delete process.env.VERCEL
+    else process.env.VERCEL = VERCEL
   })
   const send = globalThis.fetch
   return (path, headers) => send('http://127.0.0.1:' + app.address().port + path, { headers })
@@ -48,33 +45,14 @@ test('one local limit covers all routes, refuses concurrent excess and resets ea
   assert.equal(upstream.mock.callCount(), 0)
 })
 
-test('Vercel uses the same IP rule across all three routes and stops on a failed check', async (t) => {
+test('different visitor IPs get independent allowances on a warm function', async (t) => {
   const send = await server(t, true)
-  let down = false
-  const check = t.mock.method(globalThis, 'fetch', async (url, options) => {
-    if (down) throw new Error('Firewall unavailable')
-    const ip = options.headers.get('x-real-ip')
-    return new Response(null, { status: ip === '192.0.2.1' ? 429 : 204 })
-  })
-  for (const path of Object.keys(routes)) {
-    const denied = await send(path, { 'x-real-ip': '192.0.2.1', 'x-forwarded-for': '192.0.2.7' })
-    assert.equal(denied.status, 429)
-    assert.equal(
-      (await send(path, { 'x-real-ip': '192.0.2.2' })).status,
-      path === '/api/speak' ? 400 : 405,
-    )
-  }
-  assert.equal(check.mock.callCount(), 6)
-  for (const {
-    arguments: [url, options],
-  } of check.mock.calls) {
-    assert.equal(
-      url,
-      'https://swalpa-test.vercel.app/.well-known/vercel/rate-limit-api/swalpa-voice',
-    )
-    assert.equal(options.headers.get('x-real-ip'), options.headers.get('x-forwarded-for'))
-  }
-  down = true
-  assert.equal((await send('/api/hear', { 'x-real-ip': '192.0.2.2' })).status, 503)
-  assert.equal((await send('/api/reply')).status, 503)
+  t.mock.method(Date, 'now', () => 310000)
+  const first = { 'x-real-ip': '192.0.2.1' }
+  const second = { 'x-real-ip': '192.0.2.2' }
+  for (let i = 0; i < 18; i++) assert.equal((await send('/api/hear', first)).status, 405)
+  const denied = await send('/api/reply', { ...first, 'x-forwarded-for': second['x-real-ip'] })
+  assert.equal(denied.status, 429)
+  assert.equal(denied.headers.get('retry-after'), '50')
+  assert.equal((await send('/api/reply', second)).status, 405)
 })

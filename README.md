@@ -71,15 +71,17 @@ Use `?lite` for still poses with mouth movement driven by the sound, the same ti
 
 If the connection drops, tap answers still work. After the first online visit finishes saving the Lite game, a browser with service workers and available storage can reopen it offline. Reloading starts a fresh playthrough. Data Saver skips downloading extra scene pictures, so offline results may show just the caption over the street. The offline cache excludes all API requests, transcripts and microphone recordings.
 
-The three API functions share **18 requests per minute per visitor IP**. Phones on the same network may share the allowance. A full bucket returns HTTP 429 before any paid request. Tap answers and report cards still work. Try the mic again after a minute. A cached driver take served directly by the CDN does not reach a function.
+The three API routes share **18 requests per minute per visitor IP**. Phones on the same network may share the allowance. Once the limit is reached, requests return HTTP 429 before any paid call. Tap answers and report cards still work. Try the mic again after a minute.
+
+Vercel Firewall counts requests to `/api/` together within each region. This includes the three driver recordings the game loads on startup. [api/_lib/limit.js](api/_lib/limit.js) also checks requests on the local server and within each warm function. That counter resets on a cold start, so use the firewall rule on hosted deployments.
 
 ## Deploy on Vercel
 
 The existing project builds production from `main` and previews from other branches. For a new deployment, import the repository as a Vite project, keep the repository root and use the default `dist` output.
 
 1. In **Settings → Environment Variables**, add `SARVAM_API_KEY` for Preview and Production.
-2. In **Firewall → New Rule**, select the [`@vercel/firewall` condition](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting-sdk). Use ID `swalpa-voice`, a fixed window of 18 requests per 60 seconds by IP, and the rate-limit action (429). Publish the rule.
-3. Deploy or redeploy, then open the HTTPS preview on your phone. If the rate check fails or the rule is missing, the functions return 503 to protect the key. The local server uses an in-memory limit and needs no Vercel account.
+2. In **Firewall → New Rule**, set **Request Path** to **starts with** `/api/`. Set [Rate Limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) to 18 requests per 60 seconds in a fixed window by IP. Choose the rate-limit action (429) and publish the rule. Leave the game page and static files outside the rule.
+3. Deploy or redeploy, then open the HTTPS preview on your phone. The local server needs no Vercel account.
 
 ## Rebuild the temporary models
 
