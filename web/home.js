@@ -66,8 +66,10 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
     goTop = false
   $('.masthead h1').textContent = title.replace(' ', '\n')
   $('.masthead p').textContent = ui.tagline
-  const direct = new URLSearchParams(location.search).get('play') === 'auto'
-  front.hidden = direct
+  const target = new URLSearchParams(location.search).get('play')
+  const playable = (id) => book.chapters.find((c) => c.id === id && c.speaker)
+  const direct = playable(target)
+  front.hidden = !!direct
   let panorama
   function showCover() {
     panorama ??= showSunset({
@@ -83,7 +85,7 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
   $('#playAuto').onclick = () => play()
   const lookup = setupLookup({
     book,
-    playable: chapter.id,
+    playable,
     open: openSearch,
     play,
     back,
@@ -91,7 +93,7 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
   })
   const drawContents = () =>
     writeBook(book, done, (c) => {
-      if (c.id === chapter.id) play()
+      if (playable(c.id)) play(c.id)
       else {
         openSearch()
         lookup.openChapter(c)
@@ -101,17 +103,18 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
 
   // Keep the description and microphone data out of URLs and browser history.
   history.scrollRestoration = 'manual'
-  history.replaceState(direct ? { page: 'game', direct: true } : { page }, '')
-  function navigate(next, questionIndex) {
+  history.replaceState(direct ? { page: 'game', direct: true, id: direct.id } : { page }, '')
+  function navigate(next, id, questionIndex) {
     if (next === page) return
     const fullGame = next === 'game' && questionIndex == null
-    const state = { page: next, questionIndex }
+    const state = { page: next, id, questionIndex }
+    const link = '/?play=' + encodeURIComponent(id)
     // Refusing the landing mic shouldn't leave an empty lookup on the back stack.
-    if (fullGame && page === 'lookup') history.replaceState(state, '', '/?play=auto')
-    else history.pushState(state, '', fullGame ? '/?play=auto' : location.href)
-    display(next, questionIndex)
+    if (fullGame && page === 'lookup') history.replaceState(state, '', link)
+    else history.pushState(state, '', fullGame ? link : location.href)
+    display(next, id, questionIndex)
   }
-  function display(next, questionIndex) {
+  function display(next, id, questionIndex) {
     if (page === 'cover') {
       savedScroll = front.scrollTop
       previous = document.activeElement
@@ -126,7 +129,7 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
     $('#book').hidden = search
     if (page === 'game') {
       panorama?.refresh()
-      start(questionIndex)
+      start(playable(id) ?? chapter, questionIndex)
       return
     }
     document.title = title
@@ -140,8 +143,8 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
     }
     panorama?.refresh()
   }
-  function play(index) {
-    navigate('game', index)
+  function play(id = chapter.id, index) {
+    navigate('game', id, index)
   }
   function openSearch() {
     navigate('lookup')
@@ -155,14 +158,14 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
     history.back()
   }
   window.addEventListener('popstate', (e) =>
-    display(e.state?.page || 'cover', e.state?.questionIndex),
+    display(e.state?.page || 'cover', e.state?.id, e.state?.questionIndex),
   )
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && page === 'lookup') back()
   })
   return {
     launch() {
-      if (direct) display('game')
+      if (direct) display('game', direct.id)
     },
     back,
     finish() {

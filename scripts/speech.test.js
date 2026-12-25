@@ -18,13 +18,13 @@ async function serve(t, handler = speak) {
   return (path, options) => request('http://127.0.0.1:' + server.address().port + path, options)
 }
 
-test('only GET for the three numbered driver lines can reach the speech service', async (t) => {
+test('only GET for numbered lines in playable chapters can reach the speech service', async (t) => {
   const send = await serve(t)
   const upstream = t.mock.method(globalThis, 'fetch', () => assert.fail('Unexpected synthesis'))
   for (const path of [
     '/api/speak',
     '/api/speak?text=hello',
-    '/api/speak?chapter=rent&question=1',
+    '/api/speak?chapter=landlord&question=1',
     ...[
       '',
       '0',

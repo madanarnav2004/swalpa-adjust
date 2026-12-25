@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import book from './content/book.json' with { type: 'json' }
 import hear from './api/hear.js'
 import reply from './api/reply.js'
@@ -60,7 +60,17 @@ const offlineGame = {
       .map((name) => '/' + name)
       .sort()
     const worker = readFileSync(new URL('./web/offline.js', import.meta.url), 'utf8')
+    // Lite chapter frames have stable paths. Version the cache by their bytes,
+    // but leave them out of the install download until a chapter opens.
+    const frameHash = createHash('sha256')
+    for (const name of readdirSync('public/frames', { recursive: true }).sort()) {
+      if (!name.endsWith('.webp')) continue
+      const path = '/frames/' + name.replaceAll('\\', '/')
+      assets.push(path)
+      frameHash.update(readFileSync('public' + path))
+    }
     const version = createHash('sha256')
+      .update(frameHash.digest())
       .update(bundle['index.html'].source)
       .update(JSON.stringify(assets))
       .update(worker)

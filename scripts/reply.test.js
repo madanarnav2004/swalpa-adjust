@@ -6,7 +6,7 @@ import test from 'node:test'
 import book from '../content/book.json' with { type: 'json' }
 import { reply } from '../api/reply.js'
 import { chapterScenes } from '../web/engine.js'
-import { autoScenes, validReply } from '../web/live.js'
+import { autoScenes, liveCommands, validReply } from '../web/live.js'
 import { improvise } from '../web/voice.js'
 
 const chapter = book.chapters.find((c) => c.id === 'auto')
@@ -45,7 +45,7 @@ async function endpoint(t) {
     })
 }
 
-test('the server alone supplies the live writer, exercise and ten allowed scenes', async (t) => {
+test('the server alone supplies the live writer, exercise and allowed scenes', async (t) => {
   const send = await endpoint(t)
   const model = t.mock.method(globalThis, 'fetch', async () => completion(draft))
   const response = await send(input)
@@ -69,8 +69,9 @@ test('the server alone supplies the live writer, exercise and ten allowed scenes
   assert.deepEqual(schema.required, fields)
   assert.equal(schema.properties.detail.type, 'string')
   assert.equal(schema.properties.literal.type, 'string')
-  assert.deepEqual(schema.properties.gag.enum, Object.keys(autoScenes))
-  assert.equal(schema.properties.gag.enum.length, 10)
+  assert.deepEqual(schema.properties.gag.enum, liveCommands)
+  assert.ok(Object.keys(autoScenes).every((gag) => liveCommands.includes(gag)))
+  assert.ok(liveCommands.includes('rain:tomato'))
   assert.deepEqual(schema.properties.headline, { type: 'string' })
   assert.deepEqual(schema.properties.punchline, { type: 'string' })
   const [system, user] = messages
@@ -99,6 +100,22 @@ test('the server alone supplies the live writer, exercise and ten allowed scenes
   assert.ok(!system.content.includes('## New page') && !system.content.includes(input.said))
   assert.equal(user.role, 'user')
   assert.deepEqual(JSON.parse(user.content), { said: input.said })
+})
+
+test('shared chapters send their own speakers and lines and accept reactions from other pages', async (t) => {
+  const send = await endpoint(t)
+  const model = t.mock.method(globalThis, 'fetch', async () =>
+    completion({ ...draft, gag: 'rain:tomato' }),
+  )
+  const c = book.chapters.find((c) => c.id === 'pg')
+  const result = await send({ ...input, chapter: c.id, question: 2 })
+  assert.equal(result.status, 200)
+  assert.deepEqual(await result.json(), { ...other, gag: 'rain:tomato' })
+  const { messages } = JSON.parse(model.mock.calls[0].arguments[1].body)
+  assert.ok(messages[0].content.includes(c.moments[1].they.kannada))
+  assert.ok(messages[0].content.includes(c.who))
+  assert.equal((await send({ ...input, chapter: 'traffic' })).status, 400)
+  assert.equal(model.mock.callCount(), 1)
 })
 
 test('reject prompt, model, chapter, question and transcript overrides before billing', async (t) => {

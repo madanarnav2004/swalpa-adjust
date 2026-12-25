@@ -307,7 +307,8 @@
       "said": "Do you have cappuccino?"
      }
     }
-   ]
+   ],
+   "speaker": "chetan_kn_conversation"
   },
   {
    "id": "cab",
@@ -428,7 +429,8 @@
       "said": "I’ll add a tip"
      }
     }
-   ]
+   ],
+   "speaker": "darshan_kn_customer"
   },
   {
    "id": "bus",
@@ -549,7 +551,8 @@
       "said": "Here’s ₹500"
      }
     }
-   ]
+   ],
+   "speaker": "manjunath_kn_ivr"
   },
   {
    "id": "landlord",
@@ -790,7 +793,8 @@
       "said": "How many minutes?"
      }
     }
-   ]
+   ],
+   "speaker": "yashas_kn_sales"
   },
   {
    "id": "pg",
@@ -911,7 +915,8 @@
       "said": "Where do I keep my bag?"
      }
     }
-   ]
+   ],
+   "speaker": "prajwal_kn_narration"
   },
   {
    "id": "deposit",
@@ -1031,7 +1036,8 @@
       "said": "I’ll call my dad"
      }
     }
-   ]
+   ],
+   "speaker": "manjunath_kn_ivr"
   },
   {
    "id": "aunty",
@@ -1151,7 +1157,8 @@
       "said": "An AI startup"
      }
     }
-   ]
+   ],
+   "speaker": "chaitra_kn_conversation"
   },
   {
    "id": "delivery",
@@ -1272,7 +1279,8 @@
       "said": "Leave it with security"
      }
     }
-   ]
+   ],
+   "speaker": "darshan_kn_customer"
   },
   {
    "id": "plumber",
@@ -1393,7 +1401,8 @@
       "said": "Who did this earlier?"
      }
     }
-   ]
+   ],
+   "speaker": "chetan_kn_conversation"
   },
   {
    "id": "security",
@@ -1513,7 +1522,8 @@
       "said": "Is that a real rule?"
      }
     }
-   ]
+   ],
+   "speaker": "prajwal_kn_narration"
   },
   {
    "id": "veg",
@@ -1634,7 +1644,8 @@
       "said": "It’s cheaper on the app"
      }
     }
-   ]
+   ],
+   "speaker": "spoorthi_kn_customer"
   },
   {
    "id": "hair",
@@ -1755,7 +1766,8 @@
       "said": "Can you put it back?"
      }
     }
-   ]
+   ],
+   "speaker": "yashas_kn_sales"
   },
   {
    "id": "weather",
@@ -1875,7 +1887,8 @@
       "said": "I checked the app"
      }
     }
-   ]
+   ],
+   "speaker": "manjunath_kn_ivr"
   },
   {
    "id": "cop",
@@ -1996,7 +2009,8 @@
       "said": "Do you know my uncle?"
      }
     }
-   ]
+   ],
+   "speaker": "prajwal_kn_narration"
   },
   {
    "id": "cricket",
@@ -2117,7 +2131,8 @@
       "said": "I support Chennai"
      }
     }
-   ]
+   ],
+   "speaker": "chetan_kn_conversation"
   },
   {
    "id": "wedding",
@@ -2238,7 +2253,8 @@
       "said": "I came for the food"
      }
     }
-   ]
+   ],
+   "speaker": "darshan_kn_customer"
   },
   {
    "id": "traffic",
@@ -2479,7 +2495,8 @@
       "said": "It was better before"
      }
     }
-   ]
+   ],
+   "speaker": "yashas_kn_sales"
   }
  ],
  "bonus": {
@@ -2699,6 +2716,29 @@
   "silenceSaid": "…",
   "wipe": "THIS IS NOT AIRPLANE",
   "review": "Final round",
-  "complete": "See report card"
+  "complete": "See report card",
+  "shareChapter": "I got {right} out of {total} in {title}. Your turn.",
+  "scenery": {
+   "counter": [
+    "IDLI",
+    "VADA",
+    "COFFEE"
+   ],
+   "gate": "TO-LET",
+   "street": [
+    "PG FOR GENTS",
+    "TO-LET",
+    "BAKERY",
+    "TO-LET",
+    "PG FOR GENTS"
+   ],
+   "car": "TAXI",
+   "bus": "MAJESTIC     335 E",
+   "barricade": "STOP",
+   "pub": "124 / 6",
+   "salon": "HAIR CUT",
+   "beds": "PG FOR GENTS",
+   "wedding": "♥"
+  }
  }
 }

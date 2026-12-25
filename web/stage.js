@@ -175,6 +175,10 @@ export async function makeStage(canvas, copy, context, low = false) {
     reaction,
     render,
     resize,
+    dispose() {
+      renderer.dispose()
+      renderer.forceContextLoss()
+    },
     conserve() {
       if (ratio <= 0.75) return
       limit = ratio = Math.max(0.75, ratio * 0.75)

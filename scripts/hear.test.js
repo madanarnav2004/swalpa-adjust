@@ -93,4 +93,12 @@ test('POST only, limited audio, book keyterms, no transcript caching or credenti
     assert.deepEqual(Buffer.from(await opts.body.get('file').arrayBuffer()), data)
   }
   assert.equal(upstream.mock.callCount(), 3)
+  const extra = await send(root.replace('chapter=auto', 'chapter=pg') + '1', {
+    method: 'POST',
+    headers: { 'Content-Type': 'audio/webm' },
+    body: Buffer.concat([Buffer.from('1a45dfa3', 'hex'), Buffer.alloc(100)]),
+  })
+  assert.equal(extra.status, 200)
+  const terms = upstream.mock.calls[3].arguments[1].body.get('keyterms')
+  assert.deepEqual(JSON.parse(terms), ['Innond kodi', 'Innond beda'])
 })

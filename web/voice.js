@@ -1,8 +1,10 @@
+import book from '../content/book.json' with { type: 'json' }
 import { chapterScenes } from './engine.js'
-import { validReply } from './live.js'
+import { validReply, autoScenes } from './live.js'
 import mumbles from './audio/levels.json' with { type: 'json' }
 import takes from './audio/driver-levels.json' with { type: 'json' }
 
+const bookAuto = book.chapters.find((c) => c.id === 'auto')
 const clips = [
   new URL('./audio/driver-1.mp3', import.meta.url),
   new URL('./audio/driver-2.mp3', import.meta.url),
@@ -445,8 +447,11 @@ async function liveOutcome(chapter, question, said, signal, onLimit) {
 
   const { gag, headline, punchline, mark } = result
   const scene = chapterScenes(chapter).find((item) => item.gag === gag)
-  if (!scene) return question.english
-  return { gag, headline, punchline, mark, fare: scene.fare }
+  // Hand-made reactions keep their meter cues. A guest reaction cuts to
+  // the set it was staged on only when it needs the driver's auto.
+  const custom = Object.prototype.hasOwnProperty.call(autoScenes, gag)
+  const fare = custom ? chapterScenes(bookAuto).find((item) => item.gag === gag)?.fare : scene?.fare
+  return { gag, headline, punchline, mark, fare, live: true }
 }
 
 export async function improvise(chapter, question, said, signal, onLimit) {
