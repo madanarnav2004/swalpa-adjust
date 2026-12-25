@@ -4,7 +4,7 @@ import { zipSync } from 'three/addons/libs/fflate.module.js'
 import book from '../content/book.json'
 import { makeStage } from '../web/stage.js'
 import { faceCrop } from '../web/stills.js'
-import { beats, replies } from '../web/engine.js'
+import { beats, chapterScenes } from '../web/engine.js'
 
 const actions = import.meta.glob('../web/gags/*.js', { eager: true })
 const chapter = book.chapters.find((c) => c.id === 'auto')
@@ -13,7 +13,7 @@ const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
 const stage = await makeStage(canvas, chapter.set, context)
 stage.resize(480, 1280, 0, 0, false, 1)
 const frames = {}
-const poses = { yes: 0.55, leave: 0.29, reject: 0.49, aunty: 0.58, dance: 0.93 }
+const holdAt = { yes: 0.55, leave: 0.29, reject: 0.49, aunty: 0.58, dance: 0.93 }
 async function capture(name, source = canvas) {
   if (source === canvas) stage.render()
   const image = await new Promise((resolve) => source.toBlob(resolve, 'image/webp', 0.83))
@@ -22,6 +22,7 @@ async function capture(name, source = canvas) {
 }
 for (const q of chapter.moments) {
   const suffix = q.scene.rain ? '-rain' : ''
+  if (frames['question' + suffix + '.webp']) continue
   stage.reset(q)
   stage.idle(1, 0, false)
   await capture('question' + suffix)
@@ -36,7 +37,7 @@ for (const q of chapter.moments) {
     paint.drawImage(canvas, x, y, size, size, i * size, 0, size, size)
   }
   await capture('speech' + suffix, sheet)
-  for (const { outcome } of replies(chapter, q)) {
+  for (const outcome of chapterScenes(chapter)) {
     const name = outcome.gag
     const gag = actions['../web/gags/' + name + '.js']
     stage.reset(q)
@@ -44,7 +45,7 @@ for (const q of chapter.moments) {
     stage.reaction(
       gag,
       outcome,
-      beats(gag.duration).event + (poses[name] ?? 1) * gag.duration,
+      beats(gag.duration).event + (holdAt[name] ?? 1) * gag.duration,
       false,
     )
     await capture(name + suffix)

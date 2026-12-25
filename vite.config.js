@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import hear from './api/hear.js'
+import reply from './api/reply.js'
 import speak from './api/speak.js'
 
 // Use the same chapter-only routes with npm run dev and npm run preview.
@@ -7,6 +8,7 @@ function serveSpeech(server) {
   server.middlewares.use((request, response, next) => {
     if (request.url.split('?')[0] === '/api/speak') return speak(request, response)
     if (request.url.split('?')[0] === '/api/hear') return hear(request, response)
+    if (request.url.split('?')[0] === '/api/reply') return reply(request, response)
     next()
   })
 }

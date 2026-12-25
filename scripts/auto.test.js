@@ -186,7 +186,7 @@ test('lite mode has a small, locally baked picture for every answer and weather'
     const suffix = q.scene.rain ? '-rain.webp' : '.webp'
     needed.add('question' + suffix)
     needed.add('speech' + suffix)
-    for (const { outcome } of replies(chapter, q)) needed.add(outcome.gag + suffix)
+    for (const gag of Object.keys(scenes)) needed.add(gag + suffix)
   }
   for (const file of needed) {
     const bytes = await readFile('web/stills/' + file)

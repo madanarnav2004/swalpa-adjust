@@ -1,3 +1,5 @@
+import { chapterScenes } from './engine.js'
+import { validReply } from './live.js'
 import mumbles from './audio/levels.json' with { type: 'json' }
 import takes from './audio/driver-levels.json' with { type: 'json' }
 
@@ -307,6 +309,45 @@ export async function hear(
   }
 }
 
-export async function improvise(chapter, question, said) {
-  return question.english
+async function liveOutcome(chapter, question, said, signal) {
+  const response = await fetch('/api/reply', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chapter: chapter.id,
+      question: chapter.moments.indexOf(question) + 1,
+      said,
+    }),
+    signal,
+  })
+  if (!response.ok) return question.english
+  const result = await response.json()
+  if (!validReply(result)) return question.english
+  if (result.meant !== 'other') return question[result.meant]
+
+  const { gag, headline, punchline, mark } = result
+  const scene = chapterScenes(chapter).find((item) => item.gag === gag)
+  if (!scene) return question.english
+  return { gag, headline, punchline, mark, fare: scene.fare }
+}
+
+export async function improvise(chapter, question, said, signal) {
+  if (signal?.aborted) return question.english
+  const controller = new AbortController()
+  const cancel = () => controller.abort()
+  signal?.addEventListener('abort', cancel, { once: true })
+  // Bound both the initial fetch and reading the response body, even on browsers
+  // which don't promptly reject a read after we abort the connection.
+  const stopped = new Promise((resolve) => {
+    controller.signal.addEventListener('abort', () => resolve(question.english), { once: true })
+  })
+  const timeout = setTimeout(cancel, 6000)
+  try {
+    return await Promise.race([liveOutcome(chapter, question, said, controller.signal), stopped])
+  } catch {
+    return question.english
+  } finally {
+    clearTimeout(timeout)
+    signal?.removeEventListener('abort', cancel)
+  }
 }

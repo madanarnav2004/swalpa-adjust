@@ -7,3 +7,48 @@ Sent “But the app says ₹140” through Kannada Bulbul, then passed the clip 
 Expected a numeric fare or English number words.\
 Bulbul read the fare in Kannada and Saaras returned “But the app says noora nalavattu rupees.”\
 A mixed-language currency example would have helped us anticipate the spelling.
+
+Sent “Please double the fare, my company is paying” with the ten allowed Auto Basics scenes.\
+Expected `rise` because the passenger explicitly asked for a higher fare.\
+Got a valid `drop` scene and a punchline about the meter falling.\
+An example showing how to distinguish opposite actions in a scene enum would have helped.
+
+Sent a strict five-field schema with the 18-word punchline limit in the writing instructions.\
+Expected short lines like the supplied examples.\
+Got HTTP 200 and valid JSON, including a 27-word wedding joke. The game rejected it.\
+A short example showing how to constrain text length inside the schema would have helped.
+
+Sent `pattern` and `maxLength` together on the headline and punchline in a strict JSON schema.\
+Expected both the word and character limits to apply.\
+Got HTTP 400 “Bad Request”. The same wedding prompt worked with patterns alone and with length limits alone.\
+An error naming the conflicting fields and a list of supported combinations would have saved trial calls.
+
+Sent five English transcripts with the Kannada exercise, asking for the driver's comeback in simple English.\
+Expected five English captions for learners.\
+Four of the five punchlines included Kannada script. The narrator version kept the captions in English.\
+An example separating a character's spoken language from the caption language would have helped.
+
+Sent the wedding dance transcript with ten scene descriptions and the exact ending fares.\
+Expected any quoted meter reading to agree with the chosen action.\
+One test picked `dance` but quoted ₹900 from `rise`. The dancing auto shows ₹290.\
+An example for keeping two generated fields consistent with each other would have helped.
+
+Sent a strict seven-field reply schema with an 11-word cap and punctuation allowed anywhere in a word.\
+Expected a short English punchline.\
+Got HTTP 200 and valid JSON, but the last word of the umbrella joke ended in `autos.','u003e`.\
+A pattern example with punctuation only at word boundaries would have helped.
+
+Sent five unexpected lines three times each, with meter settings in the prompt and the gag before the joke.\
+Expected the passenger’s detail to drive the joke and scene.\
+Twelve of fifteen picked `deal`. One reply named a payment app despite the no-brands instruction.\
+An example showing how schema field order can affect later fields would have helped.
+
+Sent a strict 4–11 word punchline pattern allowing letters, digits and % together.\
+Expected a percentage to count as one word.\
+Two driving jokes ended in `own40%now`, each filling the eleventh word.\
+Separate patterns for normal words, acronyms and numbers would make a better length-limit example.
+
+Sent “Can I drive?” three times after removing the equity example and separating words from numbers.\
+Expected at most eleven ordinary words with spaces between them.\
+The third reply ended in `thenextsignal`. It passes as word eleven. With spaces, the line has thirteen words.\
+A short-copy example that avoids joining words at the schema limit would have helped.

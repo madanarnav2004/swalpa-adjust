@@ -18,9 +18,15 @@ The driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](http
 
 The mic opens only when you tap it. It measures the background noise and waits up to five seconds for you to start speaking. Once you start, it stops after 0.8 seconds of quiet. The whole recording is capped at eight seconds. Tap the mic again to finish early. Silence plays its own scene. Switching to tap answers cancels recording.
 
-The browser sends one complete recording to `POST /api/hear?chapter=auto&question=1`. The server forwards the original WebM, MP4 or Ogg audio to [Sarvam Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) with the two Kannada replies as keyterms. The app stores no clips and returns only the romanised transcript with caching disabled. The browser checks the distinguishing words before comparing spellings. An unfamiliar reply uses the current English-panic fallback. If recording or transcription fails, the tap answers open without changing your score.
+The browser sends one complete recording to `POST /api/hear?chapter=auto&question=1`. The server forwards the original WebM, MP4 or Ogg audio to [Sarvam Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) with the two Kannada replies as keyterms. The app stores no clips and returns only the romanised transcript with caching disabled. The browser checks the distinguishing words before comparing spellings. If recording or transcription fails, the tap answers open without changing your score.
 
 Use HTTPS or localhost for microphone access. For local transcription, supply `SARVAM_API_KEY` in the server process environment before starting Vite. Tap answers and saved driver takes also work without a key.
+
+## Unexpected answers
+
+Only a reply the local matcher cannot place goes to `POST /api/reply`. The browser sends the chapter ID, question number and transcript. The server combines the book lines, the live instructions in `content/writer.md` and the ten Auto Basics scenes, then requests a strict JSON reply from [Sarvam 105B Conversations](https://docs.sarvam.ai/api/token-factory/chat-completions).
+
+If Sarvam recognizes an attempt at a known line, the original book outcome and score apply. Otherwise the game plays the selected scene with a new headline, punchline and mark. The server checks that the caption fits a small phone and accepts punchlines up to 16 words. It asks for one rewrite of a bad draft if there’s time. Both attempts share the same six-second window. A failed request, a second bad draft or a timeout plays that question’s English-panic scene. Tap answers and clear matches never call the writing model.
 
 ## Driver audio
 

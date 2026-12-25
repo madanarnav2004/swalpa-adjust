@@ -110,9 +110,13 @@ async function recordAnswer() {
     text('#prompt', ui.micError)
     return
   }
-  const known = matchReply(chapter, question, said)
-  const outcome = known?.outcome ?? (await improvise(chapter, question, said))
-  if (capture === session) answer({ id: known?.id ?? 'other', said, outcome })
+  let reply = matchReply(chapter, question, said)
+  if (!reply) {
+    const outcome = await improvise(chapter, question, said, session.signal)
+    const scripted = replies(chapter, question).find((item) => item.outcome === outcome)
+    reply = { id: scripted?.id ?? 'other', outcome }
+  }
+  if (capture === session) answer({ ...reply, said })
 }
 
 function makeReplies(options) {

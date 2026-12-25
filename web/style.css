@@ -347,6 +347,7 @@ header button {
   }
 }
 #reaction {
+  overflow-wrap: anywhere;
   text-align: left;
   padding-bottom: calc(var(--foot) + 8px);
 }
