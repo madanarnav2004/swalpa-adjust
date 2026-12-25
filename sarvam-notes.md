@@ -62,3 +62,8 @@ Sent Prism the translated Gujarati question “How many rupees for 1 kg of tomat
 Expected the price question to win within our one-second server budget.\
 Our route timed out with HTTP 504. The browser kept its first match, the price question.\
 Typical and tail response times for short choice questions would help us set a deadline.
+
+Sent “food poisoning” through language identification and English translation.\
+Expected those two English words back.\
+Our route returned HTTP 502 once. On two retries the translation was a 197-character explanation.\
+A confidence score for short text and an example of handling uncertain English would have helped.

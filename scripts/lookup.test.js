@@ -94,6 +94,19 @@ test('shared scripts use language ID, known scripts translate directly and Engli
   assert.equal(calls.length, 4)
 })
 
+test('a short English situation cannot expand into a paragraph of unrelated keywords', async (t) => {
+  const { post } = await serve(t, (endpoint) =>
+    endpoint === '/text-lid'
+      ? { language_code: 'hi-IN' }
+      : {
+          translated_text:
+            'Food poisoning is a condition. Here is a long description with unrelated words.',
+        },
+  )
+  const text = 'food poisoning'
+  assert.deepEqual(await (await post('translate', { text })).json(), { english: text })
+})
+
 test('Prism can only select a supplied book moment, and queries are bounded', async (t) => {
   let choice = 'line1'
   const { post, calls } = await serve(t, (endpoint) =>

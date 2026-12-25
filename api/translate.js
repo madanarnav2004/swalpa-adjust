@@ -35,5 +35,12 @@ export default lookup(async ({ text }, post) => {
   const english = result.translated_text
   if (typeof english !== 'string' || !english.trim() || english.length > 500)
     throw new Error('No translation')
+  // Language ID can mistake short English queries for romanised input.
+  // Keep the original keywords if Translate writes an explanation instead.
+  if (
+    /^[\x00-\x7f]+$/.test(text) &&
+    english.trim().split(/\s+/).length > Math.max(8, 3 * text.split(/\s+/).length)
+  )
+    return { english: text }
   return { english: english.trim() }
 })
