@@ -1,7 +1,7 @@
 import { timing } from './engine.js'
 
 // Driver in the 480 × 1280 question frame. The stills exporter uses this same crop.
-export const faceCrop = { x: 128, y: 576, size: 96, poses: 3 }
+export const faceCrop = { x: 144, y: 568, size: 96, poses: 3 }
 
 // Vite supplies hashed URLs only. Fetch one pose at a time, without the Three.js bundles.
 const frames = import.meta.glob('./stills/*.webp', {

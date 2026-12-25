@@ -50,5 +50,5 @@ export function actor(parent, name) {
     if (tache) tache.rotation.z = lag * 0.21
   }
   pose()
-  return { hip, head, body, limbs, pupils, pose }
+  return { hip, head, body, limbs, pupils, pose, glance: (x) => (pupils.position.x = x) }
 }

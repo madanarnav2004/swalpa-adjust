@@ -11,6 +11,8 @@ const chapter = book.chapters.find((c) => c.id === 'auto')
 const canvas = document.querySelector('canvas')
 const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
 const stage = await makeStage(canvas, chapter.set, context)
+if (!stage.detailed)
+  throw Error('The new cast failed to load. Refusing to export fallback pictures.')
 stage.resize(480, 1280, 0, 0, false, 1)
 const frames = {}
 const holdAt = { yes: 0.55, leave: 0.29, reject: 0.49, aunty: 0.58, dance: 0.93 }

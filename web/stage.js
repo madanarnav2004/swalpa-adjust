@@ -1,7 +1,10 @@
 import * as THREE from 'three'
 import { timing } from './engine.js'
 import { pixelRatio } from './quality.js'
-import { loadModels, pool } from './models/library.js'
+import { group, pool } from './models/library.js'
+import { loadCast } from './models/cast.js'
+import { performer } from './models/performer.js'
+import { ejipura, twilight } from './models/ejipura.js'
 import { actor } from './models/actor.js'
 import { auto } from './models/auto.js'
 import { suitcase } from './models/suitcase.js'
@@ -13,48 +16,63 @@ import { weather } from './effects.js'
 export async function makeStage(canvas, copy, context, low = false) {
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true })
   renderer.setClearColor(0, 0)
-  await Promise.all([loadModels(low), document.fonts.load('800 60px "Anek Kannada Variable"')])
+  const [cast] = await Promise.all([
+    loadCast(low),
+    document.fonts.load('800 60px "Anek Kannada Variable"'),
+  ])
   const scene = new THREE.Scene()
-  scene.fog = new THREE.FogExp2(0xf0a079, 0.027)
+  scene.fog = cast ? new THREE.Fog(0x785569, 22, 93) : new THREE.FogExp2(0xf0a079, 0.027)
   const sky = new THREE.HemisphereLight(0xffeddf, 0xe4b5cf, 1.69)
   const sun = new THREE.DirectionalLight(0xffdd9c, 2.12)
   sun.position.set(6, 4, 4)
   const rim = new THREE.DirectionalLight(0xff9641, 3.55)
   rim.position.set(-2, 2, -4)
   scene.add(sky, sun, rim)
-  const set = street(scene, copy, low)
+  if (cast) {
+    const fill = new THREE.DirectionalLight(0x7ecaff, 1.68)
+    fill.position.set(-5, 2, 0.3)
+    scene.add(fill)
+  }
+  const set = cast ? ejipura(scene, copy, cast, low) : street(scene, copy, low)
   const fx = weather(scene, low)
-  const rig = cameraRig()
-  const fleet = ['curly', 'elder', 'twist', 'beard'].map((name) => auto(scene, name, copy))
+  const rig = cameraRig(!!cast)
+  const fleet = ['curly', 'elder', 'twist', 'beard'].map((name, i) =>
+    auto(scene, name, copy, cast, i),
+  )
   const car = fleet[0]
-  const boy = actor(scene, 'bachelor')
+  // The new pavement sits at ground level and the pelvis is 0.88 m high.
+  const boy = cast ? performer(group(scene, 0, 0.074, 0), ...cast.boy) : actor(scene, 'bachelor')
   const aunty = actor(scene, 'aunty')
-  const bag = suitcase(scene)
+  const bag = suitcase(scene, cast?.suitcase)
   const mobile = phone(scene, copy.phone)
-  const shadow = pool(scene, 1.076, 0.692, 0x35142b, 0.8)
-  const state = { car, fleet, boy, bag, aunty, shadow, mobile, fx, set }
+  const shadow = pool(scene, 1.076, 0.692, cast ? 0x010412 : 0x35142b, cast ? 1 : 0.8)
+  const state = { car, fleet, boy, bag, aunty, shadow, mobile, fx, set, detailed: !!cast }
   let stationary = 0,
     line,
     clock = 0,
     shot = {},
     cameraTime = 0
   const stand = () => {
+    boy.crowd?.(false)
     boy.hip.scale.setScalar(1)
     boy.hip.position.set(1.188, 0.806, -1.052)
     boy.hip.rotation.set(0, -1.013, 0)
     boy.pose({ turn: 0.289, look: -1, nod: 0.084 })
-    shadow.position.set(1.188, 0.18, -1.052)
+    shadow.position.set(1.188, cast ? 0.012 : 0.18, -1.052)
   }
   function reset(q) {
     line = q
     stationary = 0
     shot = {}
     const wet = q.scene.rain
-    sky.color.set(wet ? 0xc6d2ff : 0xffeddf)
-    sun.color.set(wet ? 0xffead0 : 0xffdd9c)
-    sun.intensity = wet ? 1.38 : 2.12
-    rim.intensity = wet ? 2.18 : 3.55
-    scene.fog.color.set(wet ? 0x8883ac : 0xf0a079)
+    if (cast) twilight({ sky, sun, rim, fog: scene.fog }, wet)
+    else {
+      sky.color.set(wet ? 0xc6d2ff : 0xffeddf)
+      sun.color.set(wet ? 0xffead0 : 0xffdd9c)
+      sun.intensity = wet ? 1.38 : 2.12
+      rim.intensity = wet ? 2.18 : 3.55
+      scene.fog.color.set(wet ? 0x8883ac : 0xf0a079)
+    }
     canvas.classList.toggle('wet', wet)
     set.root.position.x = 0
     fx.drops.visible = wet
@@ -65,7 +83,7 @@ export async function makeStage(canvas, copy, context, low = false) {
     for (const a of fleet) a.reset(q.scene.fare)
     stand()
     bag.visible = true
-    bag.position.set(2.004, 0.171, -1.1)
+    bag.position.set(2.004, cast ? 0 : 0.171, -1.1)
     bag.rotation.set(0, -0.21, 0)
     bag.scale.setScalar(0.811)
     cameraTime = 0
@@ -101,8 +119,8 @@ export async function makeStage(canvas, copy, context, low = false) {
   function reaction(gag, outcome, t, reduced) {
     // Settle the eyes first. All other joints and the street stay on their last frame.
     const glance = Math.min(1, t / 0.18)
-    car.driver.pupils.position.x = 0.034 - 0.06 * glance
-    boy.pupils.position.x = -0.034 + 0.042 * glance
+    car.driver.glance(0.034 - 0.06 * glance)
+    boy.glance(-0.034 + 0.042 * glance)
     const start = timing.listen + timing.take
     if (t < timing.listen) return
     if (reduced && t < start) return
@@ -144,11 +162,14 @@ export async function makeStage(canvas, copy, context, low = false) {
     renderer.setDrawingBufferSize(w, h, dpr)
   }
   function render() {
+    // Headlight reflections extend toward the viewer regardless of steering.
+    if (cast) for (const { base, streak } of fleet) streak.rotation.y = -base.rotation.y
     rig.shoot(shot, cameraTime)
     renderer.render(scene, rig.eye)
     return renderer.info.render
   }
   return {
+    detailed: !!cast,
     reset,
     idle,
     reaction,

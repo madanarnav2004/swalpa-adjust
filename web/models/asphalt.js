@@ -1,11 +1,19 @@
 import * as THREE from 'three'
 
+// The flyover sits beyond the shops. Continue past the switching cameras
+// so the same wet road covers both the reverse and the four-auto wide.
+export function wetRoadGeometry() {
+  return new THREE.PlaneGeometry(160, 80).rotateX(-Math.PI / 2).translate(0, 0, -18)
+}
+
 // Start at the kerb and continue beneath the camera, including the reverse shot.
 // The texture stays on the original two triangles, even at the tallest aspect ratio.
 export function roadGeometry() {
   const kerb = -0.73,
     depth = 12
-  return new THREE.PlaneGeometry(48, depth).rotateX(-Math.PI / 2).translate(0, 0.007, kerb + depth / 2)
+  return new THREE.PlaneGeometry(48, depth)
+    .rotateX(-Math.PI / 2)
+    .translate(0, 0.007, kerb + depth / 2)
 }
 
 // One baked pavement map, reused along the street, including broken shop reflections.

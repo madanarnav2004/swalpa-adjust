@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { Object3D, Mesh, Raycaster, Vector2 } from 'three'
 import { cameraRig } from '../web/camera.js'
-import { roadGeometry } from '../web/models/asphalt.js'
+import { roadGeometry, wetRoadGeometry } from '../web/models/asphalt.js'
 import { quality, pixelRatio } from '../web/quality.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -124,9 +124,11 @@ test('the real packed meshes fit the rig and budget, including a four-auto stree
 })
 
 // Exercise each actual camera cut and movement without a GPU or the DOM.
-function cast() {
+function cast(detailed = false) {
   const actor = () => ({ hip: new Object3D(), pose() {} })
   const fleet = Array.from({ length: 4 }, () => ({
+    bench: detailed ? [-1.503, 1.052, 0.23] : [-1.817, 1.049, 0.65],
+    heading: detailed ? -0.115 : -0.391,
     driver: actor(),
     base: new Object3D(),
     meter: new Object3D(),
@@ -136,6 +138,7 @@ function cast() {
     fare() {},
   }))
   return {
+    detailed,
     fleet,
     car: fleet[0],
     boy: actor(),
@@ -147,38 +150,46 @@ function cast() {
     fx: { burst() {} },
   }
 }
-test('the textured road covers the bottom edge of every camera shot', async () => {
-  const rig = cameraRig()
-  const ray = new Raycaster()
-  const road = new Mesh(roadGeometry())
-  const layouts = [
-    [320, 568, 167, 220],
-    [360, 800, 196, 248],
-    [390, 844, 202, 260],
-    [430, 932, 226, 292],
-    [360, 960, 216, 298],
-    [844, 390, 130, 6, true],
-    [1440, 900, 192, 180],
-  ]
-  for (const id of Object.keys(scenes)) {
-    const { play } = await import('../web/gags/' + id + '.js')
-    const actors = cast()
-    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
-      const shot = play(actors, t, 300, 900, false)
-      road.position.copy(actors.set.root.position)
-      road.updateMatrixWorld()
-      for (const layout of layouts) {
-        rig.resize(...layout)
-        rig.shoot(shot, t * Math.PI * 2)
-        rig.eye.updateMatrixWorld()
-        for (const x of [-1, 0, 1]) {
-          ray.setFromCamera(new Vector2(x, -1), rig.eye)
-          assert.ok(ray.intersectObject(road).length, id + ' at ' + layout.slice(0, 2) + ', x=' + x)
+for (const detailed of [true, false]) {
+  test(
+    'road covers the bottom of every shot with ' + (detailed ? 'new' : 'original') + ' models',
+    async () => {
+      const rig = cameraRig(detailed)
+      const ray = new Raycaster()
+      const road = new Mesh(detailed ? wetRoadGeometry() : roadGeometry())
+      const layouts = [
+        [320, 568, 167, 220],
+        [360, 800, 196, 248],
+        [390, 844, 202, 260],
+        [430, 932, 226, 292],
+        [360, 960, 216, 298],
+        [844, 390, 130, 6, true],
+        [1440, 900, 192, 180],
+      ]
+      for (const id of Object.keys(scenes)) {
+        const { play } = await import('../web/gags/' + id + '.js')
+        const actors = cast(detailed)
+        for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+          const shot = play(actors, t, 300, 900, false)
+          road.position.copy(actors.set.root.position)
+          road.updateMatrixWorld()
+          for (const layout of layouts) {
+            rig.resize(...layout)
+            rig.shoot(shot, t * Math.PI * 2)
+            rig.eye.updateMatrixWorld()
+            for (const x of [-1, 0, 1]) {
+              ray.setFromCamera(new Vector2(x, -1), rig.eye)
+              assert.ok(
+                ray.intersectObject(road).length,
+                id + ' at ' + layout.slice(0, 2) + ', x=' + x,
+              )
+            }
+          }
         }
       }
-    }
-  }
-})
+    },
+  )
+}
 
 test('lite mode has a small, locally baked picture for every answer and weather', async () => {
   const needed = new Set()

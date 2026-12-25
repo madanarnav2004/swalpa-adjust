@@ -63,7 +63,9 @@ The filename in `content/voices/` identifies the exact Bulbul request. The serve
 
 ## On older phones
 
-The animated street caps rendering resolution and uses simpler lighting and fewer effects on lower-powered devices. The three short recordings load and decode once. Answering, muting or switching apps stops the current line.
+The street uses the lighter crowd models for both four-auto scenes. Lower-powered phones use those models throughout, with simpler lighting, fewer effects and a smaller drawing buffer. If the new models fail to load, the game tries the original 3D street first.
+
+The three short recordings load and decode once. Answering, muting or switching apps stops the current line.
 
 Use `?lite` for still poses with mouth movement driven by the sound, the same timing, taps and report card. This mode skips the Three.js download. It starts automatically when the browser signals Data Saver, reports 1 GB of memory or less, or cannot start WebGL 2. Losing the graphics context mid-game also switches to stills and keeps your answers.
 
@@ -85,9 +87,18 @@ The existing project builds production from `main` and previews from other branc
 2. In **Firewall → New Rule**, create one rule with two condition groups joined by **OR**. Set **Request Path** to **equals** `/api/hear` in the first group and **equals** `/api/reply` in the second. Set [Rate Limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) to 60 requests per 60 seconds in a fixed window by IP. Choose the rate-limit action (429) and publish the rule. Leave `/api/speak` outside the rule.
 3. Deploy or redeploy, then open the HTTPS preview on your phone. The local server needs no Vercel account.
 
-## Rebuild the temporary models
+## Rebuild the street and Lite pictures
 
-The GLBs ship with the app. To regenerate them after `npm ci`, use Blender 5.2 in background mode from the repository root.
+The GLBs and pictures ship with the app. After changing the [Blender models](art/README.md), regenerate the mobile copies from the repository root after `npm ci`.
+
+```sh
+node scripts/pack-cast.js
+blender --background --factory-startup --python-exit-code 1 --python scripts/skyline.py
+```
+
+The first command packs `art/models/` into `web/models/cast/`. The second bakes the sky and distant buildings. The flyover, shops, autos and people stay in 3D. Commit the mobile copies with any changes, since Vercel excludes `art/`.
+
+Keep the original models for fallback, the fare meter, the passenger and the phone. To regenerate those files with Blender 5.2, run this command from the repository root.
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python scripts/preview/build.py
