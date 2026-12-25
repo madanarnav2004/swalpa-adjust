@@ -49,7 +49,10 @@ async function readBoard(bytes, key, signal) {
     const response = await fetch('https://api.sarvam.ai' + path, {
       method: body ? 'POST' : 'GET', headers, body, signal, redirect: 'error',
     })
-    if (!response.ok) throw new Error('Board service unavailable')
+    if (!response.ok) {
+      console.warn('Board service unavailable', path.split('/').at(-1), response.status)
+      throw new Error('Board service unavailable')
+    }
     return response.json()
   }
 
@@ -122,7 +125,17 @@ export default limitBoards(async (req, res, started) => {
       const ip = req.headers['x-real-ip']
       if (!ip || !process.env.BOARD_LIMIT_SALT || !process.env.BLOB_STORE_ID)
         return res.writeHead(503).end()
-      if (!(await reservePhoto(ip, started, controller.signal))) {
+      let allowed
+      try {
+        allowed = await reservePhoto(ip, started, controller.signal)
+      } catch (error) {
+        // Keep request data, provider bodies, private URLs and IPs out of logs.
+        const code = error.message.match(/Failed to fetch blob: (\d+)/)?.[1]
+        const reason = /No blob credentials/.test(error.message) ? 'auth' : error.constructor.name
+        console.warn('Board counter unavailable', reason, code || '')
+        return res.writeHead(503).end()
+      }
+      if (!allowed) {
         res.setHeader('Retry-After', String(60 - (Math.floor(started / 1000) % 60)))
         return res.writeHead(429).end()
       }
