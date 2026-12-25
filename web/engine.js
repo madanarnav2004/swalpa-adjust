@@ -14,6 +14,11 @@ export function replies(chapter, q) {
   }))
 }
 
+// A live reply can borrow any scene from this chapter, including its meter setting.
+export function chapterScenes(chapter) {
+  return [...chapter.moments.flatMap((q) => [q.right, q.wrong, q.english]), chapter.silence]
+}
+
 export function record(scores, index, reply) {
   // A replay should never erase a correct answer.
   if (scores[index]?.id !== 'right') scores[index] = reply

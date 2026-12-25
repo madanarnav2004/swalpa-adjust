@@ -1,5 +1,6 @@
 {
   "functions": {
+    "api/reply.js": { "includeFiles": "content/writer.md" },
     "api/speak.js": { "includeFiles": "content/voices/*.mp3" }
   }
 }
