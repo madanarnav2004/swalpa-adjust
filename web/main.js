@@ -91,6 +91,7 @@ function volume(value) {
 
 let tapMode = false
 let capture, finishClip
+let missed = false
 let retryAt = 0
 function voiceUnavailable() {
   if (navigator.onLine === false) return ui.offline
@@ -143,6 +144,7 @@ async function recordAnswer() {
   stopSound()
   const session = new AbortController()
   capture = session
+  let blocked = false
   const onLimit = () => {
     if (capture !== session) return
     retryAt = Date.now() + 60000
@@ -152,7 +154,10 @@ async function recordAnswer() {
   const said = await hear(chapter, question, {
     signal: session.signal,
     onLimit,
-    onUnavailable: micAccess.refused,
+    onUnavailable() {
+      blocked = true
+      micAccess.refused()
+    },
     state(name, stop) {
       if (capture === session) micState(name, stop)
     },
@@ -161,7 +166,15 @@ async function recordAnswer() {
     },
   })
   if (capture !== session) return
-  if (said === null) return offerTaps(voiceUnavailable() || ui.micError)
+  if (said === null) {
+    const unavailable = voiceUnavailable()
+    if (unavailable || blocked || missed) return offerTaps(unavailable || ui.micError)
+    // One bad recording shouldn't take the mic away for the rest of the chapter.
+    missed = true
+    cancelMic()
+    return text('#teach', ui.micRetry)
+  }
+  missed = false
   let reply = matchReply(chapter, question, said)
   if (!reply) {
     const outcome = await improvise(chapter, question, said, session.signal, onLimit)
@@ -190,6 +203,7 @@ function ask(nextIndex, wrong = false) {
   text('#copyLink', ui.copyLink)
   question = chapter.moments[index]
   action = null
+  missed = false
   closeCard()
   const unavailable = voiceUnavailable()
   if (unavailable) tapMode = true

@@ -230,17 +230,31 @@ export function speak(chapter, question) {
 // file on stop, including the container metadata Safari writes at the end.
 function recordClip(stream, context, { signal, state, meter }) {
   const recorder = new MediaRecorder(stream)
-  const input = context.createMediaStreamSource(stream)
-  const analyser = context.createAnalyser()
-  analyser.fftSize = 2048
-  input.connect(analyser)
-  const samples = new Float32Array(analyser.fftSize)
+  const samples = new Float32Array(2048)
+  let input, analyser
+  // Some phones won't restart Web Audio while the mic opens. The recorder still
+  // works without it, so a missing level meter must not cost the player a turn.
+  if (context.state === 'running') {
+    try {
+      input = context.createMediaStreamSource(stream)
+      analyser = context.createAnalyser()
+      analyser.fftSize = samples.length
+      input.connect(analyser)
+    } catch {
+      analyser = null
+    }
+  }
   const chunks = []
   let heard = false
+  let measured = false
+  let finished = false
   let interval, deadline, quietTimer, flushTimer, fail
   let background,
+    opening,
+    quietest = Infinity,
     loudFrames = 0
   const initial = []
+  const recent = []
   function clearTimers() {
     clearInterval(interval)
     clearTimeout(deadline)
@@ -269,12 +283,25 @@ function recordClip(stream, context, { signal, state, meter }) {
     for (let i = 0; i < samples.length; i++) power += samples[i] ** 2
     const rms = Math.sqrt(power / samples.length)
 
+    if (rms > 0) measured = true
+
+    // Smooth three frames so one empty reading can't pass for a quiet room.
+    recent.push(rms)
+    if (recent.length > 3) recent.shift()
+    if (recent.length === 3) quietest = Math.min(quietest, [...recent].sort((a, b) => a - b)[1])
+
     // Record from the first frame. Use the median of the first 200 ms so a
     // startup click or an empty analyser frame cannot set the noise floor.
     if (background === undefined) {
       initial.push(rms)
       if (initial.length < 5) return
-      background = initial.sort((a, b) => a - b)[2]
+      background = opening = initial.sort((a, b) => a - b)[2]
+    }
+    // People often talk while the mic is still opening. A clear drop from those
+    // first frames means they were speech, not the room, so count that answer.
+    if (!heard && opening > quietest * 3 + 0.01) {
+      background = quietest
+      speaking()
     }
 
     // Follow gradual changes in traffic without training on the answer.
@@ -289,6 +316,9 @@ function recordClip(stream, context, { signal, state, meter }) {
     // Require two consecutive frames so a lone bump won't start or prolong a turn.
     loudFrames++
     if (loudFrames < 2) return
+    speaking()
+  }
+  function speaking() {
     heard = true
     clearTimeout(quietTimer)
     quietTimer = setTimeout(stop, 800)
@@ -302,21 +332,26 @@ function recordClip(stream, context, { signal, state, meter }) {
     recorder.onstop = () => {
       if (signal.aborted || !stream.active || !chunks.length) return fail()
       const type = chunks[0].type || recorder.mimeType
-      resolve(heard ? new Blob(chunks, { type }) : null)
+      // Only call it silence when we could measure the room and nobody spoke.
+      // A tap on the mic to finish means they did.
+      resolve(heard || finished || !measured ? new Blob(chunks, { type }) : null)
     }
     recorder.start()
     signal.addEventListener('abort', cancel, { once: true })
     deadline = setTimeout(stop, 8000)
     quietTimer = setTimeout(stop, 5000)
-    interval = setInterval(sample, 40)
-    state('listening', stop)
+    if (analyser) interval = setInterval(sample, 40)
+    state('listening', () => {
+      finished = true
+      stop()
+    })
   }).finally(() => {
     clearTimers()
     clearTimeout(flushTimer)
     recorder.onstop = recorder.onerror = recorder.ondataavailable = null
     signal.removeEventListener('abort', cancel)
-    input.disconnect()
-    analyser.disconnect()
+    input?.disconnect()
+    analyser?.disconnect()
     meter(0)
   })
 }
@@ -368,7 +403,7 @@ async function listen(
       return null
     }
     if (audio.context.state !== 'running') await within(1500, signal, () => audio.context.resume())
-    if (signal.aborted || audio.context.state !== 'running') return null
+    if (signal.aborted) return null
     clip = await recordClip(stream, audio.context, { signal, state, meter })
   } catch {
     return null
@@ -378,7 +413,7 @@ async function listen(
   if (signal.aborted) return null
   if (!clip) return ''
   state('processing')
-  return within(6000, signal, async (request) => {
+  return within(9000, signal, async (request) => {
     const response = await fetch(url, {
       method: 'POST',
       body: clip,

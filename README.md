@@ -81,11 +81,11 @@ Run `npm test` for the automated checks, including mic interruptions, timeouts a
 
 ## Voice answers
 
-The mic opens only when you tap it. It measures the background noise and waits up to five seconds for you to start speaking. Once you start, it stops after 0.8 seconds of quiet. The whole recording is capped at eight seconds. Tap the mic again to finish early. Silence plays its own scene. Switching to tap answers cancels recording.
+The mic opens only when you tap it. You can talk straight away. It measures the background noise and waits up to five seconds for you to start speaking. Once you start, it stops after 0.8 seconds of quiet. The whole recording is capped at eight seconds. Tap the mic again to finish early. Silence plays its own scene. Switching to tap answers cancels recording.
 
 The browser sends one complete recording to `POST /api/hear?chapter=auto&question=1`. The server forwards the original WebM, MP4 or Ogg audio to [Sarvam Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) with the two Kannada replies as keyterms. The app stores no clips and returns only the romanised transcript with caching disabled. The browser checks the distinguishing words before comparing spellings. If recording or transcription fails, the tap answers open without changing your score.
 
-Ignoring the permission request for eight seconds, sending an empty clip or waiting six seconds for transcription opens the tap answers. Locking the screen stops recording and discards the unfinished answer. Unlock and tap an answer or choose **Use mic** to start again. A real pause in a working recording still plays the silent scene.
+Ignoring the permission request for eight seconds, or refusing it, opens the tap answers. An empty clip or nine seconds without a transcription asks you to say it again, and a second miss opens the taps. Locking the screen stops recording and discards the unfinished answer. Unlock and tap an answer or choose **Use mic** to start again. A real pause in a working recording still plays the silent scene.
 
 ## Unexpected answers
 

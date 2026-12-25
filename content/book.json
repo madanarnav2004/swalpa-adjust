@@ -2673,6 +2673,7 @@
   "listening": "Listening…",
   "processing": "One moment…",
   "micError": "Couldn’t hear you. Tap or retry.",
+  "micRetry": "Missed that. Tap and say it again.",
   "offline": "Offline. Tap an answer.",
   "interrupted": "Mic paused. Tap or retry.",
   "limited": "Mic's busy. Tap an answer.",

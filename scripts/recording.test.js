@@ -7,7 +7,7 @@ const chapter = book.chapters.find((c) => c.id === 'auto')
 // Exercise hear() and the real recorder timers with controlled microphone levels.
 async function microphone(
   t,
-  { permission, missingStop, empty, upload, onLimit, onUnavailable } = {},
+  { permission, missingStop, empty, upload, onLimit, onUnavailable, stalled } = {},
 ) {
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] })
   let level = 0,
@@ -15,7 +15,8 @@ async function microphone(
     uploads = 0,
     finish
   class Context {
-    state = 'running'
+    state = stalled ? 'interrupted' : 'running'
+    async resume() {}
     createMediaStreamSource() {
       return { connect() {}, disconnect() {} }
     }
@@ -197,7 +198,7 @@ test('locking during speech discards the unfinished answer', async (t) => {
   assert.equal(mic.uploads(), 0)
 })
 
-test('a hanging transcription body releases the player after six seconds', async (t) => {
+test('a hanging transcription body releases the player after nine seconds', async (t) => {
   let signal
   const mic = await microphone(t, {
     upload: (request) => {
@@ -210,7 +211,7 @@ test('a hanging transcription body releases the player after six seconds', async
   mic.finish()
   await new Promise((resolve) => setImmediate(resolve))
   assert.equal(mic.stream.active, false)
-  mic.advance(5999, 0)
+  mic.advance(8999, 0)
   assert.equal(signal.aborted, false)
   mic.advance(1, 0)
   assert.equal(await mic.result, null)
@@ -230,4 +231,50 @@ test('a limited recording asks for taps, without treating the player as silent',
   assert.equal(await mic.result, null)
   assert.equal(limited, 1)
   assert.equal(mic.uploads(), 1)
+})
+
+test('an answer given before the mic settles still counts', async (t) => {
+  const mic = await microphone(t)
+  mic.advance(880, 0.09)
+  mic.advance(80, 0.002)
+  mic.advance(799, 0.002)
+  mic.listening()
+  mic.advance(1, 0.002)
+  await mic.ended(true)
+})
+
+test('real speech from the first frame is heard through its own pauses', async (t) => {
+  const mic = await microphone(t)
+  for (const rms of [0.08, 0.11, 0.06, 0.02, 0.07, 0.12, 0.05, 0.01, 0.08, 0.09])
+    mic.advance(80, rms)
+  mic.listening()
+  mic.advance(1000, 0.004)
+  await mic.ended(true)
+})
+
+test('a quiet room is still silence', async (t) => {
+  const mic = await microphone(t)
+  mic.advance(5000, 0.002)
+  await mic.ended(false)
+})
+
+test('tapping to finish sends a voice the meter missed', async (t) => {
+  const mic = await microphone(t)
+  mic.advance(1200, 0.002)
+  mic.finish()
+  await mic.ended(true)
+})
+
+test('a dead level meter sends the recording instead of calling it silence', async (t) => {
+  const mic = await microphone(t)
+  mic.advance(5000, 0)
+  await mic.ended(true)
+})
+
+test('a phone that keeps Web Audio paused still records', async (t) => {
+  const mic = await microphone(t, { stalled: true })
+  mic.advance(4999, 0)
+  mic.listening()
+  mic.advance(1, 0)
+  await mic.ended(true)
 })

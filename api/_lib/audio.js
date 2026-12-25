@@ -55,7 +55,7 @@ export async function audio(req, res, started, moment) {
     // A situation may be spoken in any supported language. Leave detection to Saaras.
     form.set('mode', 'translate')
   }
-  const remaining = started + 5500 - Date.now()
+  const remaining = started + 8500 - Date.now()
   if (res.destroyed) return
   if (remaining <= 0) return res.writeHead(504).end()
   const controller = new AbortController()
