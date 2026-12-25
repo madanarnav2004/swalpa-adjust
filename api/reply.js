@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import book from '../content/book.json' with { type: 'json' }
+import { chapterScenes } from '../web/engine.js'
 import { autoScenes, validReply } from '../web/live.js'
 
 const chapter = book.chapters.find((c) => c.id === 'auto')
@@ -8,12 +9,14 @@ const writer = readFileSync(join(process.cwd(), 'content/writer.md'), 'utf8')
 const rules = writer.match(/^## Always\b[\s\S]*?(?=^## New page)/m)?.[0].trim()
 if (!rules?.includes('## Live reply')) throw new Error('Missing live reply instructions')
 
+// Sarvam accepts the word patterns alone. Check character limits in validReply
+// because combining pattern and maxLength on one field returns HTTP 400.
 const properties = {
   meant: { type: 'string', enum: ['right', 'wrong', 'other'] },
   gag: { type: 'string', enum: Object.keys(autoScenes) },
-  headline: { type: 'string' },
-  punchline: { type: 'string' },
-  mark: { type: 'string' },
+  headline: { type: 'string', pattern: '^\\S+( \\S+){0,3}$' },
+  punchline: { type: 'string', pattern: '^\\S+( \\S+){0,17}$' },
+  mark: { type: 'string', pattern: '^-?(10|[0-9])/10$' },
 }
 const responseFormat = {
   type: 'json_schema',
@@ -32,12 +35,19 @@ const responseFormat = {
 // Use the book for comic timing as well as the current exercise.
 const examples = chapter.moments.map(({ right }) => [right.headline, right.punchline])
 
+const scenes = Object.fromEntries(
+  chapterScenes(chapter).map(({ gag, fare }) => [
+    gag,
+    fare ? `${autoScenes[gag]} (fare ends at ₹${fare})` : autoScenes[gag],
+  ]),
+)
+
 function instructions(q) {
   return `You are writing one reaction in a Kannada-learning game set in Bengaluru.
 ${rules}
 
-Use only these Auto Basics scenes. Each key is a gag and its value is what actually appears on screen.
-${JSON.stringify(autoScenes)}
+Use only these Auto Basics scenes. Each key is a gag. The meter starts at ₹${q.scene.fare}. Match the direction of any fare change.
+${JSON.stringify(scenes)}
 
 The server supplies the situation below.
 ${JSON.stringify({ chapter: chapter.title, character: chapter.who, they: q.they, you: q.you, wrong: q.wrong.said })}
@@ -50,8 +60,8 @@ Here is the voice of the book. These are examples of rhythm only. Never reuse th
 ${JSON.stringify(examples)}
 
 You are the deadpan narrator. The newcomer with the red suitcase is "you". The driver is "he".
-The player has ALREADY seen the animation. Skip the recap. Make up one absurdly specific consequence of their words that we could not see. Treat it as completely normal in Bengaluru. Pay it off with a surprise in the last few words.
-Write in English. Give the joke a short dry headline (1 to 3 words), then a punchline (one or two sentences, about 10 words total). Cut explanations and generic traffic jokes. Never repeat private details or slurs. Score the player with a whole number from -10 to 10 followed by /10.`
+The animation already happened. Never describe it. Take one detail from the player's words literally. Invent an absurd consequence like a new fee, family obligation or office rule that only makes sense for THIS transcript. Treat it as completely normal in Bengaluru. Save the surprise for the last word. Never repeat private details or slurs.
+Write in English. Headline: 2 words. Punchline: ONE short sentence, 7 to 12 words. No explanations. Mark: a whole number from -10 to 10 followed by /10.`
 }
 
 async function input(req) {

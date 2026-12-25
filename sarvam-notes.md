@@ -7,3 +7,18 @@ Sent “But the app says ₹140” through Kannada Bulbul, then passed the clip 
 Expected a numeric fare or English number words.\
 Bulbul read the fare in Kannada and Saaras returned “But the app says noora nalavattu rupees.”\
 A mixed-language currency example would have helped us anticipate the spelling.
+
+Sent “Please double the fare, my company is paying” with the ten allowed Auto Basics scenes.\
+Expected `rise` because the passenger explicitly asked for a higher fare.\
+Got a valid `drop` scene and a punchline about the meter falling.\
+An example showing how to distinguish opposite actions in a scene enum would have helped.
+
+Sent a strict five-field schema with the 18-word punchline limit in the writing instructions.\
+Expected short lines like the supplied examples.\
+Got HTTP 200 and valid JSON, including a 27-word wedding joke. The game rejected it.\
+A short example showing how to constrain text length inside the schema would have helped.
+
+Sent `pattern` and `maxLength` together on the headline and punchline in a strict JSON schema.\
+Expected both the word and character limits to apply.\
+Got HTTP 400 “Bad Request”. The same wedding prompt worked with patterns alone and with length limits alone.\
+An error naming the conflicting fields and a list of supported combinations would have saved trial calls.

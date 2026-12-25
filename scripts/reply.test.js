@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
 import book from '../content/book.json' with { type: 'json' }
 import reply from '../api/reply.js'
 import { chapterScenes } from '../web/engine.js'
@@ -66,6 +66,17 @@ test('the server alone supplies the live writer, exercise and ten allowed scenes
   assert.deepEqual(schema.required.sort(), Object.keys(other).sort())
   assert.deepEqual(schema.properties.gag.enum, Object.keys(autoScenes))
   assert.equal(schema.properties.gag.enum.length, 10)
+  for (const [key, limit] of [
+    ['headline', 4],
+    ['punchline', 18],
+  ]) {
+    const field = schema.properties[key]
+    const allowed = new RegExp(field.pattern)
+    const line = Array(limit).fill('word').join(' ')
+    assert.match(line, allowed)
+    assert.doesNotMatch(line + ' extra', allowed)
+    assert.equal(field.maxLength, undefined)
+  }
   const [system, user] = messages
   const writer = await readFile('content/writer.md', 'utf8')
   assert.equal(system.role, 'system')
@@ -81,6 +92,9 @@ test('the server alone supplies the live writer, exercise and ten allowed scenes
     q.you.kannada,
     q.you.english,
     q.wrong.said,
+    ...chapterScenes(chapter)
+      .filter((scene) => scene.fare)
+      .map((scene) => '₹' + scene.fare),
   ]) {
     assert.ok(system.content.includes(line))
   }
@@ -119,11 +133,13 @@ test('rejected, truncated, invalid or off-script completions are never forwarded
     new Response('not JSON'),
     completion(other, 'length'),
     completion({ ...other, gag: 'missing' }),
+    completion({ ...other, punchline: Array(19).fill('word').join(' ') }),
     completion(null),
     Response.json({ choices: [{ finish_reason: 'stop', message: { content: '{broken' } }] }),
   ]
-  t.mock.method(globalThis, 'fetch', async () => responses.shift())
-  while (responses.length) {
+  let upstream
+  t.mock.method(globalThis, 'fetch', async () => upstream)
+  for (upstream of responses) {
     const response = await send(input)
     assert.equal(response.status, 502)
     assert.equal(await response.text(), '')
