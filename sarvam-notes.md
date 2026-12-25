@@ -52,3 +52,8 @@ Sent “Can I drive?” three times after removing the equity example and separa
 Expected at most eleven ordinary words with spaces between them.\
 The third reply ended in `thenextsignal`. It passes as word eleven. With spaces, the line has thirteen words.\
 A short-copy example that avoids joining words at the schema limit would have helped.
+
+Retested “Can I drive?” and “I'm late for my flight” five times each with plain string captions.\
+Expected 4 to 11 words from the writing prompt alone.\
+All ten replies kept their spaces. Two punchlines ran to 14 and 13 words and still fit the phone.\
+A caption example that checks wrapping after generation would have saved the pattern experiments.

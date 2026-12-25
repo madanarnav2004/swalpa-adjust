@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import book from '../content/book.json' with { type: 'json' }
 import { autoScenes, validReply } from '../web/live.js'
+import { withLimit } from './_lib/limit.js'
+
+export default withLimit(reply)
 
 const chapter = book.chapters.find((c) => c.id === 'auto')
 const writer = readFileSync(join(process.cwd(), 'content/writer.md'), 'utf8')
@@ -187,8 +190,8 @@ async function writeReply(turn, key, signal, retry) {
   }
 }
 
-export default async function reply(req, res) {
-  const deadline = Date.now() + budgetMs
+export async function reply(req, res, started = Date.now()) {
+  const deadline = started + budgetMs
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')

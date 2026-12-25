@@ -12,6 +12,27 @@ const clips = [
 const urlFor = (chapter, index) =>
   '/api/speak?chapter=' + encodeURIComponent(chapter.id) + '&question=' + (index + 1)
 
+// A permission sheet, decoder or stalled response body may ignore abort.
+// Release the caller on time as well as cancelling work where possible.
+async function within(ms, parent, run) {
+  if (parent?.aborted) return null
+  const controller = new AbortController()
+  const cancel = () => controller.abort()
+  const stopped = new Promise((resolve) => {
+    controller.signal.addEventListener('abort', () => resolve(null), { once: true })
+  })
+  parent?.addEventListener('abort', cancel, { once: true })
+  const timer = setTimeout(cancel, ms)
+  try {
+    return await Promise.race([run(controller.signal), stopped])
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+    parent?.removeEventListener('abort', cancel)
+  }
+}
+
 // Measure 40 ms windows once at decode time, including the pauses between words.
 // The render loop only interpolates two samples using the audio clock.
 function loudness(buffer) {
@@ -46,25 +67,20 @@ function prepare() {
       { capture: true },
     )
 
-    async function decode(url, levels) {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 2400)
-      try {
-        const response = await fetch(url, { signal: controller.signal })
+    function decode(url, levels) {
+      return within(2400, null, async (signal) => {
+        const response = await fetch(url, { signal })
         if (!response.ok) return null
         const buffer = await context.decodeAudioData(await response.arrayBuffer())
         return { buffer, levels: levels || loudness(buffer) }
-      } catch {
-        return null
-      } finally {
-        clearTimeout(timeout)
-      }
+      })
     }
 
     const fallback = clips.map((url, i) => decode(url, mumbles[i]))
     const voices = new Map()
     function load(url) {
       if (!voices.has(url)) {
+        if (navigator.onLine === false) return null
         voices.set(
           url,
           decode(url).then((take) => {
@@ -124,19 +140,23 @@ export function speak(chapter, question) {
     }
     player.onended = () => finish('ended')
     player.onerror = failed
-    player.onplaying = () => clearTimeout(timer)
+    player.onplaying = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => finish('failed'), 8000)
+    }
     timer = setTimeout(failed, 2400)
     player.src = mumble ? clips[slot].href : url
     player.play().catch(failed)
   }
 
   async function start() {
-    if (!audio) return playMedia()
+    if (!audio) return playMedia(typeof navigator !== 'undefined' && navigator.onLine === false)
     const { context, load, fallback } = audio
     const current = load(url)
     // Warm the two other short answers even if autoplay needs a tap.
     if (slot === 0) chapter.moments.slice(1).forEach((_, i) => load(urlFor(chapter, i + 1)))
-    await audio.ready()
+    await within(1500, null, () => audio.ready())
+    if (stopped) return
     if (context.state !== 'running') return finish('blocked')
     const take = (await current) || (await fallback[slot])
     if (stopped) return
@@ -150,6 +170,7 @@ export function speak(chapter, question) {
     started = context.currentTime
     node.start(started)
     source = node
+    timer = setTimeout(() => finish('failed'), 8000)
   }
   start().catch(() => playMedia(true))
 
@@ -182,7 +203,7 @@ function recordClip(stream, context, { signal, state, meter }) {
   const samples = new Float32Array(analyser.fftSize)
   const chunks = []
   let heard = false
-  let interval, deadline, quietTimer
+  let interval, deadline, quietTimer, flushTimer, fail
   let background,
     loudFrames = 0
   const initial = []
@@ -192,8 +213,20 @@ function recordClip(stream, context, { signal, state, meter }) {
     clearTimeout(quietTimer)
   }
   function stop() {
+    if (flushTimer) return
     clearTimers()
-    if (recorder.state !== 'inactive') recorder.stop()
+    // Safari may delay the final chunk. A missing stop event must not keep
+    // the microphone open indefinitely.
+    flushTimer = setTimeout(fail, 1000)
+    try {
+      if (recorder.state !== 'inactive') recorder.stop()
+    } catch {
+      fail()
+    }
+  }
+  function cancel() {
+    stop()
+    fail()
   }
 
   function sample() {
@@ -227,25 +260,27 @@ function recordClip(stream, context, { signal, state, meter }) {
     quietTimer = setTimeout(stop, 800)
   }
   return new Promise((resolve, reject) => {
+    fail = () => reject(new Error('Recording interrupted'))
     recorder.ondataavailable = (event) => {
-      if (event.data.size) chunks.push(event.data)
+      if (event.data?.size) chunks.push(event.data)
     }
-    recorder.onerror = () => reject(new Error('Recording failed'))
+    recorder.onerror = fail
     recorder.onstop = () => {
-      if (!stream.active || (heard && !chunks.length))
-        return reject(new Error('Recording interrupted'))
+      if (signal.aborted || !stream.active || !chunks.length) return fail()
       const type = chunks[0].type || recorder.mimeType
       resolve(heard ? new Blob(chunks, { type }) : null)
     }
     recorder.start()
-    signal.addEventListener('abort', stop, { once: true })
+    signal.addEventListener('abort', cancel, { once: true })
     deadline = setTimeout(stop, 8000)
     quietTimer = setTimeout(stop, 5000)
     interval = setInterval(sample, 40)
     state('listening', stop)
   }).finally(() => {
     clearTimers()
-    signal.removeEventListener('abort', stop)
+    clearTimeout(flushTimer)
+    recorder.onstop = recorder.onerror = recorder.ondataavailable = null
+    signal.removeEventListener('abort', cancel)
     input.disconnect()
     analyser.disconnect()
     meter(0)
@@ -256,60 +291,52 @@ function recordClip(stream, context, { signal, state, meter }) {
 export async function hear(
   chapter,
   question,
-  { signal = new AbortController().signal, state = () => {}, meter = () => {} } = {},
+  { signal = new AbortController().signal, state = () => {}, meter = () => {}, onLimit } = {},
 ) {
-  if (!audio || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return null
+  if (signal.aborted || !audio || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
+    return null
   let stream, clip
-  const release = () => stream?.getTracks().forEach((track) => track.stop())
+  const release = (source) => source?.getTracks().forEach((track) => track.stop())
   try {
     state('permission')
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      },
+    stream = await within(8000, signal, async (waiting) => {
+      const source = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      })
+      // The user can approve a system prompt after leaving this question.
+      if (waiting.aborted) release(source)
+      return source
     })
-    if (signal.aborted) return null
-    signal.addEventListener('abort', release, { once: true })
-    if (audio.context.state !== 'running') await audio.context.resume()
-    if (signal.aborted) return null
+    if (!stream || signal.aborted) return null
+    if (audio.context.state !== 'running') await within(1500, signal, () => audio.context.resume())
+    if (signal.aborted || audio.context.state !== 'running') return null
     clip = await recordClip(stream, audio.context, { signal, state, meter })
   } catch {
     return null
   } finally {
-    signal.removeEventListener('abort', release)
-    release()
+    release(stream)
   }
   if (signal.aborted) return null
   if (!clip) return ''
   state('processing')
-  const request = new AbortController()
-  const cancel = () => request.abort()
-  signal.addEventListener('abort', cancel, { once: true })
-  const timeout = setTimeout(cancel, 14000)
-  try {
+  return within(6000, signal, async (request) => {
     const number = chapter.moments.indexOf(question) + 1
     const response = await fetch(
       '/api/hear?chapter=' + encodeURIComponent(chapter.id) + '&question=' + number,
       {
         method: 'POST',
         body: clip,
-        signal: request.signal,
+        signal: request,
       },
     )
+    if (response.status === 429 && !request.aborted) onLimit?.()
     if (!response.ok) return null
     const { transcript } = await response.json()
     return typeof transcript === 'string' ? transcript.trim() : null
-  } catch {
-    return null
-  } finally {
-    clearTimeout(timeout)
-    signal.removeEventListener('abort', cancel)
-  }
+  })
 }
 
-async function liveOutcome(chapter, question, said, signal) {
+async function liveOutcome(chapter, question, said, signal, onLimit) {
   const response = await fetch('/api/reply', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -320,6 +347,7 @@ async function liveOutcome(chapter, question, said, signal) {
     }),
     signal,
   })
+  if (response.status === 429 && !signal.aborted) onLimit?.()
   if (!response.ok) return question.english
   const result = await response.json()
   if (!validReply(result)) return question.english
@@ -331,23 +359,9 @@ async function liveOutcome(chapter, question, said, signal) {
   return { gag, headline, punchline, mark, fare: scene.fare }
 }
 
-export async function improvise(chapter, question, said, signal) {
-  if (signal?.aborted) return question.english
-  const controller = new AbortController()
-  const cancel = () => controller.abort()
-  signal?.addEventListener('abort', cancel, { once: true })
-  // Bound both the initial fetch and reading the response body, even on browsers
-  // which don't promptly reject a read after we abort the connection.
-  const stopped = new Promise((resolve) => {
-    controller.signal.addEventListener('abort', () => resolve(question.english), { once: true })
-  })
-  const timeout = setTimeout(cancel, 6000)
-  try {
-    return await Promise.race([liveOutcome(chapter, question, said, controller.signal), stopped])
-  } catch {
-    return question.english
-  } finally {
-    clearTimeout(timeout)
-    signal?.removeEventListener('abort', cancel)
-  }
+export async function improvise(chapter, question, said, signal, onLimit) {
+  const outcome = await within(6000, signal, (request) =>
+    liveOutcome(chapter, question, said, request, onLimit),
+  )
+  return outcome ?? question.english
 }

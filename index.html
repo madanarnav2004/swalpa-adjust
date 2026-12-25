@@ -34,7 +34,7 @@
       </button>
       <section id="answers">
         <div id="choices" hidden>
-          <div class="instruction"><span id="prompt"></span><button id="hint"></button></div>
+          <div class="instruction"><span id="prompt" role="status"></span><button id="hint"></button></div>
           <div id="options"></div>
         </div>
         <div id="lesson">
@@ -80,11 +80,21 @@
       </dialog>
       <div id="curtain" aria-hidden="true"></div>
       <output id="stats" hidden></output>
-      <div id="loader" role="status">
+      <form id="loader" role="status">
         <h2>Swalpa Adjust</h2>
-        <p></p>
-        <button class="primary" hidden></button>
-      </div>
+        <p hidden><!--load-error--></p>
+        <button class="primary" hidden><!--retry--></button>
+      </form>
     </main>
+    <script>
+      // The HTML may be the only file that arrived before the connection broke.
+      setTimeout(() => {
+        const loader = document.getElementById('loader')
+        if (loader.querySelector('p').hidden) {
+          loader.querySelector('p').hidden = false
+          loader.querySelector('button').hidden = false
+        }
+      }, 4000)
+    </script>
   </body>
 </html>

@@ -14,13 +14,40 @@ After a correct answer, **Say it wrong** lets you explore while keeping the mark
 
 The driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). The three saved takes work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound.
 
+## Run locally
+
+Install Git and Node.js 22.12 or newer with npm. The models and driver recordings are included. You can finish the chapter by tapping with no account or API key.
+
+```sh
+git clone https://github.com/madanarnav2004/swalpa-adjust.git
+cd swalpa-adjust
+npm ci
+npm run dev
+```
+
+Open the localhost link Vite prints. Choose **Can’t talk right now**, then tap one of the answers. **Next** moves to the following question. Stop the server with Ctrl+C.
+
+To test spoken answers, create a local file named `.env.local` beside `package.json`. Put `SARVAM_API_KEY=` followed by your own key on one line. Run `npm run dev:voice` instead of `npm run dev`. Only server code reads the key. Keep the file out of Git and never use a `VITE_` prefix for secrets. The mic needs localhost or HTTPS. For a phone, use a Vercel preview link.
+
+Run `npm test` for the automated checks, including mic interruptions, timeouts and the API limit. Run `npm run build` and then `npm run preview` to try the built game, including offline reopening. Add `?perf` to see frame rate, peak draw calls and triangles. Use `?perf=low` to test the 30 fps settings on a faster device.
+
+## Where Sarvam is used
+
+| File | Sarvam product | What it does |
+| --- | --- | --- |
+| [api/speak.js](api/speak.js) | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Speaks the driver’s Kannada lines as Yashas. Only a missing saved take needs synthesis. |
+| [api/hear.js](api/hear.js) | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes one complete clip in Kannada transliteration mode using the two expected lines as keyterms. |
+| [api/reply.js](api/reply.js) | [Sarvam 105B Conversations](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) | Writes a short response to an unexpected line and picks one of the ten scenes. |
+
+[web/voice.js](web/voice.js) handles playback, recording and requests to these three routes. [web/match.js](web/match.js) checks known answers in the browser. [sarvam-notes.md](sarvam-notes.md) records the surprises we encountered with the live APIs.
+
 ## Voice answers
 
 The mic opens only when you tap it. It measures the background noise and waits up to five seconds for you to start speaking. Once you start, it stops after 0.8 seconds of quiet. The whole recording is capped at eight seconds. Tap the mic again to finish early. Silence plays its own scene. Switching to tap answers cancels recording.
 
 The browser sends one complete recording to `POST /api/hear?chapter=auto&question=1`. The server forwards the original WebM, MP4 or Ogg audio to [Sarvam Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) with the two Kannada replies as keyterms. The app stores no clips and returns only the romanised transcript with caching disabled. The browser checks the distinguishing words before comparing spellings. If recording or transcription fails, the tap answers open without changing your score.
 
-Use HTTPS or localhost for microphone access. For local transcription, supply `SARVAM_API_KEY` in the server process environment before starting Vite. Tap answers and saved driver takes also work without a key.
+Ignoring the permission request for eight seconds, sending an empty clip or waiting six seconds for transcription opens the tap answers. Locking the screen stops recording and discards the unfinished answer. Unlock and tap an answer or choose **Use mic** to start again. A real pause in a working recording still plays the silent scene.
 
 ## Unexpected answers
 
@@ -38,20 +65,25 @@ The filename in `content/voices/` identifies the exact Bulbul request. The serve
 
 The animated street caps rendering resolution and uses simpler lighting and fewer effects on lower-powered devices. The three short recordings load and decode once. Answering, muting or switching apps stops the current line.
 
-Use `?lite` for still poses with mouth movement driven by the sound, the same timing, taps and report card. This mode loads each picture on demand and skips the Three.js download. It starts automatically when the browser signals Data Saver, reports 1 GB of memory or less, or cannot start WebGL 2. Losing the graphics context mid-game also switches to stills and keeps your answers.
+Use `?lite` for still poses with mouth movement driven by the sound, the same timing, taps and report card. This mode skips the Three.js download. It starts automatically when the browser signals Data Saver, reports 1 GB of memory or less, or cannot start WebGL 2. Losing the graphics context mid-game also switches to stills and keeps your answers.
 
-## Run locally
+## Offline play and API limits
 
-Use Node.js 22.12+ and npm.
+If the connection drops, tap answers still work. After the first online visit finishes saving the Lite game, a browser with service workers and available storage can reopen it offline. Reloading starts a fresh playthrough. Data Saver skips downloading extra scene pictures, so offline results may show just the caption over the street. The offline cache excludes all API requests, transcripts and microphone recordings.
 
-```sh
-npm ci
-npm run dev
-```
+Only `/api/hear` and `/api/reply` count toward a shared **60 requests per minute per IP**. Phones on the same office or mobile network can share one IP. Loading or replaying the driver’s saved recordings through `/api/speak` uses none of that allowance.
 
-Open the local URL Vite prints. Run `npm run build` to build the site into `dist/` and `npm run preview` to try that build.
+When either route returns HTTP 429, the game says “Mic's busy. Tap an answer.” and opens the tap answers. The driver’s recordings, tap answers and report card keep working. **Use mic** returns after a minute.
 
-Run `npm test` for the chapter, timing, voice fallback and packed rig checks. Append `?perf` to the game URL to see frame rate and peak draw calls and triangles during play. Use `?perf=low` to test the 30 fps settings on a faster device.
+Vercel Firewall counts the two paths together within each region. [api/_lib/limit.js](api/_lib/limit.js) also checks requests on the local server and within each warm function. That counter resets on a cold start, so use the firewall rule on hosted deployments.
+
+## Deploy on Vercel
+
+The existing project builds production from `main` and previews from other branches. For a new deployment, import the repository as a Vite project, keep the repository root and use the default `dist` output.
+
+1. In **Settings → Environment Variables**, add `SARVAM_API_KEY` for Preview and Production.
+2. In **Firewall → New Rule**, create one rule with two condition groups joined by **OR**. Set **Request Path** to **equals** `/api/hear` in the first group and **equals** `/api/reply` in the second. Set [Rate Limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) to 60 requests per 60 seconds in a fixed window by IP. Choose the rate-limit action (429) and publish the rule. Leave `/api/speak` outside the rule.
+3. Deploy or redeploy, then open the HTTPS preview on your phone. The local server needs no Vercel account.
 
 ## Rebuild the temporary models
 
@@ -73,8 +105,6 @@ After changing a model or shot, run `npm run dev` and open `/scripts/stills.html
 - `scripts/` holds tools for rebuilding assets and preparing content.
 - `art/` holds art direction and source artwork.
 - [SPEC.md](SPEC.md) describes the game. [AGENTS.md](AGENTS.md) covers the workflow.
-
-Vercel builds production from `main` and previews from other branches. For voice features, set `SARVAM_API_KEY` as a secret in the Vercel project’s environment variables for Preview and Production. Only code in `api/` and `scripts/` may read it. Never give it a browser prefix.
 
 ## When we made it
 

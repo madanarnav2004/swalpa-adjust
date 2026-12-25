@@ -5,7 +5,7 @@ import book from '../content/book.json' with { type: 'json' }
 const chapter = book.chapters.find((c) => c.id === 'auto')
 
 // Exercise hear() and the real recorder timers with controlled microphone levels.
-async function microphone(t) {
+async function microphone(t, { permission, missingStop, empty, upload, onLimit } = {}) {
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] })
   let level = 0,
     active = false,
@@ -28,7 +28,8 @@ async function microphone(t) {
     stop() {
       this.state = 'inactive'
       active = false
-      this.ondataavailable({ data: new Blob(['clip'], { type: 'audio/webm' }) })
+      if (missingStop) return
+      this.ondataavailable({ data: new Blob(empty ? [] : ['clip'], { type: 'audio/webm' }) })
       this.onstop()
     }
   }
@@ -47,7 +48,12 @@ async function microphone(t) {
   }
   Object.defineProperty(navigator, 'mediaDevices', {
     configurable: true,
-    value: { getUserMedia: async () => stream },
+    value: {
+      getUserMedia: async () => {
+        await permission
+        return stream
+      },
+    },
   })
   t.after(() => {
     delete globalThis.window
@@ -58,17 +64,25 @@ async function microphone(t) {
   t.mock.method(globalThis, 'fetch', async (_, opts) => {
     if (opts.method !== 'POST') return { ok: false }
     uploads++
+    if (upload) return upload(opts.signal)
     return { ok: true, json: async () => ({ transcript: 'answer' }) }
   })
   const { hear } = await import('../web/voice.js?recording=' + encodeURIComponent(t.name))
+  const session = new AbortController()
   const result = hear(chapter, chapter.moments[0], {
+    signal: session.signal,
+    onLimit,
     state(name, stop) {
       if (name === 'listening') finish = stop
     },
   })
   await new Promise((resolve) => setImmediate(resolve))
-  assert.ok(active)
+  if (!permission) assert.ok(active)
   return {
+    result,
+    stream,
+    cancel: () => session.abort(),
+    uploads: () => uploads,
     advance(ms, rms) {
       level = rms
       t.mock.timers.tick(ms)
@@ -133,5 +147,73 @@ test('a second tap sends the recording immediately', async (t) => {
   mic.advance(400, 0.001)
   mic.advance(400, 0.08)
   mic.finish()
+  mic.finish()
   await mic.ended(true)
+})
+
+test('an unanswered permission sheet times out and a late grant is released', async (t) => {
+  const grant = Promise.withResolvers()
+  const mic = await microphone(t, { permission: grant.promise })
+  mic.advance(8000, 0)
+  assert.equal(await mic.result, null)
+  grant.resolve()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(mic.stream.active, false)
+  assert.equal(mic.uploads(), 0)
+})
+
+for (const problem of ['empty', 'missingStop']) {
+  test(problem + ' recorder response releases the mic without scoring silence', async (t) => {
+    const mic = await microphone(t, { [problem]: true })
+    mic.advance(5000, 0)
+    mic.advance(1000, 0)
+    assert.equal(await mic.result, null)
+    assert.equal(mic.stream.active, false)
+    assert.equal(mic.uploads(), 0)
+  })
+}
+
+test('locking during speech discards the unfinished answer', async (t) => {
+  const mic = await microphone(t)
+  mic.advance(400, 0)
+  mic.advance(400, 0.08)
+  mic.cancel()
+  assert.equal(await mic.result, null)
+  assert.equal(mic.stream.active, false)
+  assert.equal(mic.uploads(), 0)
+})
+
+test('a hanging transcription body releases the player after six seconds', async (t) => {
+  let signal
+  const mic = await microphone(t, {
+    upload: (request) => {
+      signal = request
+      return { ok: true, json: () => new Promise(() => {}) }
+    },
+  })
+  mic.advance(400, 0)
+  mic.advance(400, 0.08)
+  mic.finish()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(mic.stream.active, false)
+  mic.advance(5999, 0)
+  assert.equal(signal.aborted, false)
+  mic.advance(1, 0)
+  assert.equal(await mic.result, null)
+  assert.equal(signal.aborted, true)
+  assert.equal(mic.uploads(), 1)
+})
+
+test('a limited recording asks for taps, without treating the player as silent', async (t) => {
+  let limited = 0
+  const mic = await microphone(t, {
+    upload: () => new Response(null, { status: 429 }),
+    onLimit: () => limited++,
+  })
+  mic.advance(400, 0)
+  mic.advance(400, 0.08)
+  mic.finish()
+  assert.equal(await mic.result, null)
+  assert.equal(limited, 1)
+  assert.equal(mic.uploads(), 1)
 })

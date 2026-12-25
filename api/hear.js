@@ -1,4 +1,7 @@
 import book from '../content/book.json' with { type: 'json' }
+import { withLimit } from './_lib/limit.js'
+
+export default withLimit(hear)
 
 const formats = new Map([
   ['audio/webm', ['webm', '1a45dfa3']],
@@ -8,7 +11,7 @@ const formats = new Map([
 const limit = 512 * 1024
 
 // Read the raw MediaRecorder body. Only the server chooses the model and phrases.
-export default async function hear(req, res) {
+async function hear(req, res, started) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
@@ -54,12 +57,19 @@ export default async function hear(req, res) {
       .trim(),
   )
   form.set('keyterms', JSON.stringify(terms))
+  const remaining = started + 5500 - Date.now()
+  if (res.destroyed) return
+  if (remaining <= 0) return res.writeHead(504).end()
+  const controller = new AbortController()
+  const cancel = () => controller.abort()
+  const timer = setTimeout(cancel, remaining)
+  res.once('close', cancel)
   try {
     const response = await fetch('https://api.sarvam.ai/speech-to-text', {
       method: 'POST',
       headers: { 'api-subscription-key': key },
       body: form,
-      signal: AbortSignal.timeout(10000),
+      signal: controller.signal,
     })
     if (!response.ok) return res.writeHead(502).end()
     const { transcript } = await response.json()
@@ -67,6 +77,9 @@ export default async function hear(req, res) {
     res.setHeader('Content-Type', 'application/json')
     res.end(JSON.stringify({ transcript: transcript.trim() }))
   } catch {
-    res.writeHead(502).end()
+    if (!res.destroyed) res.writeHead(controller.signal.aborted ? 504 : 502).end()
+  } finally {
+    clearTimeout(timer)
+    res.off('close', cancel)
   }
 }

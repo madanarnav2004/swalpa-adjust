@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import test from 'node:test'
 import book from '../content/book.json' with { type: 'json' }
-import reply from '../api/reply.js'
+import { reply } from '../api/reply.js'
 import { chapterScenes } from '../web/engine.js'
 import { autoScenes, validReply } from '../web/live.js'
 import { improvise } from '../web/voice.js'
