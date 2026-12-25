@@ -1,4 +1,5 @@
 import './style.css'
+import { matchReply } from './match.js'
 import book from '../content/book.json'
 import { speak, hear, improvise } from './voice.js'
 import { beats, replies, record, fill } from './engine.js'
@@ -35,7 +36,6 @@ let stage,
   question
 let action = null,
   transition = false,
-  visit = 0,
   last = 0,
   elapsed = 0
 let frames = 0,
@@ -65,15 +65,56 @@ function volume(value) {
   sound = value
   $('#volume').setAttribute('aria-pressed', String(sound))
   if (!sound) stopSound()
-  else if ($('#game').dataset.phase === 'question') listen()
+  else if ($('#game').dataset.phase === 'question') playLine()
 }
 
-function showHint(enabled) {
-  $('#lesson').hidden = !enabled
-  $('#choices').hidden = enabled
-  if (enabled) $('#hideHint').focus({ preventScroll: true })
-  else $('#options button')?.focus({ preventScroll: true })
+let tapMode = false
+let capture, finishClip
+const mic = $('#mic')
+function micState(name, stop) {
+  finishClip = stop
+  mic.dataset.state = name
+  mic.disabled = name === 'permission' || name === 'processing'
+  mic.setAttribute('aria-label', stop ? ui.stopMic : ui.mic)
+  text('#teach', ui[name])
 }
+function cancelMic() {
+  capture?.abort()
+  capture = null
+  micState('teach')
+}
+function inputMode(taps) {
+  cancelMic()
+  tapMode = taps
+  $('#lesson').hidden = taps
+  $('#choices').hidden = !taps
+  measure()
+  stage.render()
+}
+async function recordAnswer() {
+  if (finishClip) return finishClip()
+  if (capture || transition || action) return
+  stopSound()
+  const session = new AbortController()
+  capture = session
+  const said = await hear(chapter, question, {
+    signal: session.signal,
+    state: micState,
+    meter(level) {
+      if (capture === session) mic.style.setProperty('--level', level)
+    },
+  })
+  if (capture !== session) return
+  if (said === null) {
+    inputMode(true)
+    text('#prompt', ui.micError)
+    return
+  }
+  const known = matchReply(chapter, question, said)
+  const outcome = known?.outcome ?? (await improvise(chapter, question, said))
+  if (capture === session) answer({ id: known?.id ?? 'other', said, outcome })
+}
+
 function makeReplies(options) {
   $('#options').textContent = ''
   $('#options').append(
@@ -87,15 +128,15 @@ function makeReplies(options) {
 }
 
 function ask(nextIndex, wrong = false) {
-  ++visit
   index = nextIndex
   question = chapter.moments[index]
   action = null
   closeCard()
-  $('#lesson').hidden = true
-  $('#choices').hidden = false
+  $('#lesson').hidden = tapMode
+  $('#choices').hidden = !tapMode
   $('#reaction').hidden = true
-  $('#hint').hidden = exercise
+  $('#lesson strong').hidden = exercise
+  $('#translation').hidden = exercise || wrong
   $('#payoff').classList.add('waiting')
   $('#payoff').inert = true
   text(
@@ -109,7 +150,7 @@ function ask(nextIndex, wrong = false) {
   text('#kannada', question.they.kannada)
   text('#roman', question.they.roman)
   text('#meaning', question.they.english)
-  text('#lesson strong', question.you.roman)
+  text('#lesson strong', wrong ? question.wrong.said : question.you.roman)
   text('#translation', question.you.english)
   text('#prompt', wrong ? ui.again : ui.tap)
   const options = replies(chapter, question)
@@ -123,31 +164,26 @@ function ask(nextIndex, wrong = false) {
   stage.render()
 }
 
-async function listen() {
+async function playLine() {
   stopSound()
   if (document.hidden) return
-  const here = visit
+  cancelMic()
   if (sound) {
     const line = (recording = speak(chapter, question))
     wake()
     const result = await line.finished
-    if (recording !== line || visit !== here || action) return
+    if (recording !== line || action) return
     stopSound()
     if (result === 'blocked') {
       $('#hearCue').hidden = false
       return
     }
   }
-  const options = replies(chapter, question)
-  const said = await hear(chapter, question)
-  if (!said || visit !== here || action) return
-  const known = options.find((item) => item.said === said)
-  const reply = known || { id: 'other', said, outcome: await improvise(chapter, question, said) }
-  if (visit === here) answer(reply)
 }
 
 async function change(index, wrong = false) {
   if (transition) return
+  cancelMic()
   transition = true
   $('#answers').inert = true
   stopSound()
@@ -176,13 +212,14 @@ async function change(index, wrong = false) {
   } else ask(index, wrong)
   transition = false
   $('#answers').inert = false
-  listen()
+  playLine()
   wake()
 }
 
 function answer(reply) {
   if (action || transition || $('#game').dataset.phase !== 'question') return
   stopSound()
+  cancelMic()
   phase('play')
   record(scores, index, reply)
   const { outcome, id } = reply
@@ -309,9 +346,9 @@ async function copyCard() {
 }
 
 function setup() {
-  text('#hint', ui.hint)
-  text('#teach', ui.teach)
-  text('#hideHint', ui.hide)
+  text('#hint', ui.talk)
+  micState('teach')
+  text('#hideHint', ui.noMic)
   text('.school b', ui.school)
   text('.school span', chapter.title)
   text('#congrats', ui.congrats)
@@ -326,8 +363,15 @@ function setup() {
   $('#back').title = ui.back
   $('#volume').onclick = () => volume(!sound)
   $('#bubble').onclick = () => volume(true)
-  $('#hint').onclick = () => showHint(true)
-  $('#hideHint').onclick = () => showHint(false)
+  mic.onclick = recordAnswer
+  $('#hint').onclick = () => {
+    inputMode(false)
+    mic.focus({ preventScroll: true })
+  }
+  $('#hideHint').onclick = () => {
+    inputMode(true)
+    $('#options button')?.focus({ preventScroll: true })
+  }
   $('#next').onclick = () => (index + 1 < chapter.moments.length ? change(index + 1) : report())
   $('#share').onclick = copyCard
   $('#back').onclick = $('#restart').onclick = () => {
@@ -347,9 +391,12 @@ function setup() {
     measure()
     stage.render()
   })
+  window.addEventListener('pagehide', cancelMic)
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopSound()
-    else {
+    if (document.hidden) {
+      cancelMic()
+      stopSound()
+    } else {
       last = performance.now()
       wake()
     }
@@ -394,7 +441,7 @@ async function start() {
     setup()
     ask(0)
     $('#loader').hidden = true
-    listen()
+    playLine()
     wake()
     document.fonts?.ready.then(() => {
       measure()

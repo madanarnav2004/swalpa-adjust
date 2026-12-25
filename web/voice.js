@@ -169,8 +169,109 @@ export function speak(chapter, question) {
   }
 }
 
-export async function hear(chapter, question) {
-  return null
+// The analyser never leaves the browser. MediaRecorder supplies a single native
+// file on stop, including the container metadata Safari writes at the end.
+function recordClip(stream, context, { signal, state, meter }) {
+  const recorder = new MediaRecorder(stream)
+  const input = context.createMediaStreamSource(stream)
+  const analyser = context.createAnalyser()
+  analyser.fftSize = 2048
+  input.connect(analyser)
+  const samples = new Float32Array(analyser.fftSize)
+  const chunks = []
+  let heard = false
+  let lastSound = performance.now()
+  let interval, deadline
+  function stop() {
+    if (recorder.state !== 'inactive') recorder.stop()
+  }
+  return new Promise((resolve, reject) => {
+    recorder.ondataavailable = (event) => {
+      if (event.data.size) chunks.push(event.data)
+    }
+    recorder.onerror = () => reject(new Error('Recording failed'))
+    recorder.onstop = () => {
+      if (!chunks.length || !stream.active) return reject(new Error('Recording interrupted'))
+      const type = chunks[0].type || recorder.mimeType
+      resolve(heard ? new Blob(chunks, { type }) : null)
+    }
+    recorder.start()
+    signal.addEventListener('abort', stop, { once: true })
+    deadline = setTimeout(stop, 8000)
+    interval = setInterval(() => {
+      analyser.getFloatTimeDomainData(samples)
+      let power = 0
+      for (let i = 0; i < samples.length; i++) power += samples[i] ** 2
+      const rms = Math.sqrt(power / samples.length)
+      meter(Math.min(1, rms * 9))
+      if (rms > 0.012) {
+        heard = true
+        lastSound = performance.now()
+      } else if (performance.now() - lastSound >= 800) stop()
+    }, 40)
+    state('listening', stop)
+  }).finally(() => {
+    clearInterval(interval)
+    clearTimeout(deadline)
+    signal.removeEventListener('abort', stop)
+    input.disconnect()
+    analyser.disconnect()
+    meter(0)
+  })
+}
+
+// null means unavailable or cancelled. Only genuine silence earns the silent gag.
+export async function hear(
+  chapter,
+  question,
+  { signal = new AbortController().signal, state = () => {}, meter = () => {} } = {},
+) {
+  if (!audio || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return null
+  let stream, clip
+  try {
+    state('permission')
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    })
+    if (signal.aborted) return null
+    if (audio.context.state !== 'running') await audio.context.resume()
+    if (signal.aborted) return null
+    clip = await recordClip(stream, audio.context, { signal, state, meter })
+  } catch {
+    return null
+  } finally {
+    stream?.getTracks().forEach((track) => track.stop())
+  }
+  if (signal.aborted) return null
+  if (!clip) return ''
+  state('processing')
+  const request = new AbortController()
+  const cancel = () => request.abort()
+  signal.addEventListener('abort', cancel, { once: true })
+  const timeout = setTimeout(cancel, 14000)
+  try {
+    const number = chapter.moments.indexOf(question) + 1
+    const response = await fetch(
+      '/api/hear?chapter=' + encodeURIComponent(chapter.id) + '&question=' + number,
+      {
+        method: 'POST',
+        body: clip,
+        signal: request.signal,
+      },
+    )
+    if (!response.ok) return null
+    const { transcript } = await response.json()
+    return typeof transcript === 'string' ? transcript.trim() : null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timeout)
+    signal.removeEventListener('abort', cancel)
+  }
 }
 
 export async function improvise(chapter, question, said) {

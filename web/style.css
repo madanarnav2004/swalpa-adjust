@@ -269,19 +269,82 @@ header button {
   background: #ffffff09;
 }
 #lesson {
-  padding: 16px 0 11px;
+  padding-top: 6px;
+}
+#teach {
+  font-weight: 680;
+  font-size: 16px;
+  color: #eee7ed;
 }
 #lesson strong {
   display: block;
   color: var(--gold);
   font-variation-settings: var(--heavy);
-  font-size: clamp(29px, 8.75vw, 46px);
+  font-size: clamp(25px, min(8.75vw, 4.6vh), 46px);
   line-height: 1.16;
   margin: 0.14em 0;
 }
-#lesson .primary {
-  width: min(88%, 340px);
-  margin: 20px auto 3px;
+#mic {
+  --size: clamp(66px, 10vh, 90px);
+  display: grid;
+  place-items: center;
+  margin: clamp(10px, 2vh, 20px) auto 4px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: white;
+  color: var(--ink);
+  position: relative;
+}
+#mic svg {
+  width: 39%;
+  height: 39%;
+}
+#mic[data-state='listening'] {
+  background: var(--gold);
+}
+#mic[data-state='listening']::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  border: 3px solid var(--gold);
+  transform: scale(calc(1 + var(--level, 0) * 0.25));
+  opacity: calc(0.4 + var(--level, 0) * 0.6);
+}
+#mic[data-state='processing'],
+#mic[data-state='permission'] {
+  opacity: 0.6;
+}
+#lesson #hideHint {
+  display: block;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0 10px;
+  font-size: 16px;
+}
+@media (max-height: 640px) {
+  #mic {
+    --size: 58px;
+    margin: 7px auto 2px;
+  }
+  #lesson #hideHint {
+    min-height: 39px;
+  }
+  #translation,
+  #teach {
+    font-size: 14px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #lesson strong {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mic[data-state='listening']::before {
+    transform: none;
+  }
 }
 #reaction {
   text-align: left;
