@@ -104,7 +104,12 @@
       "headline": "71 min away",
       "punchline": "The app says ₹140. The app also says nobody is coming.",
       "mark": "1/10",
-      "said": "But the app says ₹140"
+      "said": "But the app says ₹140",
+      "spoken": [
+       "But the app says noora nalavattu rupees",
+       "But the app says one forty",
+       "But the app says one hundred and forty rupees"
+      ]
      },
      "scene": {
       "rain": false,

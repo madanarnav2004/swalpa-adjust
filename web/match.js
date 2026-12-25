@@ -68,6 +68,8 @@ export function matchReply(chapter, question, said) {
     if (line === targets[0]) return get('right')
     if (line === targets[1]) return get('wrong')
   }
-  if (edits(line, targets[2]) / targets[2].length <= 0.22) return get('english')
+  const variants = (question.english.spoken || []).map((text) => words(text).map(sound).join(''))
+  if ([targets[2], ...variants].some((target) => edits(line, target) / target.length <= 0.22))
+    return get('english')
   return null
 }

@@ -191,7 +191,8 @@ function recordClip(stream, context, { signal, state, meter }) {
     }
     recorder.onerror = () => reject(new Error('Recording failed'))
     recorder.onstop = () => {
-      if (!chunks.length || !stream.active) return reject(new Error('Recording interrupted'))
+      if (!stream.active || (heard && !chunks.length))
+        return reject(new Error('Recording interrupted'))
       const type = chunks[0].type || recorder.mimeType
       resolve(heard ? new Blob(chunks, { type }) : null)
     }
@@ -228,6 +229,7 @@ export async function hear(
 ) {
   if (!audio || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return null
   let stream, clip
+  const release = () => stream?.getTracks().forEach((track) => track.stop())
   try {
     state('permission')
     stream = await navigator.mediaDevices.getUserMedia({
@@ -238,13 +240,15 @@ export async function hear(
       },
     })
     if (signal.aborted) return null
+    signal.addEventListener('abort', release, { once: true })
     if (audio.context.state !== 'running') await audio.context.resume()
     if (signal.aborted) return null
     clip = await recordClip(stream, audio.context, { signal, state, meter })
   } catch {
     return null
   } finally {
-    stream?.getTracks().forEach((track) => track.stop())
+    signal.removeEventListener('abort', release)
+    release()
   }
   if (signal.aborted) return null
   if (!clip) return ''
