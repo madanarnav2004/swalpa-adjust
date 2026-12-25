@@ -57,3 +57,8 @@ Retested “Can I drive?” and “I'm late for my flight” five times each wit
 Expected 4 to 11 words from the writing prompt alone.\
 All ten replies kept their spaces. Two punchlines ran to 14 and 13 words and still fit the phone.\
 A caption example that checks wrapping after generation would have saved the pattern experiments.
+
+Sent Prism the translated Gujarati question “How many rupees for 1 kg of tomatoes?” with two possible book entries.\
+Expected the price question to win within our one-second server budget.\
+Our route timed out with HTTP 504. The browser kept its first match, the price question.\
+Typical and tail response times for short choice questions would help us set a deadline.

@@ -9,6 +9,67 @@
     <script type="module" src="/web/main.js"></script>
   </head>
   <body>
+    <main id="front" hidden>
+      <section id="cover">
+        <div id="panorama" aria-hidden="true">
+          <canvas id="sunset"></canvas>
+          <div id="poster"></div>
+          <canvas id="bridge"></canvas>
+        </div>
+        <div class="masthead">
+          <h1></h1>
+          <p></p>
+        </div>
+        <div class="searchbar">
+          <button id="closeSearch" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            <span></span>
+          </button>
+          <form id="lookup" role="search">
+            <input type="search" id="situation" maxlength="500" autocomplete="off" enterkeyhint="search" />
+            <button type="submit" id="submitQuery" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+            </button>
+            <button id="describe" type="button">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="11" y="2" width="10" height="18" rx="5" stroke="none" fill="currentColor"/>
+                <path d="M6 15a10 10 0 0 0 20 0M16 25v5" stroke-width="3"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+      <section id="results" hidden>
+        <p id="lookupStatus" role="status"></p>
+        <div id="match" hidden>
+          <p id="cue"></p>
+          <h2 lang="kn" tabindex="-1"></h2>
+          <div class="readLine">
+            <p id="say"></p>
+            <button id="hearLine">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor" stroke="none" />
+                <path d="M16 9q2.2 3 0 6m2.8-9q5 6 0 12" />
+              </svg>
+              <span></span>
+            </button>
+          </div>
+          <p id="english"></p>
+          <button class="primary" id="practise"></button>
+          <p class="building" id="construction" hidden></p>
+        </div>
+        <h2 id="suggestionTitle"></h2>
+        <div id="suggestions"></div>
+      </section>
+      <section id="book">
+        <div class="progress"><div><p></p><strong></strong></div></div>
+        <div id="contents">
+          <h2></h2>
+          <p></p>
+          <div id="chapters"></div>
+        </div>
+      </section>
+    </main>
     <main id="game">
       <canvas id="world" aria-hidden="true"></canvas>
       <header>
@@ -70,8 +131,9 @@
             <tbody></tbody>
           </table>
           <p id="remark"></p>
-          <button id="restart" class="primary"></button>
+          <button id="finish" class="primary"></button>
           <div class="card-links">
+            <button id="restart" class="link"></button>
             <button id="review" class="link"></button>
             <button id="share" class="link"></button>
           </div>

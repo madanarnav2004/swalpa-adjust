@@ -4,13 +4,36 @@ Learn Kannada before the Ejipura flyover is complete.
 
 Swalpa Adjust is a voice-first comedy about everyday Bengaluru Kannada. You tell it what’s happening, learn a line, then practise in a 3D street scene. Say one word wrong and the city acts out what you actually said.
 
-## Play Auto Basics
+## Find a line
 
 [Play the game](https://swalpa-adjust-alpha.vercel.app/) or [use the lightweight version](https://swalpa-adjust-alpha.vercel.app/?lite).
 
-The first playable chapter has three questions and ten outcomes. Tap the microphone and say the gold line. **Can’t talk right now** switches to tap answers, including **Say nothing**. **Use mic** brings back the microphone. Tap the speech bubble to hear the driver again. If your phone blocks autoplay, tap **Tap to hear** for the first line.
+Tap the yellow mic on the flyover and describe your situation. You can also type a few words, then press Enter or tap the arrow. Try “The auto driver wants 300”. Hold up the large Kannada text or tap **Hear it**. If you meant something else, try **Or maybe**.
 
-After a correct answer, **Say it wrong** lets you explore while keeping the mark. Use **Try again** after a miss. The third question leads to a report card with an optional **Final round** without hints. Progress lasts for the current playthrough.
+The book has 60 lines in 20 chapters. **Practise it** opens the matching Auto Basics question. Completing that one practice takes you back to your line. The other 19 chapters say **Under construction since 2017** and let you read and hear their replies.
+
+### Languages checked
+
+In a Chromium browser we submitted one example per language in its own script, then played the same example into the browser recorder using synthetic speech. Both paths used the live Sarvam services. These are the languages where **both** tests reached the intended Kannada line. The checks cover these examples only. Real accents, phone microphones and street noise still need field testing.
+
+| Language | Situation | Book match |
+| --- | --- | --- |
+| Bengali | Ten months of rent in advance | Landlord 2 |
+| Gujarati | Price of a kilo of tomatoes | Vegetable 1 |
+| Hindi | Driver asks for ₹300 | Auto 2 |
+| Kannada | One coffee | Darshini 1 |
+| Malayalam | Taxi driver asks me to cancel | Cab 3 |
+| Marathi | Leaking tap | Plumber 1 |
+| Odia | Cricket score | Cricket 2 |
+| Punjabi | Traffic police ask for my licence | Traffic Cop 1 |
+| Tamil | No space on the bus | Bus 1 |
+| Telugu | No hot water | PG 2 |
+
+## Play Auto Basics
+
+Scroll below the flyover to **Contents** and tap **Auto** for the full chapter. It has three questions and ten outcomes. Tap the microphone and say the gold line. **Can’t talk right now** switches to tap answers, including **Say nothing**. **Use mic** brings back the microphone. Tap the speech bubble to hear the driver again. If your phone blocks autoplay, tap **Tap to hear** for the first line.
+
+After a correct answer, **Say it wrong** lets you explore while keeping the mark. Use **Try again** after a miss. The third question leads to a report card with an optional **Final round** without hints. Completing a chapter adds one plank. **See the flyover** returns to the landing. This browser saves completed chapter IDs when local storage is available. Replays count once.
 
 The driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). The three saved takes work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound.
 
@@ -25,9 +48,9 @@ npm ci
 npm run dev
 ```
 
-Open the localhost link Vite prints. Choose **Can’t talk right now**, then tap one of the answers. **Next** moves to the following question. Stop the server with Ctrl+C.
+Open the localhost link Vite prints. Try a typed English lookup or scroll to **Contents → Auto**. Choose **Can’t talk right now**, then tap one of the answers. **Next** moves to the following question. Stop the server with Ctrl+C.
 
-To test spoken answers, create a local file named `.env.local` beside `package.json`. Put `SARVAM_API_KEY=` followed by your own key on one line. Run `npm run dev:voice` instead of `npm run dev`. Only server code reads the key. Keep the file out of Git and never use a `VITE_` prefix for secrets. The mic needs localhost or HTTPS. For a phone, use a Vercel preview link.
+To try voice, translations, **Hear it** and semantic search, create a local file named `.env.local` beside `package.json`. Put `SARVAM_API_KEY=` followed by your own key on one line. Run `npm run dev:voice` instead of `npm run dev`. Only server code reads the key. Keep the file out of Git and never use a `VITE_` prefix for secrets. The mic needs localhost or HTTPS. For a phone, use a Vercel preview link.
 
 Run `npm test` for the automated checks, including mic interruptions, timeouts and the API limit. Run `npm run build` and then `npm run preview` to try the built game, including offline reopening. Add `?perf` to see frame rate, peak draw calls and triangles. Use `?perf=low` to test the 30 fps settings on a faster device.
 
@@ -35,11 +58,18 @@ Run `npm test` for the automated checks, including mic interruptions, timeouts a
 
 | File | Sarvam product | What it does |
 | --- | --- | --- |
+| [api/find.js](api/find.js) | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Translates one complete situation recording into English with automatic language detection. |
+| [api/translate.js](api/translate.js) | [Language Identification](https://docs.sarvam.ai/api-reference/text/identify-language) and [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Identifies ambiguous input and translates non-English descriptions into English. |
+| [api/embed.js](api/embed.js) and [scripts/pack-search.js](scripts/pack-search.js) | [EmbeddingGemma 2](https://docs.sarvam.ai/api/token-factory/embeddings-api) | Embeds a weak keyword query and prepares the 60 book vectors in advance. |
+| [api/choose.js](api/choose.js) | [Sarvam Prism](https://docs.sarvam.ai/api-reference/decisions/systemone) | Chooses between closely ranked situations from the book. |
+| [api/line.js](api/line.js) | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Speaks the learner’s Kannada reply. Only the 60 chapter and question pairs are accepted. |
 | [api/speak.js](api/speak.js) | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Speaks the driver’s Kannada lines as Yashas. Only a missing saved take needs synthesis. |
 | [api/hear.js](api/hear.js) | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes one complete clip in Kannada transliteration mode using the two expected lines as keyterms. |
 | [api/reply.js](api/reply.js) | [Sarvam 105B Conversations](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) | Writes a short response to an unexpected line and picks one of the ten scenes. |
 
-[web/voice.js](web/voice.js) handles playback, recording and requests to these three routes. [web/match.js](web/match.js) checks known answers in the browser. [sarvam-notes.md](sarvam-notes.md) records the surprises we encountered with the live APIs.
+[web/voice.js](web/voice.js) handles recording and playback. [web/match.js](web/match.js) checks known practice answers in the browser. [sarvam-notes.md](sarvam-notes.md) records surprises from live API calls.
+
+[web/search.js](web/search.js) ranks all 60 questions locally. Typing shows local suggestions. Submitting uses English keywords first, with a vector comparison for weak matches. Only a close shortlist goes to Prism. If the choice fails or takes longer than 1.45 seconds in the browser, the local winner stays first. After changing chapter titles, search terms or English lines, run `node --env-file=.env.local scripts/pack-search.js` and commit the rebuilt `content/search.json`. This command calls Sarvam. Normal builds reuse the saved index.
 
 ## Voice answers
 
@@ -73,18 +103,18 @@ Use `?lite` for still poses with mouth movement driven by the sound, the same ti
 
 If the connection drops, tap answers still work. After the first online visit finishes saving the Lite game, a browser with service workers and available storage can reopen it offline. Reloading starts a fresh playthrough. Data Saver skips downloading extra scene pictures, so offline results may show just the caption over the street. The offline cache excludes all API requests, transcripts and microphone recordings.
 
-Only `/api/hear` and `/api/reply` count toward a shared **60 requests per minute per IP**. Phones on the same office or mobile network can share one IP. Loading or replaying the driver’s saved recordings through `/api/speak` uses none of that allowance.
+One shared limit of **60 requests per minute per IP** covers `/api/hear`, `/api/reply`, `/api/find`, `/api/translate`, `/api/embed`, `/api/choose` and `/api/line`. A lookup can involve more than one request. Phones on the same office or mobile network can share one IP. The driver’s saved recordings through `/api/speak` stay exempt.
 
-When either route returns HTTP 429, the game says “Mic's busy. Tap an answer.” and opens the tap answers. The driver’s recordings, tap answers and report card keep working. **Use mic** returns after a minute.
+On HTTP 429 during practice, the game says “Mic's busy. Tap an answer.” and opens the tap answers. **Use mic** returns after a minute. During lookup, English keyword search, chapter browsing and available local results still work.
 
-Vercel Firewall counts the two paths together within each region. [api/_lib/limit.js](api/_lib/limit.js) also checks requests on the local server and within each warm function. That counter resets on a cold start, so use the firewall rule on hosted deployments.
+Vercel Firewall counts the seven paths together within each region. [api/_lib/limit.js](api/_lib/limit.js) also checks requests on the local server and within each warm function. That counter resets on a cold start, so use the firewall rule on hosted deployments.
 
 ## Deploy on Vercel
 
 The existing project builds production from `main` and previews from other branches. For a new deployment, import the repository as a Vite project, keep the repository root and use the default `dist` output.
 
 1. In **Settings → Environment Variables**, add `SARVAM_API_KEY` for Preview and Production.
-2. In **Firewall → New Rule**, create one rule with two condition groups joined by **OR**. Set **Request Path** to **equals** `/api/hear` in the first group and **equals** `/api/reply` in the second. Set [Rate Limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) to 60 requests per 60 seconds in a fixed window by IP. Choose the rate-limit action (429) and publish the rule. Leave `/api/speak` outside the rule.
+2. In **Firewall → New Rule**, create one rule with seven condition groups joined by **OR**. In each group use **Request Path → equals** for one of the seven paths listed above. Set [Rate Limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) to 60 requests per 60 seconds in a fixed window by IP. Choose the rate-limit action (429) and publish the rule. Leave `/api/speak` outside the rule.
 3. Deploy or redeploy, then open the HTTPS preview on your phone. The local server needs no Vercel account.
 
 ## Rebuild the street and Lite pictures

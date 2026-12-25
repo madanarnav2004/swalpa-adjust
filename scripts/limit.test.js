@@ -5,8 +5,23 @@ import test from 'node:test'
 import speak from '../api/speak.js'
 import hear from '../api/hear.js'
 import reply from '../api/reply.js'
+import find from '../api/find.js'
+import translate from '../api/translate.js'
+import choose from '../api/choose.js'
+import embed from '../api/embed.js'
+import line from '../api/line.js'
 
-const routes = { '/api/hear': hear, '/api/reply': reply, '/api/speak': speak }
+const routes = {
+  '/api/hear': hear,
+  '/api/reply': reply,
+  '/api/speak': speak,
+  '/api/translate': translate,
+  '/api/find': find,
+  '/api/choose': choose,
+  '/api/embed': embed,
+  '/api/line': line,
+}
+const limited = Object.keys(routes).filter((path) => path !== '/api/speak')
 async function server(t, deployed) {
   const app = createServer((req, res) => routes[req.url.split('?')[0]](req, res))
   app.listen(0, '127.0.0.1')
@@ -22,7 +37,7 @@ async function server(t, deployed) {
   return (path, headers) => send('http://127.0.0.1:' + app.address().port + path, { headers })
 }
 
-test('hear and reply share 60 requests per minute while saved recordings stay free', async (t) => {
+test('practice and lookup share 60 requests per minute while saved driver recordings stay free', async (t) => {
   const send = await server(t, false)
   const play = async (number) => {
     const take = await send('/api/speak?chapter=auto&question=' + number)
@@ -35,13 +50,14 @@ test('hear and reply share 60 requests per minute while saved recordings stay fr
   const upstream = t.mock.method(globalThis, 'fetch', () => assert.fail('Paid request'))
   for (const number of [1, 2, 3]) await play(number)
   for (let n = 0; n < 59; n++) {
-    const response = await send(n % 2 ? '/api/hear' : '/api/reply')
-    assert.equal(response.status, 405)
+    const route = limited[n % limited.length]
+    const response = await send(route)
+    assert.equal(response.status, route === '/api/line' ? 400 : 405)
   }
   await play(1)
   const pair = await Promise.all([send('/api/hear'), send('/api/reply')])
   assert.deepEqual(pair.map((r) => r.status).sort(), [405, 429])
-  for (const path of ['/api/hear', '/api/reply']) {
+  for (const path of limited) {
     const response = await send(path, { 'x-forwarded-for': '192.0.2.2', 'x-real-ip': '192.0.2.3' })
     assert.equal(response.status, 429)
     assert.equal(response.headers.get('cache-control'), 'no-store')

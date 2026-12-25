@@ -14,7 +14,7 @@ const urlFor = (chapter, index) =>
 
 // A permission sheet, decoder or stalled response body may ignore abort.
 // Release the caller on time as well as cancelling work where possible.
-async function within(ms, parent, run) {
+export async function within(ms, parent, run) {
   if (parent?.aborted) return null
   const controller = new AbortController()
   const cancel = () => controller.abort()
@@ -97,6 +97,39 @@ function prepare() {
   }
 }
 const audio = prepare()
+
+// Resume the shared context on the button tap, before waiting for the MP3.
+export function playReply(chapter, number, signal) {
+  const url = '/api/line?chapter=' + encodeURIComponent(chapter) + '&question=' + number
+  return within(12000, signal, async (request) => {
+    if (!audio) {
+      const media = new Audio(url)
+      request.addEventListener('abort', () => media.pause(), { once: true })
+      return new Promise((resolve) => {
+        media.onended = () => resolve('ended')
+        media.onerror = () => resolve(null)
+        media.play().catch(() => resolve(null))
+      })
+    }
+    const response = await fetch(url, { signal: request })
+    if (response.status === 429) return 'limited'
+    if (!response.ok) return null
+    const buffer = await audio.context.decodeAudioData(await response.arrayBuffer())
+    await audio.ready()
+    if (request.aborted || audio.context.state !== 'running') return null
+    return new Promise((resolve) => {
+      const source = audio.context.createBufferSource()
+      source.buffer = buffer
+      source.connect(audio.context.destination)
+      source.onended = () => {
+        source.disconnect()
+        resolve('ended')
+      }
+      request.addEventListener('abort', () => source.stop(), { once: true })
+      source.start()
+    })
+  })
+}
 
 export function speak(chapter, question) {
   const slot = chapter.moments.indexOf(question)
@@ -288,9 +321,18 @@ function recordClip(stream, context, { signal, state, meter }) {
 }
 
 // null means unavailable or cancelled. Only genuine silence earns the silent gag.
-export async function hear(
-  chapter,
-  question,
+export function hear(chapter, question, options) {
+  const number = chapter.moments.indexOf(question) + 1
+  return listen(
+    '/api/hear?chapter=' + encodeURIComponent(chapter.id) + '&question=' + number,
+    options,
+  )
+}
+export function find(options) {
+  return listen('/api/find', options)
+}
+async function listen(
+  url,
   { signal = new AbortController().signal, state = () => {}, meter = () => {}, onLimit } = {},
 ) {
   if (signal.aborted || !audio || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
@@ -320,15 +362,11 @@ export async function hear(
   if (!clip) return ''
   state('processing')
   return within(6000, signal, async (request) => {
-    const number = chapter.moments.indexOf(question) + 1
-    const response = await fetch(
-      '/api/hear?chapter=' + encodeURIComponent(chapter.id) + '&question=' + number,
-      {
-        method: 'POST',
-        body: clip,
-        signal: request,
-      },
-    )
+    const response = await fetch(url, {
+      method: 'POST',
+      body: clip,
+      signal: request,
+    })
     if (response.status === 429 && !request.aborted) onLimit?.()
     if (!response.ok) return null
     const { transcript } = await response.json()

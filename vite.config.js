@@ -5,13 +5,22 @@ import book from './content/book.json' with { type: 'json' }
 import hear from './api/hear.js'
 import reply from './api/reply.js'
 import speak from './api/speak.js'
+import find from './api/find.js'
+import translate from './api/translate.js'
+import embed from './api/embed.js'
+import choose from './api/choose.js'
+import line from './api/line.js'
 
-// Use the same chapter-only routes with npm run dev and npm run preview.
+// Use the same handlers in development, preview and production.
+const routes = new Map(
+  Object.entries({ speak, hear, reply, find, translate, embed, choose, line }).map(
+    ([name, handler]) => ['/api/' + name, handler],
+  ),
+)
 function serveSpeech(server) {
   server.middlewares.use((request, response, next) => {
-    if (request.url.split('?')[0] === '/api/speak') return speak(request, response)
-    if (request.url.split('?')[0] === '/api/hear') return hear(request, response)
-    if (request.url.split('?')[0] === '/api/reply') return reply(request, response)
+    const route = routes.get(request.url.split('?')[0])
+    if (route) return route(request, response)
     next()
   })
 }

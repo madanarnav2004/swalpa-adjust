@@ -5,6 +5,7 @@ import { speak, hear, improvise } from './voice.js'
 import { beats, replies, record, fill } from './engine.js'
 import { quality } from './quality.js'
 import { stillStage } from './stills.js'
+import { openBook } from './home.js'
 
 const actions = import.meta.glob('./gags/*.js', { eager: true })
 const chapter = book.chapters.find((c) => c.id === 'auto')
@@ -25,7 +26,10 @@ const card = $('#card')
 const legacyCard = !card.showModal
 card.classList.toggle('legacy', legacyCard)
 const closeCard = () => (legacyCard ? card.removeAttribute('open') : card.close())
-document.title = chapter.title + ' · ' + ui.title
+const game = $('#game')
+let single = false,
+  session = 0,
+  loading
 
 let stage,
   sound = true,
@@ -44,6 +48,7 @@ let frames = 0,
   peakTriangles = 0
 
 function measure() {
+  if (game.hidden) return
   const w = $('#game').clientWidth,
     h = $('#game').clientHeight
   const wide = matchMedia('(max-height:520px) and (orientation:landscape)').matches
@@ -199,7 +204,7 @@ function ask(nextIndex, wrong = false) {
 
 async function playLine() {
   stopSound()
-  if (document.hidden) return
+  if (document.hidden || game.hidden) return
   cancelMic()
   if (sound) {
     const line = (recording = speak(chapter, question))
@@ -216,6 +221,7 @@ async function playLine() {
 
 async function change(index, wrong = false) {
   if (transition) return
+  const current = session
   cancelMic()
   transition = true
   $('#answers').inert = true
@@ -232,6 +238,7 @@ async function change(index, wrong = false) {
       fill: 'forwards',
     })
     await cover.finished.catch(() => {})
+    if (session !== current) return
     ask(index, wrong)
     const uncover = curtain.animate([pos(0), pos(130)], {
       duration: 240,
@@ -240,6 +247,7 @@ async function change(index, wrong = false) {
       fill: 'both',
     })
     await uncover.finished.catch(() => {})
+    if (session !== current) return
     cover.cancel()
     uncover.cancel()
   } else ask(index, wrong)
@@ -272,7 +280,10 @@ function answer(reply) {
   text('#line', outcome.punchline)
   text('#correct', fill(ui.missed, { line: question.you.roman }))
   $('#correct').hidden = id === 'right' || exercise
-  text('#next', index + 1 === chapter.moments.length ? ui.result : ui.next)
+  text(
+    '#next',
+    single ? ui.home.return : index + 1 === chapter.moments.length ? ui.result : ui.next,
+  )
   text('#again', id === 'right' ? ui.wrong : ui.retry)
   $('#again').onclick = () => {
     if (action?.done && $('#game').dataset.phase === 'result') change(index, id === 'right')
@@ -314,7 +325,7 @@ function draw(dt) {
 }
 let pending
 function wake() {
-  if (pending != null || document.hidden) return
+  if (pending != null || document.hidden || game.hidden) return
   last = performance.now()
   pending = requestAnimationFrame(frame)
 }
@@ -342,6 +353,7 @@ function frame(now) {
 
 function report() {
   phase('card')
+  home.complete(chapter.id)
   const rows = scores.map(({ said, outcome }, i) => {
     const row = document.createElement('tr')
     const prompt = document.createElement('b')
@@ -388,12 +400,13 @@ function setup() {
   text('#summary', chapter.done + ' ' + chapter.but)
   text('#remark', ui.remark)
   text('#restart', ui.restart)
+  text('#finish', ui.home.finish)
   text('#review', ui.review)
   text('#curtain', ui.wipe)
   $('#volume').setAttribute('aria-label', ui.sound)
   $('#bubble').title = ui.replay
   text('#hearCue', ui.hear)
-  $('#back').title = ui.back
+  $('#back').title = ui.home.back
   $('#volume').onclick = () => volume(!sound)
   $('#bubble').onclick = () => volume(true)
   mic.onclick = recordAnswer
@@ -406,11 +419,14 @@ function setup() {
   $('#hideHint').onclick = () => offerTaps()
   $('#next').onclick = () => {
     if (!action?.done || $('#game').dataset.phase !== 'result') return
+    if (single) return home.back()
     if (index + 1 < chapter.moments.length) change(index + 1)
     else report()
   }
   $('#share').onclick = copyCard
-  $('#back').onclick = $('#restart').onclick = () => {
+  $('#back').onclick = home.back
+  $('#finish').onclick = home.finish
+  $('#restart').onclick = () => {
     exercise = false
     scores = []
     change(0)
@@ -424,6 +440,7 @@ function setup() {
     if ($('#game').dataset.phase === 'card') phase('result')
   }
   window.addEventListener('resize', () => {
+    if (game.hidden) return
     measure()
     stage.render()
   })
@@ -441,7 +458,7 @@ function setup() {
     }
   }
   function resume() {
-    if (document.hidden) return
+    if (document.hidden || game.hidden) return
     refreshVoiceOption()
     measure()
     stage.render()
@@ -491,22 +508,46 @@ async function loadStage() {
   }
 }
 
-async function start() {
+function leaveGame() {
+  session++
+  game.hidden = true
+  phase('closed')
+  cancelMic()
+  stopSound()
+  closeCard()
+  if (pending != null) cancelAnimationFrame(pending)
+  pending = null
+  for (const animation of $('#curtain').getAnimations?.() || []) animation.cancel()
+  transition = false
+  $('#answers').inert = false
+  action = null
+}
+
+async function start(questionIndex) {
+  const current = ++session
+  game.hidden = false
+  document.title = chapter.title + ' · ' + ui.title
+  single = questionIndex != null
+  exercise = false
+  scores = []
+  $('#loader').hidden = false
   text('#loader p', chapter.title)
   $('#loader p').hidden = false
   $('#loader button').hidden = true
   try {
-    stage = await loadStage()
-    setup()
-    ask(0)
+    if (!stage) {
+      loading ??= loadStage()
+      const ready = await loading
+      if (current !== session) return
+      stage = ready
+      setup()
+    }
+    ask(questionIndex ?? 0)
     $('#loader').hidden = true
     playLine()
     wake()
-    if (import.meta.env.PROD && 'serviceWorker' in navigator)
-      navigator.serviceWorker.register('/offline.js').catch(() => {
-        // Private browsing and limited storage can disable offline reopening.
-      })
     document.fonts?.ready.then(() => {
+      if (current !== session) return
       measure()
       stage.render()
     })
@@ -516,4 +557,7 @@ async function start() {
     $('#loader button').hidden = false
   }
 }
-start()
+game.hidden = true
+const home = openBook({ book, chapter, budget, reduced, start, leaveGame })
+if (import.meta.env.PROD && 'serviceWorker' in navigator)
+  navigator.serviceWorker.register('/offline.js').catch(() => {})
