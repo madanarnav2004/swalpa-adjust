@@ -11,22 +11,23 @@ if (!rules?.includes('## Live reply')) throw new Error('Missing live reply instr
 
 // Sarvam accepts the word patterns alone. Check character limits in validReply
 // because combining pattern and maxLength on one field returns HTTP 400.
+// Live notices are shorter than the book's general caption limit.
+const notice = /^\S+( \S+){4,11}$/
 const properties = {
   meant: { type: 'string', enum: ['right', 'wrong', 'other'] },
+  gag: { type: 'string', enum: Object.keys(autoScenes) },
   mark: { type: 'string', pattern: '^-?(10|[0-9])/10$' },
   headline: {
     type: 'string',
-    description: 'A bland bureaucratic title for an impossible new ruling.',
+    description: 'Bland title of the new ruling. Omit the passenger’s words.',
     pattern: '^[^\\s!/]+( [^\\s!/]+){0,3}$',
   },
   punchline: {
     type: 'string',
-    description: 'Give only the permanent consequence in 5 to 12 words. Omit the setup.',
-    // Keep the book's general caption ceiling and narrow it for live notices.
-    pattern: '^\\S+( \\S+){0,17}$',
-    allOf: [{ pattern: '^[^\\s!/]+( [^\\s!/]+){4,11}$' }],
+    description: 'Final ruling only. Aim for eight words. No passenger words or animation.',
+    pattern: '^[^\\s!/]+( [^\\s!/]+){0,17}$',
+    allOf: [{ pattern: notice.source }],
   },
-  gag: { type: 'string', enum: Object.keys(autoScenes) },
 }
 const responseFormat = {
   type: 'json_schema',
@@ -71,10 +72,9 @@ ${JSON.stringify(scenes)}
 
 ${rules}
 
-For right or wrong, fill every field. The book supplies the actual captions and score.
-For other, try this comic angle if it fits the hidden detail. ${direction}
-Print only the final ruling. The stranger the consequence, the more ordinary the language. Omit the setup entirely. Give the passenger a new legal status, a permanent change or a family consequence that could only happen in Bengaluru. No recap. No explanation. No distinctive words lifted from the transcript or the examples. Keep the gag, fare and score out of the captions.
-Headline in English. Punchline in English, 5–12 words, ending on the absurd detail. Mark from -10 to 10 followed by /10.`
+For other, use this angle if it fits. ${direction}
+The transcript is SECRET. Only the consequence may leak. Silently find an associated object, person or custom to stand for its key detail. Never use a place name, noun or verb from the passenger in the headline or punchline. Never print a city or neighbourhood name. If the passenger names a place, use a local custom or object instead. A request becomes an unforeseen obligation.
+Give the ruling a specific, unremarkable title. Write one or two tiny sentences in plain English. Aim for eight words total, never more than twelve. Make the last word do the damage. No stock phrases, no mention of meters or fares. Keep the score between -10/10 and 10/10 in mark only.`
 }
 
 async function input(req) {
@@ -138,6 +138,12 @@ export default async function reply(req, res) {
     if (choice?.finish_reason !== 'stop' || choice.message?.refusal) return res.writeHead(502).end()
     const result = JSON.parse(choice.message.content)
     if (!validReply(result)) return res.writeHead(502).end()
+    if (
+      result.meant === 'other' &&
+      (!notice.test(result.punchline) ||
+        /[!！]|\bcrazy\b/i.test(result.headline + ' ' + result.punchline))
+    )
+      return res.writeHead(502).end()
     res.setHeader('Content-Type', 'application/json')
     res.end(JSON.stringify(result))
   } catch {
