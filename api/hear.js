@@ -46,7 +46,14 @@ export default async function hear(req, res) {
   form.set('model', 'saaras:v4')
   form.set('language_code', 'kn-IN')
   form.set('mode', 'translit')
-  form.set('keyterms', JSON.stringify([q.you.roman, q.wrong.said]))
+  // Saaras rejects commas even inside an individual JSON array item.
+  const terms = [q.you.roman, q.wrong.said].map((line) =>
+    line
+      .replace(/[,;?!.]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  )
+  form.set('keyterms', JSON.stringify(terms))
   try {
     const response = await fetch('https://api.sarvam.ai/speech-to-text', {
       method: 'POST',

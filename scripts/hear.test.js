@@ -78,11 +78,15 @@ test('POST only, limited audio, book keyterms, no transcript caching or credenti
     const [url, opts] = upstream.mock.calls[i].arguments
     assert.equal(url, 'https://api.sarvam.ai/speech-to-text')
     assert.equal(opts.headers['api-subscription-key'], 'test')
-    const q = c.moments[i]
+    const terms = [
+      ['Koramangala barthira', 'Koramangala beda'],
+      ['Jaasti aaytu guru', 'Jaasti maadi guru'],
+      ['Swalpa kammi maadi', 'Swalpa dance maadi'],
+    ]
     assert.equal(opts.body.get('model'), 'saaras:v4')
     assert.equal(opts.body.get('language_code'), 'kn-IN')
     assert.equal(opts.body.get('mode'), 'translit')
-    assert.deepEqual(opts.body.getAll('keyterms'), [JSON.stringify([q.you.roman, q.wrong.said])])
+    assert.deepEqual(opts.body.getAll('keyterms'), [JSON.stringify(terms[i])])
     assert.deepEqual(Buffer.from(await opts.body.get('file').arrayBuffer()), data)
   }
   assert.equal(upstream.mock.callCount(), 3)
