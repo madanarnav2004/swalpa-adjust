@@ -33,9 +33,13 @@ In a Chromium browser we submitted one example per language in its own script, t
 
 ## Play Auto Basics
 
-Scroll below the flyover to **Contents** and tap **Auto** for the full chapter. It has three questions and ten outcomes. Tap the microphone and say the gold line. **Can’t talk right now** switches to tap answers, including **Say nothing**. **Use mic** brings back the microphone. Tap the speech bubble to hear the driver again. If your phone blocks autoplay, tap **Tap to hear** for the first line.
+Tap **Argue with the autowala** above the search box or [open Auto Basics directly](https://swalpa-adjust-alpha.vercel.app/?play=auto). It has three questions and ten outcomes. Tap the microphone and say the gold line. **Can’t talk right now** switches to tap answers, including **Say nothing**. **Use mic** brings back the microphone. Tap the speech bubble to hear the driver again. If your phone blocks autoplay, tap **Tap to hear** for the first line.
 
-After a correct answer, **Say it wrong** lets you explore while keeping the mark. Use **Try again** after a miss. The third question leads to a report card with an optional **Final round** without hints. Completing a chapter adds one plank. **See the flyover** returns to the landing. This browser saves completed chapter IDs when local storage is available. Replays count once.
+If Instagram has no microphone access or you decline permission, the game opens the tap answers. Use **Copy link** to take the chapter to Safari or Chrome.
+
+After a correct answer, **Say it wrong** lets you explore while keeping the mark. Use **Try again** after a miss. The third question leads to a report card with an optional **Final round** without hints. **Send this to that friend** shares your score and the direct link through the phone’s share menu. If sharing is unavailable, the game copies the same message or selects it for manual copying. Your answers stay off the card you send.
+
+Completing a chapter adds one plank. **See the flyover** returns to the landing. This browser saves completed chapter IDs when local storage is available. Replays keep the same plank.
 
 The driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). The three saved takes work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound.
 
@@ -50,7 +54,7 @@ npm ci
 npm run dev
 ```
 
-Open the localhost link Vite prints. Try a typed English lookup or scroll to **Contents → Auto**. Choose **Can’t talk right now**, then tap one of the answers. **Next** moves to the following question. Stop the server with Ctrl+C.
+Open the localhost link Vite prints. Try a typed English lookup or tap **Argue with the autowala**. Choose **Can’t talk right now**, then tap one of the answers. **Next** moves to the following question. Stop the server with Ctrl+C.
 
 To try voice, translations, **Hear it** and semantic search, create a local file named `.env.local` beside `package.json`. Put `SARVAM_API_KEY=` followed by your own key on one line. Run `npm run dev:voice` instead of `npm run dev`. Only server code reads the key. Keep the file out of Git and never use a `VITE_` prefix for secrets. The mic needs localhost or HTTPS. For a phone, use a Vercel preview link.
 
@@ -101,11 +105,11 @@ The street uses the lighter crowd models for both four-auto scenes. Lower-powere
 
 The three short recordings load and decode once. Answering, muting or switching apps stops the current line.
 
-Use `?lite` for still poses with mouth movement driven by the sound, the same timing, taps and report card. This mode skips the Three.js download. It starts automatically when the browser signals Data Saver, reports 1 GB of memory or less, or cannot start WebGL 2. Losing the graphics context mid-game also switches to stills and keeps your answers.
+Use `?lite` for still poses with mouth movement driven by the sound, the same timing, taps and report card. This mode skips the Three.js download. It starts automatically on a slow connection, when the browser signals Data Saver, reports 1 GB of memory or less, or cannot start WebGL 2. Losing the graphics context mid-game also switches to stills and keeps your answers.
 
 ## Offline play and API limits
 
-If the connection drops, tap answers still work. After the first online visit finishes saving the Lite game, a browser with service workers and available storage can reopen it offline. Reloading starts a fresh playthrough. Data Saver skips downloading extra scene pictures, so offline results may show just the caption over the street. The offline cache excludes all API requests, transcripts and microphone recordings.
+If the connection drops, tap answers still work. Once the first online visit saves the landing and Lite question frames, a browser with service workers and available storage can reopen the game offline. Reloading starts a fresh playthrough. Extra scene pictures are saved when seen unless Data Saver is on. An unseen outcome offline may show just its caption over the street. The offline cache excludes all API requests, transcripts and microphone recordings.
 
 One shared limit of **60 requests per minute per IP** covers `/api/hear`, `/api/reply`, `/api/find`, `/api/translate`, `/api/embed`, `/api/choose` and `/api/line`. A lookup can involve more than one request. Phones on the same office or mobile network can share one IP. The driver’s saved recordings through `/api/speak` stay exempt.
 
@@ -119,7 +123,23 @@ The existing project builds production from `main` and previews from other branc
 
 1. In **Settings → Environment Variables**, add `SARVAM_API_KEY` for Preview and Production.
 2. In **Firewall → New Rule**, create one rule with seven condition groups joined by **OR**. In each group use **Request Path → equals** for one of the seven paths listed above. Set [Rate Limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) to 60 requests per 60 seconds in a fixed window by IP. Choose the rate-limit action (429) and publish the rule. Leave `/api/speak` outside the rule.
-3. Deploy or redeploy, then open the HTTPS preview on your phone. The local server needs no Vercel account.
+3. Enable **Web Analytics** in the project for anonymous screen counts. Deploy or redeploy, then open the HTTPS preview on your phone. The local server needs no Vercel account.
+
+### Counting plays
+
+Open [Web Analytics](https://vercel.com/madanarnav2004s-projects/swalpa-adjust/analytics) and look at **Pages** by **Page Views**. Use the row for each screen instead of the combined total.
+
+| Page | What counts once |
+| --- | --- |
+| `/` | Each site load, including direct Auto opens |
+| `/auto` | Starting all three questions, including **Play again** |
+| `/auto/report` | Reaching the report card for that run |
+
+Single-question practice, retries and the optional **Final round** do not count as new starts or finishes. [The counter](web/visits.js) disables automatic tracking and sends only these fixed paths. The game never saves audio from players, typed searches or transcripts. Speech and lookups still use the Sarvam services listed above for processing. Offline visits and blocked analytics may go uncounted. See [Vercel’s privacy details](https://vercel.com/docs/analytics/privacy-policy) and [free Hobby allowance](https://vercel.com/docs/analytics/limits-and-pricing).
+
+### Link previews
+
+The initial HTML includes Open Graph and X card metadata. To update the picture, run `npm run dev`, open `/scripts/social.html` at 1200 × 630 with a device scale of 1 and wait for the flyover to render. Save the full frame as `public/flyover.jpg`. The social picture stays out of the game download.
 
 ## Rebuild the street and Lite pictures
 

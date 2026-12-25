@@ -98,9 +98,31 @@
 }
 .searchbar {
   position: absolute;
-  bottom: max(calc(var(--foot) + 17px), 6%);
+  bottom: max(calc(var(--foot) + 8px), 4%);
   left: 0;
   right: 0;
+}
+#playAuto {
+  width: calc(100% - 4px);
+  margin: 0 2px clamp(12px, 1.8vh, 18px);
+  padding: 6px 10px;
+  min-height: clamp(52px, 7.3vh, 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-radius: 13px;
+  font-size: clamp(24px, 6.85vw, 30px);
+  box-shadow: 0 7px 15px #180c232e;
+}
+#playAuto span {
+  padding-top: 0.19em;
+}
+#playAuto svg {
+  stroke-width: 2.8;
+}
+.searching #playAuto {
+  display: none;
 }
 #lookup {
   display: flex;
@@ -373,6 +395,25 @@
   }
 }
 @media (max-height: 520px) {
+  #front:not(.searching) .searchbar {
+    max-width: none;
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    align-items: center;
+  }
+  #playAuto {
+    width: auto;
+    margin: 0;
+    min-height: 48px;
+    font-size: 21px;
+    gap: 6px;
+  }
+  #front:not(.searching) #lookup {
+    max-width: 360px;
+    min-width: 0;
+    padding: 4px;
+  }
   .masthead {
     top: 16px;
     left: 5%;

@@ -5,7 +5,10 @@ import book from '../content/book.json' with { type: 'json' }
 const chapter = book.chapters.find((c) => c.id === 'auto')
 
 // Exercise hear() and the real recorder timers with controlled microphone levels.
-async function microphone(t, { permission, missingStop, empty, upload, onLimit } = {}) {
+async function microphone(
+  t,
+  { permission, missingStop, empty, upload, onLimit, onUnavailable } = {},
+) {
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] })
   let level = 0,
     active = false,
@@ -72,6 +75,7 @@ async function microphone(t, { permission, missingStop, empty, upload, onLimit }
   const result = hear(chapter, chapter.moments[0], {
     signal: session.signal,
     onLimit,
+    onUnavailable,
     state(name, stop) {
       if (name === 'listening') finish = stop
     },
@@ -149,6 +153,16 @@ test('a second tap sends the recording immediately', async (t) => {
   mic.finish()
   mic.finish()
   await mic.ended(true)
+})
+
+test('a mic refusal signals the tap choice immediately without sending a clip', async (t) => {
+  const grant = Promise.withResolvers()
+  const onUnavailable = t.mock.fn()
+  const mic = await microphone(t, { permission: grant.promise, onUnavailable })
+  grant.reject(new DOMException('mic denied', 'NotAllowedError'))
+  assert.equal(await mic.result, null)
+  assert.equal(onUnavailable.mock.callCount(), 1)
+  assert.equal(mic.uploads(), 0)
 })
 
 test('an unanswered permission sheet times out and a late grant is released', async (t) => {

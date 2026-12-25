@@ -25,6 +25,14 @@ function serveSpeech(server) {
   })
 }
 
+// Social crawlers read the initial HTML without running the game.
+const origin =
+  process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL
+    ? 'https://' + process.env.VERCEL_URL
+    : 'https://swalpa-adjust-alpha.vercel.app'
+const attribute = (text) =>
+  text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+
 // Only the static Lite game goes into the offline copy. Content hashes keep
 // each deployment's HTML, script, CSS and pictures together.
 const offlineGame = {
@@ -34,6 +42,10 @@ const offlineGame = {
     order: 'pre',
     handler(html) {
       return html
+        .replaceAll('__TITLE__', attribute(book.ui.social.title))
+        .replaceAll('__DESCRIPTION__', attribute(book.ui.social.description))
+        .replaceAll('__IMAGE_ALT__', attribute(book.ui.social.alt))
+        .replaceAll('__ORIGIN__', origin)
         .replace('<!--load-error-->', book.ui.failed)
         .replace('<!--retry-->', book.ui.retry)
     },

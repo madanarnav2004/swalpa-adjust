@@ -234,6 +234,24 @@ header button {
   font-weight: 680;
   min-height: 39px;
 }
+#copyLink {
+  min-height: 44px;
+  padding: 5px 2px 1px;
+  flex-shrink: 0;
+  color: var(--gold);
+  text-decoration: underline;
+}
+#choices.external .instruction {
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.15;
+  gap: 12px;
+}
+#linkText {
+  width: 100%;
+  padding: 5px;
+  font-size: 16px;
+}
 #hint {
   color: var(--gold);
   text-decoration: underline;
@@ -486,6 +504,9 @@ td + td {
 .card-links button {
   font-size: clamp(13px, 3.7vw, 16px);
   padding-inline: 3px;
+}
+#share {
+  font-size: clamp(20px, 5.9vw, 25px);
 }
 textarea {
   width: 100%;

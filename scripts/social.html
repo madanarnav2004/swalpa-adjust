@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Swalpa Adjust · 1200 × 630</title>
+  <style>
+    body {
+      margin: 0;
+      color: #fff8e9;
+      background: #21192b;
+      font-family: 'Anek Kannada Variable', sans-serif;
+    }
+    main {
+      width: 1200px;
+      height: 630px;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    main::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, #22142e90, #22142e55 29%, transparent 48%),
+        linear-gradient(transparent 75%, #1f152bbd);
+      z-index: -1;
+    }
+    h1,
+    p {
+      margin: 0 0 0 67px;
+      text-shadow: 0 3px 14px #200a2850;
+    }
+    h1 {
+      padding-top: 60px;
+      white-space: pre-line;
+      font-variation-settings:
+        'wdth' 75,
+        'wght' 800;
+      letter-spacing: -0.04em;
+      line-height: 0.88;
+      font-size: 134px;
+      text-transform: uppercase;
+    }
+    p {
+      font-weight: 750;
+      line-height: 1.1;
+      font-size: 28px;
+      max-width: 370px;
+      text-wrap: balance;
+      margin-top: 13px;
+    }
+  </style>
+  <main>
+    <canvas id="sky"></canvas>
+    <canvas id="bridge"></canvas>
+    <h1></h1>
+    <p></p>
+  </main>
+  <script type="module">
+    import '@fontsource-variable/anek-kannada/standard.css'
+    import book from '../content/book.json'
+    import { paintSky } from '../web/sky.js'
+    import { createBridge } from '../web/flyover.js'
+    document.querySelector('h1').textContent = book.ui.title.replace(' ', '\n')
+    document.querySelector('p').textContent = book.ui.home.tagline
+    paintSky(document.querySelector('#sky'), 1200, 630)
+    const scene = await createBridge(document.querySelector('#bridge'), false, book.chapters.length)
+    scene.resize({ w: 1200, h: 630, span: 14.6, cx: -3.76, level: 0.728 })
+    await document.fonts.ready
+    scene.render(0, 0, 1)
+    document.body.dataset.ready = 'true'
+  </script>
+</html>

@@ -1,7 +1,9 @@
 import './style.css'
 import { matchReply } from './match.js'
 import book from '../content/book.json'
-import { speak, hear, improvise } from './voice.js'
+import { speak, hear, improvise, canRecord } from './voice.js'
+import { autoLink, copyText, reportShare, sendReport } from './share.js'
+import { visits } from './visits.js'
 import { beats, replies, record, fill } from './engine.js'
 import { quality } from './quality.js'
 import { stillStage } from './stills.js'
@@ -20,13 +22,27 @@ const phase = (name) => {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const stats = $('#stats')
 const params = new URLSearchParams(location.search)
-const budget = quality(navigator, params)
+const budget = quality(navigator, params, performance.getEntriesByName?.(import.meta.url)[0])
 stats.hidden = !params.has('perf')
 const card = $('#card')
 const legacyCard = !card.showModal
 card.classList.toggle('legacy', legacyCard)
 const closeCard = () => (legacyCard ? card.removeAttribute('open') : card.close())
 const game = $('#game')
+const view = visits()
+view('entry')
+const instagram = /Instagram/i.test(navigator.userAgent)
+const micAccess = {
+  blocked: instagram && !canRecord(),
+  refused() {
+    if (instagram) micAccess.blocked = true
+  },
+}
+let countedReport = false
+function startChapter() {
+  countedReport = false
+  view('auto')
+}
 let single = false,
   session = 0,
   loading
@@ -79,9 +95,14 @@ let retryAt = 0
 function voiceUnavailable() {
   if (navigator.onLine === false) return ui.offline
   if (Date.now() < retryAt) return ui.limited
+  if (micAccess.blocked) return ui.externalMic
 }
 function refreshVoiceOption() {
   const message = voiceUnavailable()
+  const external = message === ui.externalMic
+  $('#choices').classList.toggle('external', external)
+  $('#copyLink').hidden = !external
+  if (!external) $('#linkText').hidden = true
   $('#hint').hidden = !!message
   if (message) text('#prompt', message)
   else if ([ui.offline, ui.limited].includes($('#prompt').textContent)) text('#prompt', ui.tap)
@@ -131,6 +152,7 @@ async function recordAnswer() {
   const said = await hear(chapter, question, {
     signal: session.signal,
     onLimit,
+    onUnavailable: micAccess.refused,
     state(name, stop) {
       if (capture === session) micState(name, stop)
     },
@@ -164,6 +186,8 @@ function makeReplies(options) {
 
 function ask(nextIndex, wrong = false) {
   index = nextIndex
+  $('#linkText').hidden = true
+  text('#copyLink', ui.copyLink)
   question = chapter.moments[index]
   action = null
   closeCard()
@@ -353,6 +377,10 @@ function frame(now) {
 
 function report() {
   phase('card')
+  if (!countedReport) {
+    countedReport = true
+    view('report')
+  }
   home.complete(chapter.id)
   const rows = scores.map(({ said, outcome }, i) => {
     const row = document.createElement('tr')
@@ -365,28 +393,20 @@ function report() {
   $('#card tbody').textContent = ''
   $('#card tbody').append(...rows)
   $('#card textarea').hidden = true
-  text('#share', ui.copy)
+  text('#share', ui.sendCard)
   if (legacyCard) {
     card.setAttribute('open', '')
-    $('#restart').focus()
+    $('#share').focus()
   } else card.showModal()
 }
-async function copyCard() {
-  const card = [
-    $('.school').innerText,
-    ui.congrats,
-    $('#summary').innerText,
-    $('table').innerText,
-    ui.remark,
-  ].join('\n')
+async function shareCard() {
+  const button = $('#share')
+  button.disabled = true
   try {
-    await navigator.clipboard.writeText(card)
-    text('#share', ui.copied)
-  } catch {
-    const area = $('#card textarea')
-    area.value = card
-    area.hidden = false
-    area.select()
+    const result = await sendReport(reportShare(ui, scores), $('#card textarea'))
+    if (result === 'copied') text('#share', ui.copied)
+  } finally {
+    button.disabled = false
   }
 }
 
@@ -423,10 +443,14 @@ function setup() {
     if (index + 1 < chapter.moments.length) change(index + 1)
     else report()
   }
-  $('#share').onclick = copyCard
+  $('#share').onclick = shareCard
+  $('#copyLink').onclick = async () => {
+    if (await copyText(autoLink(), $('#linkText'))) text('#copyLink', ui.copied)
+  }
   $('#back').onclick = home.back
   $('#finish').onclick = home.finish
   $('#restart').onclick = () => {
+    startChapter()
     exercise = false
     scores = []
     change(0)
@@ -497,7 +521,7 @@ async function loadStage() {
       makeStage(canvas, chapter.set, context, budget.low),
     )
     const timeout = new Promise((resolve) => {
-      timer = setTimeout(() => resolve(null), 7000)
+      timer = setTimeout(() => resolve(null), 3000)
     })
     return (await Promise.race([street, timeout])) || useStills()
   } catch (error) {
@@ -543,6 +567,7 @@ async function start(questionIndex) {
       setup()
     }
     ask(questionIndex ?? 0)
+    if (!single) startChapter()
     $('#loader').hidden = true
     playLine()
     wake()
@@ -558,6 +583,18 @@ async function start(questionIndex) {
   }
 }
 game.hidden = true
-const home = openBook({ book, chapter, budget, reduced, start, leaveGame })
-if (import.meta.env.PROD && 'serviceWorker' in navigator)
-  navigator.serviceWorker.register('/offline.js').catch(() => {})
+const home = openBook({ book, chapter, budget, reduced, start, leaveGame, micAccess })
+home.launch()
+// Check an existing denial without opening a permission prompt on entry.
+async function checkPermission() {
+  if (!instagram || micAccess.blocked || !navigator.permissions?.query) return
+  const { state } = await navigator.permissions.query({ name: 'microphone' })
+  if (state !== 'denied') return
+  micAccess.refused()
+  if (!game.hidden && game.dataset.phase === 'question' && stage) inputMode(true, ui.externalMic)
+}
+checkPermission().catch(() => {}) // Older WebViews don't support querying microphone access.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // Don't make the offline cache compete with the first picture or the fonts.
+  document.fonts.ready.then(() => navigator.serviceWorker.register('/offline.js')).catch(() => {})
+}

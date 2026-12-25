@@ -5,7 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#21192b" />
     <title>Swalpa Adjust</title>
-    <link rel="icon" href="data:," />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="__DESCRIPTION__" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Swalpa Adjust" />
+    <meta property="og:title" content="__TITLE__" />
+    <meta property="og:description" content="__DESCRIPTION__" />
+    <meta property="og:url" content="__ORIGIN__/" />
+    <meta property="og:image" content="__ORIGIN__/flyover.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="__IMAGE_ALT__" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="__TITLE__" />
+    <meta name="twitter:description" content="__DESCRIPTION__" />
+    <meta name="twitter:image" content="__ORIGIN__/flyover.jpg" />
+    <meta name="twitter:image:alt" content="__IMAGE_ALT__" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <script type="module" src="/web/main.js"></script>
   </head>
   <body>
@@ -21,6 +40,10 @@
           <p></p>
         </div>
         <div class="searchbar">
+          <button class="primary" id="playAuto">
+            <span></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+          </button>
           <button id="closeSearch" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             <span></span>
@@ -95,7 +118,12 @@
       </button>
       <section id="answers">
         <div id="choices" hidden>
-          <div class="instruction"><span id="prompt" role="status"></span><button id="hint"></button></div>
+          <div class="instruction">
+            <span id="prompt" role="status"></span>
+            <button id="hint"></button>
+            <button id="copyLink" hidden></button>
+          </div>
+          <input id="linkText" type="text" readonly hidden />
           <div id="options"></div>
         </div>
         <div id="lesson">
@@ -131,11 +159,11 @@
             <tbody></tbody>
           </table>
           <p id="remark"></p>
-          <button id="finish" class="primary"></button>
+          <button id="share" class="primary"></button>
           <div class="card-links">
             <button id="restart" class="link"></button>
             <button id="review" class="link"></button>
-            <button id="share" class="link"></button>
+            <button id="finish" class="link"></button>
           </div>
           <textarea readonly hidden></textarea>
         </article>
