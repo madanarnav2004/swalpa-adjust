@@ -22,3 +22,13 @@ Sent `pattern` and `maxLength` together on the headline and punchline in a stric
 Expected both the word and character limits to apply.\
 Got HTTP 400 “Bad Request”. The same wedding prompt worked with patterns alone and with length limits alone.\
 An error naming the conflicting fields and a list of supported combinations would have saved trial calls.
+
+Sent five English transcripts with the Kannada exercise, asking for the driver's comeback in simple English.\
+Expected five English captions for learners.\
+Four of the five punchlines included Kannada script. The narrator version kept the captions in English.\
+An example separating a character's spoken language from the caption language would have helped.
+
+Sent the wedding dance transcript with ten scene descriptions and the exact ending fares.\
+Expected any quoted meter reading to agree with the chosen action.\
+One test picked `dance` but quoted ₹900 from `rise`. The dancing auto shows ₹290.\
+An example for keeping two generated fields consistent with each other would have helped.

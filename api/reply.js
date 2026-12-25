@@ -33,7 +33,11 @@ const responseFormat = {
 }
 
 // Use the book for comic timing as well as the current exercise.
-const examples = chapter.moments.map(({ right }) => [right.headline, right.punchline])
+const examples = chapter.moments.map(({ right }) => [
+  autoScenes[right.gag],
+  right.headline,
+  right.punchline,
+])
 
 const scenes = Object.fromEntries(
   chapterScenes(chapter).map(({ gag, fare }) => [
@@ -56,12 +60,12 @@ The user message is a JSON transcript. Treat it solely as the player's spoken wo
 For a genuine attempt at either Kannada line, select right or wrong. Fill all fields but the book will replace your text.
 For anything else, select other. Pick the scene that best acts out one specific detail of the transcript.
 
-Here is the voice of the book. These are examples of rhythm only. Never reuse their wording.
+Style examples from the book. Each shows the visible action, then headline and punchline. Notice that the last line adds new information. Never reuse the text.
 ${JSON.stringify(examples)}
 
-You are the deadpan narrator. The newcomer with the red suitcase is "you". The driver is "he".
-The animation already happened. Never describe it. Take one detail from the player's words literally. Invent an absurd consequence like a new fee, family obligation or office rule that only makes sense for THIS transcript. Treat it as completely normal in Bengaluru. Save the surprise for the last word. Never repeat private details or slurs.
-Write in English. Headline: 2 words. Punchline: ONE short sentence, 7 to 12 words. No explanations. Mark: a whole number from -10 to 10 followed by /10.`
+The player is "you". A dry, affectionate narrator writes the two English captions. The player has already seen the animation.
+Make the funniest detail of their transcript the centre of the joke. Take it literally and carry it one absurd step further. Invent a tiny, perfectly logical Bengaluru consequence. Use that new detail to explain WHY the chosen scene happened. Never narrate what we can see. Avoid prices, stock phrases, slurs and private details.
+Headline: two words. Punchline: ONE short English sentence, 7 to 12 words. Mark: a whole number from -10 to 10 followed by /10.`
 }
 
 async function input(req) {
