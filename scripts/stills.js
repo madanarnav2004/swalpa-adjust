@@ -3,6 +3,7 @@ import '@fontsource-variable/anek-kannada/standard.css'
 import { zipSync } from 'three/addons/libs/fflate.module.js'
 import book from '../content/book.json'
 import { makeStage } from '../web/stage.js'
+import { createBridge } from '../web/flyover.js'
 import { faceCrop } from '../web/stills.js'
 import { beats, chapterScenes } from '../web/engine.js'
 
@@ -53,6 +54,11 @@ for (const q of chapter.moments) {
     await capture(name + suffix)
   }
 }
+const panorama = document.createElement('canvas')
+const bridge = await createBridge(panorama, false, book.chapters.length)
+bridge.resize({ w: 1496, h: 952, span: 22, cx: 0, level: 0.5 })
+bridge.render(0, 0, 1)
+await capture('flyover', panorama)
 const link = document.querySelector('a')
 link.href = URL.createObjectURL(
   new Blob([zipSync(frames, { level: 0 })], { type: 'application/zip' }),

@@ -7,7 +7,9 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(name)
       const assets = navigator.connection?.saveData
-        ? files.filter((file) => !file.endsWith('.webp') || file.startsWith('/assets/question-'))
+        ? files.filter(
+            (file) => !file.endsWith('.webp') || /^\/assets\/(question|flyover)-/.test(file),
+          )
         : files
       await cache.addAll(['/', ...assets])
     })(),

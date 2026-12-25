@@ -9,7 +9,7 @@ const props = ['auto', 'suitcase', 'flyover']
 const leads = ['bachelor', 'driver-curls']
 const drivers = ['driver-curls', 'driver-silver', 'driver-pencil', 'driver-quiff']
 
-async function load(name, low) {
+export async function load(name, low) {
   const { scene } = await loader.loadAsync(urls['./cast/' + name + '.glb'])
   let meshes = 0
   scene.traverse((mesh) => {
