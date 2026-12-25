@@ -87,6 +87,15 @@ function noticeTitle(headline, said) {
   return fresh.join(' ') || 'Order Issued'
 }
 
+// At the word limit the model can run the last few words together. If the
+// first sentence already had eight words, stop there instead of adding a tag.
+function finishNotice(line) {
+  const end = line.indexOf('. ')
+  if (end === -1 || line.split(' ').length < 12) return line
+  const first = line.slice(0, end + 1)
+  return first.split(' ').length >= 8 ? first : line
+}
+
 async function input(req) {
   const chunks = []
   let size = 0
@@ -148,13 +157,15 @@ export default async function reply(req, res) {
     if (choice?.finish_reason !== 'stop' || choice.message?.refusal) return res.writeHead(502).end()
     const result = JSON.parse(choice.message.content)
     if (!validReply(result)) return res.writeHead(502).end()
-    if (
-      result.meant === 'other' &&
-      (!notice.test(result.punchline) ||
-        /[!！]|\bcrazy\b/i.test(result.headline + ' ' + result.punchline))
-    )
-      return res.writeHead(502).end()
-    if (result.meant === 'other') result.headline = noticeTitle(result.headline, turn.said)
+    if (result.meant === 'other') {
+      if (
+        !notice.test(result.punchline) ||
+        /[!！]|\bcrazy\b/i.test(result.headline + ' ' + result.punchline)
+      )
+        return res.writeHead(502).end()
+      result.headline = noticeTitle(result.headline, turn.said)
+      result.punchline = finishNotice(result.punchline)
+    }
     res.setHeader('Content-Type', 'application/json')
     res.end(JSON.stringify(result))
   } catch {
