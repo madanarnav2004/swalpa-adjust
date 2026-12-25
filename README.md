@@ -10,7 +10,9 @@ Swalpa Adjust is a voice-first comedy about everyday Bengaluru Kannada. You tell
 
 Tap the yellow mic on the flyover and describe your situation. You can also type a few words, then press Enter or tap the arrow. Try “The auto driver wants 300”. Hold up the large Kannada text or tap **Hear it**. If you meant something else, try **Or maybe**.
 
-The book has 60 lines in 20 chapters. **Practise it** opens the matching Auto Basics question. Completing that one practice takes you back to your line. The other 19 chapters say **Under construction since 2017** and let you read and hear their replies.
+The book has 60 lines in 20 chapters. **Practise it** opens the matching Auto Basics question. Completing that one practice takes you back to your line. The other 19 chapters say **Practice scene: under construction since 2017**. You can still read and hear their replies.
+
+When no line fits, you’ll see **ಸ್ವಲ್ಪ ಹೆಲ್ಪ್ ಮಾಡಿ** (Swalpa help maadi, “Please help a little”). Tap **Hear it** to play the line or choose one of the two closest suggestions under **Or maybe**.
 
 ### Languages checked
 
@@ -62,14 +64,16 @@ Run `npm test` for the automated checks, including mic interruptions, timeouts a
 | [api/translate.js](api/translate.js) | [Language Identification](https://docs.sarvam.ai/api-reference/text/identify-language) and [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Identifies ambiguous input and translates non-English descriptions into English. |
 | [api/embed.js](api/embed.js) and [scripts/pack-search.js](scripts/pack-search.js) | [EmbeddingGemma 2](https://docs.sarvam.ai/api/token-factory/embeddings-api) | Embeds a weak keyword query and prepares the 60 book vectors in advance. |
 | [api/choose.js](api/choose.js) | [Sarvam Prism](https://docs.sarvam.ai/api-reference/decisions/systemone) | Chooses between closely ranked situations from the book. |
-| [api/line.js](api/line.js) | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Speaks the learner’s Kannada reply. Only the 60 chapter and question pairs are accepted. |
+| [api/line.js](api/line.js) | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Speaks the learner’s Kannada reply. Accepts the 60 book lines and one fixed help line. |
 | [api/speak.js](api/speak.js) | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Speaks the driver’s Kannada lines as Yashas. Only a missing saved take needs synthesis. |
 | [api/hear.js](api/hear.js) | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes one complete clip in Kannada transliteration mode using the two expected lines as keyterms. |
 | [api/reply.js](api/reply.js) | [Sarvam 105B Conversations](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) | Writes a short response to an unexpected line and picks one of the ten scenes. |
 
 [web/voice.js](web/voice.js) handles recording and playback. [web/match.js](web/match.js) checks known practice answers in the browser. [sarvam-notes.md](sarvam-notes.md) records surprises from live API calls.
 
-[web/search.js](web/search.js) ranks all 60 questions locally. Typing shows local suggestions. Submitting uses English keywords first, with a vector comparison for weak matches. Only a close shortlist goes to Prism. If the choice fails or takes longer than 1.45 seconds in the browser, the local winner stays first. After changing chapter titles, search terms or English lines, run `node --env-file=.env.local scripts/pack-search.js` and commit the rebuilt `content/search.json`. This command calls Sarvam. Normal builds reuse the saved index.
+[web/search.js](web/search.js) ranks all 60 questions locally. Typing shows local suggestions. A keyword score below 5.5 triggers a vector comparison. This second score is cosine similarity plus 0.025 times the keyword score. It must reach 0.80 to show a book answer. Only close candidates that clear the applicable minimum go to Prism. If the choice fails or takes longer than 1.45 seconds in the browser, the local winner stays first.
+
+[Search tests](scripts/search.test.js) check the ten translated examples above and ten situations beyond the book using [saved query vectors](scripts/fixtures/lookup-vectors.json). After changing chapter titles, search terms or English lines, run `node --env-file=.env.local scripts/pack-search.js` and commit the rebuilt `content/search.json`. This command calls Sarvam. Normal builds reuse the saved index.
 
 ## Voice answers
 

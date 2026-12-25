@@ -143,6 +143,8 @@ test('playback only accepts the learner’s exact numbered lines and caches succ
     url + '&speaker=x',
     'line?chapter=auto&question=4',
     'line?chapter=other&question=1',
+    'line?chapter=help&question=2',
+    'line?chapter=help&question=1&text=free',
   ])
     assert.equal((await get(path)).status, 400)
   assert.equal(calls.length, 0)
@@ -156,4 +158,11 @@ test('playback only accepts the learner’s exact numbered lines and caches succ
   await get('line?chapter=darshini&question=1')
   assert.equal(calls.length, 2)
   assert.equal(calls[1].body.text, book.chapters[1].moments[0].you.kannada)
+  const help = 'line?chapter=help&question=1'
+  assert.equal((await get(help)).status, 200)
+  assert.equal((await get(help)).status, 200)
+  assert.equal(calls.length, 3)
+  assert.equal(calls[2].body.text, 'ಸ್ವಲ್ಪ ಹೆಲ್ಪ್ ಮಾಡಿ')
+  assert.equal(calls[2].body.speaker, calls[0].body.speaker)
+  assert.equal(calls[2].body.language_code, 'kn-IN')
 })

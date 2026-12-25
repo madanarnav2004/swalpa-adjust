@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import book from '../content/book.json' with { type: 'json' }
 import vectors from '../content/search.json' with { type: 'json' }
+import queries from './fixtures/lookup-vectors.json' with { type: 'json' }
 import { makeIndex, search, translate } from '../web/search.js'
 
 const index = makeIndex(book)
@@ -23,10 +24,15 @@ test('strong English matches need no network or translation', async (t) => {
   const text = 'The auto driver wants 300'
   assert.equal(await translate(index, text), text)
   const hits = await search(index, text)
-  assert.equal(hits[0].id, 'auto-2')
+  assert.equal(hits.match.id, 'auto-2')
   assert.equal(fetch.mock.callCount(), 0)
 })
-test('the English output of the ten language samples finds the intended page locally', () => {
+test('the ten translated samples clear the minimum and keep the intended page if Prism fails', async (t) => {
+  const upstream = t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(null, { status: 503 }),
+  )
   for (const [text, id] of [
     ['The auto driver is asking for ₹300.', 'auto-2'],
     ["The house owner is asking for 10 months' rent.", 'landlord-2'],
@@ -38,8 +44,65 @@ test('the English output of the ten language samples finds the intended page loc
     ['The taxi driver says to cancel the trip.', 'cab-3'],
     ['The traffic police asked for my license.', 'cop-1'],
     ['What is the score of the cricket match?', 'cricket-2'],
-  ])
+  ]) {
     assert.equal(index.rank(text)[0].entry.id, id, text)
+    assert.equal((await search(index, text)).match?.id, id, text)
+  }
+  for (const call of upstream.mock.calls) assert.equal(call.arguments[0], '/api/choose')
+})
+
+// Recorded from /api/embed and quantised like content/search.json. No network
+// access or new provider responses are needed to reproduce the threshold.
+function queryVector(text) {
+  return Array.from(Buffer.from(queries[text], 'base64'), (b) => b - 128)
+}
+test('out-of-book situations keep the closest two without forcing a Prism choice', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const { text } = JSON.parse(options.body)
+    return Response.json({ vector: queryVector(text) })
+  })
+  for (const text of Object.keys(queries)) {
+    const { match, alternatives } = await search(index, text)
+    if (text === 'coffee') {
+      assert.equal(match?.id, 'darshini-1')
+      continue
+    }
+    assert.equal(match, null, text)
+    assert.equal(alternatives.length, 2)
+    assert.notEqual(alternatives[0].id, alternatives[1].id)
+  }
+  assert.equal(upstream.mock.callCount(), Object.keys(queries).length)
+  for (const call of upstream.mock.calls) assert.equal(call.arguments[0], '/api/embed')
+})
+test('the stolen-phone report translates before matching and never presents a receipt', async (t) => {
+  const english = 'My phone has been stolen.'
+  const upstream = t.mock.method(globalThis, 'fetch', async (url) =>
+    Response.json(url === '/api/translate' ? { english } : { vector: queryVector(english) }),
+  )
+  const text = await translate(index, 'mera phone chori ho gaya')
+  assert.equal(text, english)
+  const { match, alternatives } = await search(index, text)
+  assert.equal(match, null)
+  assert.deepEqual(
+    alternatives.map((x) => x.id),
+    ['security-1', 'traffic-1'],
+  )
+  assert.deepEqual(
+    upstream.mock.calls.map((call) => call.arguments[0]),
+    ['/api/translate', '/api/embed'],
+  )
+})
+test('a weak match stays a suggestion when the embedding service is unavailable', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }))
+  const { match, alternatives } = await search(index, 'power cut')
+  assert.equal(match, null)
+  assert.deepEqual(
+    alternatives,
+    index
+      .rank('power cut')
+      .slice(0, 2)
+      .map((x) => x.entry),
+  )
 })
 test('non-English scripts and romanised input go through translation before lookup', async (t) => {
   const mock = t.mock.method(globalThis, 'fetch', async () =>
@@ -47,7 +110,7 @@ test('non-English scripts and romanised input go through translation before look
   )
   for (const input of ['ನನಗೆ ಒಂದು ಕಾಫಿ ಬೇಕು.', 'mujhe ek coffee chahiye']) {
     const text = await translate(index, input)
-    assert.equal((await search(index, text))[0].id, 'darshini-1')
+    assert.equal((await search(index, text)).match.id, 'darshini-1')
     const [url, options] = mock.mock.calls.at(-1).arguments
     assert.equal(url, '/api/translate')
     assert.deepEqual(JSON.parse(options.body), { text: input })
@@ -61,8 +124,8 @@ test('Prism gets only a close shortlist and can move a close second to the top',
     Response.json({ id: ranked[1].entry.id }),
   )
   const hits = await search(index, text)
-  assert.equal(hits[0].id, ranked[1].entry.id)
-  assert.equal(hits[1].id, ranked[0].entry.id)
+  assert.equal(hits.match.id, ranked[1].entry.id)
+  assert.equal(hits.alternatives[0].id, ranked[0].entry.id)
   const [url, options] = mock.mock.calls[0].arguments
   assert.equal(url, '/api/choose')
   const data = JSON.parse(options.body)
@@ -84,7 +147,7 @@ test('a missing, malformed, out-of-list or rate-limited choice keeps the top mat
         limited = true
       },
     })
-    assert.equal(hits[0].id, top.id)
+    assert.equal(hits.match.id, top.id)
     mock.mock.restore()
   }
   assert.ok(limited)
@@ -95,14 +158,14 @@ test('a slow tie-breaker is cancelled and the first result survives a hung respo
   const text = 'I am stuck in traffic and late'
   const result = search(index, text)
   t.mock.timers.tick(1500)
-  assert.equal((await result)[0].id, index.rank(text)[0].entry.id)
+  assert.equal((await result).match.id, index.rank(text)[0].entry.id)
   assert.ok(mock.mock.calls[0].arguments[1].signal.aborted)
 })
 test('a semantic query is compared with the stored vectors in the browser', async (t) => {
   const vector = Array.from(atob(vectors['bus-2']), (c) => c.charCodeAt(0) - 128)
   const mock = t.mock.method(globalThis, 'fetch', async () => Response.json({ vector }))
   const hits = await search(index, 'transit')
-  assert.equal(hits[0].id, 'bus-2')
+  assert.equal(hits.match.id, 'bus-2')
   const [url, options] = mock.mock.calls[0].arguments
   assert.equal(url, '/api/embed')
   assert.deepEqual(JSON.parse(options.body), { text: 'transit' })

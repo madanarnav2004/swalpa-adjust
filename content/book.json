@@ -2619,7 +2619,7 @@
    "progress": "The flyover is {pct}% done.",
    "finish": "See the flyover",
    "completed": "Plank laid",
-   "construction": "Under construction since 2017",
+   "construction": "Practice scene: under construction since 2017",
    "example": "For example",
    "examples": [
     "My landlord wants ten months’ advance",
@@ -2639,7 +2639,12 @@
    "noMic": "Couldn’t hear you. Type it or try again.",
    "busy": "Mic's busy. Type in English or pick a chapter.",
    "noTranslation": "Couldn’t translate that. Try English or pick an example.",
-   "noMatch": "Try a few more words or pick an example.",
+   "noMatch": "Not in the book yet. This works everywhere:",
+   "help": {
+    "kannada": "ಸ್ವಲ್ಪ ಹೆಲ್ಪ್ ಮಾಡಿ",
+    "roman": "Swalpa help maadi",
+    "english": "Please help a little"
+   },
    "pick": "Choose a line",
    "matches": "Closest matches"
   },

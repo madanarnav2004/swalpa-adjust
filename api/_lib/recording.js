@@ -3,18 +3,29 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 // A recorded take belongs to this exact text, voice and model. A script edit
 // must never play the old line, even if its chapter and number are unchanged.
-export function take(chapter, number, reply = false) {
-  const line = chapter.moments[number - 1]
-  const text = (reply ? line.you : line.they).kannada
+export function take(chapter, number) {
+  return recordingSpec(
+    chapter.id,
+    number,
+    chapter.moments[number - 1].they.kannada,
+    chapter.speaker,
+  )
+}
+
+export function learnerTake(id, number, text) {
+  return recordingSpec(id, number, text, 'chaitra_kn_conversation')
+}
+
+function recordingSpec(id, number, text, speaker) {
   const body = JSON.stringify({
     model: 'bulbul:v4-flash',
     language_code: 'kn-IN',
     text,
-    speaker: reply ? 'chaitra_kn_conversation' : chapter.speaker,
+    speaker,
     output_audio_codec: 'mp3',
   })
   const version = createHash('sha256').update(body).digest('hex').slice(0, 16)
-  return { body, file: chapter.id + '-' + number + '-' + version + '.mp3' }
+  return { body, file: id + '-' + number + '-' + version + '.mp3' }
 }
 
 async function recording({ body, file }) {

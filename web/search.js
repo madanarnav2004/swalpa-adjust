@@ -44,6 +44,11 @@ function unit(values) {
   return values.map((x) => x / norm)
 }
 const byScore = (a, b) => b.score - a.score
+// The ten translated examples start at 5.94. An isolated word like "cut"
+// can score 4.98 even when the rest of the situation is unrelated.
+const minKeywords = 5.5
+// Cosine similarity plus the small keyword bonus is on a different scale.
+const minSimilarity = 0.8
 
 // Score the situation and its chapter separately. A word in the actual
 // question is more specific than a word shared by the entire chapter.
@@ -65,7 +70,8 @@ export function makeIndex(book) {
   )
   for (const { terms } of entries) {
     for (const [word, w] of terms)
-      terms.set(word, w * Math.log(1 + entries.length / freq.get(word)))
+      // A single rare word shouldn't qualify a whole sentence on its own.
+      terms.set(word, w * Math.log(1 + entries.length / Math.max(2, freq.get(word))))
   }
   function rank(text) {
     const query = words(text)
@@ -121,7 +127,8 @@ export async function search(index, text, options = {}) {
   const ranked = index.rank(text)
   const best = ranked[0].score
   let close = Math.max(0.8, best * 0.2)
-  if (best < 3 && !options.signal?.aborted) {
+  let minimum = minKeywords
+  if (best < minimum && !options.signal?.aborted) {
     const { vector } = (await request('embed', { text }, 1750, options)) || {}
     if (
       Array.isArray(vector) &&
@@ -140,20 +147,28 @@ export async function search(index, text, options = {}) {
       }
       ranked.sort(byScore)
       close = 0.035
+      minimum = minSimilarity
     }
   }
-  if (!ranked[0].score || options.signal?.aborted) return []
+  if (options.signal?.aborted) return null
+  // A choice question always has a winner. Only ask it once the book has
+  // a good match, and never promote a candidate below the same cutoff.
+  if (ranked[0].score < minimum) {
+    return { match: null, alternatives: ranked.slice(0, 2).map((x) => x.entry) }
+  }
   const ids = ranked
     .slice(0, 4)
-    .filter((x) => ranked[0].score - x.score <= close)
+    .filter((x) => x.score >= minimum && ranked[0].score - x.score <= close)
     .map((x) => x.entry.id)
   if (ids.length > 1) {
     const decision = await request('choose', { text, ids }, 1450, options)
     const pick = ids.indexOf(decision?.id)
     if (pick > 0) ranked.unshift(...ranked.splice(pick, 1))
   }
-  return ranked
+  const alternatives = ranked
+    .slice(1)
     .filter((x) => x.score > 0)
-    .slice(0, 3)
+    .slice(0, 2)
     .map((x) => x.entry)
+  return { match: ranked[0].entry, alternatives }
 }

@@ -66,32 +66,37 @@ export function setupLookup({ book, playable, open, play, back }) {
       ui.examples.map((text) => ({ title: text, action: () => submit(text) })),
     )
   }
-  function show(entries) {
+  function show(entry, others) {
     cancel()
-    const [entry, ...others] = entries
-    const { q, chapter, index } = entry
+    const line = entry ? entry.q.you : ui.help
     status.textContent = ''
-    $('#cue').textContent = fill(ui.cue, { title: chapter.title, line: q.they.roman })
-    $('#match h2').textContent = q.you.kannada
-    $('#say').textContent = q.you.roman
-    $('#english').textContent = q.you.english
-    $('#practise').hidden = chapter.id !== playable
-    $('#construction').hidden = chapter.id === playable
-    $('#practise').onclick = () => play(index)
+    $('#cue').textContent = entry
+      ? fill(ui.cue, { title: entry.chapter.title, line: entry.q.they.roman })
+      : ui.noMatch
+    $('#match h2').textContent = line.kannada
+    $('#say').textContent = line.roman
+    $('#english').textContent = line.english
+    $('#practise').hidden = entry?.chapter.id !== playable
+    $('#construction').hidden = !entry || entry.chapter.id === playable
+    $('#practise').onclick = entry?.chapter.id === playable ? () => play(entry.index) : null
     hear.onclick = async () => {
       if (speaking) return stopAudio()
       const session = (speaking = new AbortController())
       status.textContent = ''
       $('#hearLine span').textContent = ui.stop
       hear.setAttribute('aria-pressed', 'true')
-      const result = await playReply(chapter.id, index + 1, session.signal)
+      const result = await playReply(
+        entry?.chapter.id ?? 'help',
+        entry ? entry.index + 1 : 1,
+        session.signal,
+      )
       if (session !== speaking) return
       stopAudio()
       if (result !== 'ended') status.textContent = result === 'limited' ? ui.busy : ui.noAudio
     }
     match.hidden = false
     $('#submitQuery').hidden = true
-    options(others.length ? ui.more : '', others, entries)
+    options(others.length ? ui.more : '', others, entry ? [entry, ...others] : others)
     $('#front').scrollTop = 0
     $('#match h2').focus({ preventScroll: true })
   }
@@ -101,7 +106,7 @@ export function setupLookup({ book, playable, open, play, back }) {
       rows.map((entry) => ({
         title: entry.q.you.roman,
         subtitle: entry.q.you.english + ' · ' + entry.chapter.title,
-        action: () => show([entry, ...all.filter((other) => other !== entry)].slice(0, 3)),
+        action: () => show(entry, all.filter((other) => other !== entry).slice(0, 2)),
       })),
     )
   }
@@ -147,11 +152,11 @@ export function setupLookup({ book, playable, open, play, back }) {
       text = await translate(index, text, settings)
     }
     if (active !== session) return
-    const hits = text ? await search(index, text, settings) : []
+    const result = text ? await search(index, text, settings) : null
     if (active !== session) return
     cancel()
-    if (hits.length) show(hits)
-    else examples(busy ? ui.busy : text ? ui.noMatch : voice ? ui.noMic : ui.noTranslation)
+    if (result) show(result.match, result.alternatives)
+    else examples(busy ? ui.busy : voice ? ui.noMic : ui.noTranslation)
   }
   input.onfocus = () => {
     open()
