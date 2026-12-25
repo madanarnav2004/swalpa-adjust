@@ -76,7 +76,8 @@ function prepare() {
       })
     }
 
-    const fallback = clips.map((url, i) => decode(url, mumbles[i]))
+    const decoded = []
+    const fallback = (i) => (decoded[i] ??= decode(clips[i], mumbles[i]))
     const voices = new Map()
     function load(url) {
       if (!voices.has(url)) {
@@ -191,7 +192,7 @@ export function speak(chapter, question) {
     await within(1500, null, () => audio.ready())
     if (stopped) return
     if (context.state !== 'running') return finish('blocked')
-    const take = (await current) || (await fallback[slot])
+    const take = (await current) || (await fallback(slot))
     if (stopped) return
     if (!take) return playMedia(true)
     if (context.state !== 'running') return finish('blocked')
@@ -331,12 +332,24 @@ export function hear(chapter, question, options) {
 export function find(options) {
   return listen('/api/find', options)
 }
+export function canRecord() {
+  return !!(audio && navigator.mediaDevices?.getUserMedia && window.MediaRecorder)
+}
 async function listen(
   url,
-  { signal = new AbortController().signal, state = () => {}, meter = () => {}, onLimit } = {},
+  {
+    signal = new AbortController().signal,
+    state = () => {},
+    meter = () => {},
+    onLimit,
+    onUnavailable,
+  } = {},
 ) {
-  if (signal.aborted || !audio || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
+  if (signal.aborted) return null
+  if (!canRecord()) {
+    onUnavailable?.()
     return null
+  }
   let stream, clip
   const release = (source) => source?.getTracks().forEach((track) => track.stop())
   try {
@@ -349,7 +362,11 @@ async function listen(
       if (waiting.aborted) release(source)
       return source
     })
-    if (!stream || signal.aborted) return null
+    if (signal.aborted) return null
+    if (!stream) {
+      onUnavailable?.()
+      return null
+    }
     if (audio.context.state !== 'running') await within(1500, signal, () => audio.context.resume())
     if (signal.aborted || audio.context.state !== 'running') return null
     clip = await recordClip(stream, audio.context, { signal, state, meter })

@@ -2604,6 +2604,16 @@
  },
  "ui": {
   "title": "Swalpa Adjust",
+  "autoButton": "Argue with the autowala",
+  "externalMic": "For the mic, open this in Safari or Chrome",
+  "copyLink": "Copy link",
+  "sendCard": "Send this to that friend",
+  "shareScore": "I got {right} out of {total} in Auto Basics. Your turn to argue with the autowala.",
+  "social": {
+   "title": "Swalpa Adjust",
+   "description": "Argue with a Bengaluru autowala and learn a little Kannada before the Ejipura flyover is complete.",
+   "alt": "A bachelor with a red suitcase and an auto wait at the unfinished Ejipura flyover at sunset."
+  },
   "home": {
    "tagline": "Learn Kannada before the Ejipura flyover is complete",
    "question": "What's happening to you?",

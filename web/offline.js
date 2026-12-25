@@ -6,12 +6,15 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(name)
-      const assets = navigator.connection?.saveData
-        ? files.filter(
-            (file) => !file.endsWith('.webp') || /^\/assets\/(question|flyover)-/.test(file),
-          )
-        : files
-      await cache.addAll(['/', ...assets])
+      // Cache the playable core. Save each extra scene when it is seen.
+      const assets = files.filter(
+        (file) => !file.endsWith('.webp') || /^\/assets\/(question|speech|flyover)-/.test(file),
+      )
+      // Revalidate the HTML. Only hashed assets can reuse a previous download.
+      await cache.addAll([
+        '/',
+        ...assets.map((path) => new Request(path, { cache: 'force-cache' })),
+      ])
     })(),
   )
 })
@@ -39,6 +42,23 @@ self.addEventListener('fetch', (event) => {
       navigator.onLine === false ? saved('/') : fetch(request).catch(() => saved('/')),
     )
   } else if (files.includes(url.pathname)) {
-    event.respondWith(saved(url.pathname).then((hit) => hit || fetch(request)))
+    event.respondWith(
+      saved(url.pathname)
+        .catch(() => null)
+        .then(async (hit) => {
+          if (hit) return hit
+          const response = await fetch(request)
+          if (response.ok && !navigator.connection?.saveData) {
+            const copy = response.clone()
+            event.waitUntil(
+              caches
+                .open(name)
+                .then((cache) => cache.put(url.pathname, copy))
+                .catch(() => {}),
+            )
+          }
+          return response
+        }),
+    )
   }
 })

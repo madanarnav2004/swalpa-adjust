@@ -3,7 +3,7 @@ import { find, playReply } from './voice.js'
 import { fill } from './engine.js'
 
 const $ = (selector) => document.querySelector(selector)
-export function setupLookup({ book, playable, open, play, back }) {
+export function setupLookup({ book, playable, open, play, back, micAccess }) {
   const ui = book.ui.home,
     index = makeIndex(book)
   const input = $('#situation'),
@@ -139,6 +139,7 @@ export function setupLookup({ book, playable, open, play, back }) {
     if (voice) {
       text = await find({
         ...settings,
+        onUnavailable: micAccess.refused,
         state(name, stop) {
           if (active === session) buttons(name, stop)
         },
@@ -147,6 +148,12 @@ export function setupLookup({ book, playable, open, play, back }) {
         },
       })
       if (active !== session) return
+      if (micAccess.blocked) {
+        cancel()
+        examples()
+        play()
+        return
+      }
       if (text) input.value = text
     } else {
       text = await translate(index, text, settings)
@@ -185,6 +192,7 @@ export function setupLookup({ book, playable, open, play, back }) {
   }
   mic.onclick = () => {
     if (finishClip) return finishClip()
+    if (micAccess.blocked) return play()
     if (!active) submit('', true)
   }
   function pause() {
