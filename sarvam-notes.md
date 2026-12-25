@@ -47,3 +47,8 @@ Sent a strict 4–11 word punchline pattern allowing letters, digits and % toget
 Expected a percentage to count as one word.\
 Two driving jokes ended in `own40%now`, each filling the eleventh word.\
 Separate patterns for normal words, acronyms and numbers would make a better length-limit example.
+
+Sent “Can I drive?” three times after removing the equity example and separating words from numbers.\
+Expected at most eleven ordinary words with spaces between them.\
+The third reply ended in `thenextsignal`. It passes as word eleven. With spaces, the line has thirteen words.\
+A short-copy example that avoids joining words at the schema limit would have helped.
