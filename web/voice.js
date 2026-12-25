@@ -169,8 +169,142 @@ export function speak(chapter, question) {
   }
 }
 
-export async function hear(chapter, question) {
-  return null
+// The analyser never leaves the browser. MediaRecorder supplies a single native
+// file on stop, including the container metadata Safari writes at the end.
+function recordClip(stream, context, { signal, state, meter }) {
+  const recorder = new MediaRecorder(stream)
+  const input = context.createMediaStreamSource(stream)
+  const analyser = context.createAnalyser()
+  analyser.fftSize = 2048
+  input.connect(analyser)
+  const samples = new Float32Array(analyser.fftSize)
+  const chunks = []
+  let heard = false
+  let interval, deadline, quietTimer
+  let background,
+    loudFrames = 0
+  const initial = []
+  function clearTimers() {
+    clearInterval(interval)
+    clearTimeout(deadline)
+    clearTimeout(quietTimer)
+  }
+  function stop() {
+    clearTimers()
+    if (recorder.state !== 'inactive') recorder.stop()
+  }
+
+  function sample() {
+    analyser.getFloatTimeDomainData(samples)
+    let power = 0
+    for (let i = 0; i < samples.length; i++) power += samples[i] ** 2
+    const rms = Math.sqrt(power / samples.length)
+
+    // Record from the first frame. Use the median of the first 200 ms so a
+    // startup click or an empty analyser frame cannot set the noise floor.
+    if (background === undefined) {
+      initial.push(rms)
+      if (initial.length < 5) return
+      background = initial.sort((a, b) => a - b)[2]
+    }
+
+    // Follow gradual changes in traffic without training on the answer.
+    // A small absolute margin keeps tiny fluctuations in quiet rooms out.
+    const threshold = background * 1.5 + 0.003
+    meter(Math.min(1, Math.max(0, rms - threshold) * 10))
+    if (rms <= threshold) {
+      background += (rms - background) * 0.12
+      loudFrames = 0
+      return
+    }
+    // Require two consecutive frames so a lone bump won't start or prolong a turn.
+    loudFrames++
+    if (loudFrames < 2) return
+    heard = true
+    clearTimeout(quietTimer)
+    quietTimer = setTimeout(stop, 800)
+  }
+  return new Promise((resolve, reject) => {
+    recorder.ondataavailable = (event) => {
+      if (event.data.size) chunks.push(event.data)
+    }
+    recorder.onerror = () => reject(new Error('Recording failed'))
+    recorder.onstop = () => {
+      if (!stream.active || (heard && !chunks.length))
+        return reject(new Error('Recording interrupted'))
+      const type = chunks[0].type || recorder.mimeType
+      resolve(heard ? new Blob(chunks, { type }) : null)
+    }
+    recorder.start()
+    signal.addEventListener('abort', stop, { once: true })
+    deadline = setTimeout(stop, 8000)
+    quietTimer = setTimeout(stop, 5000)
+    interval = setInterval(sample, 40)
+    state('listening', stop)
+  }).finally(() => {
+    clearTimers()
+    signal.removeEventListener('abort', stop)
+    input.disconnect()
+    analyser.disconnect()
+    meter(0)
+  })
+}
+
+// null means unavailable or cancelled. Only genuine silence earns the silent gag.
+export async function hear(
+  chapter,
+  question,
+  { signal = new AbortController().signal, state = () => {}, meter = () => {} } = {},
+) {
+  if (!audio || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return null
+  let stream, clip
+  const release = () => stream?.getTracks().forEach((track) => track.stop())
+  try {
+    state('permission')
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    })
+    if (signal.aborted) return null
+    signal.addEventListener('abort', release, { once: true })
+    if (audio.context.state !== 'running') await audio.context.resume()
+    if (signal.aborted) return null
+    clip = await recordClip(stream, audio.context, { signal, state, meter })
+  } catch {
+    return null
+  } finally {
+    signal.removeEventListener('abort', release)
+    release()
+  }
+  if (signal.aborted) return null
+  if (!clip) return ''
+  state('processing')
+  const request = new AbortController()
+  const cancel = () => request.abort()
+  signal.addEventListener('abort', cancel, { once: true })
+  const timeout = setTimeout(cancel, 14000)
+  try {
+    const number = chapter.moments.indexOf(question) + 1
+    const response = await fetch(
+      '/api/hear?chapter=' + encodeURIComponent(chapter.id) + '&question=' + number,
+      {
+        method: 'POST',
+        body: clip,
+        signal: request.signal,
+      },
+    )
+    if (!response.ok) return null
+    const { transcript } = await response.json()
+    return typeof transcript === 'string' ? transcript.trim() : null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timeout)
+    signal.removeEventListener('abort', cancel)
+  }
 }
 
 export async function improvise(chapter, question, said) {

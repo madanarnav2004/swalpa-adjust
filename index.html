@@ -33,15 +33,21 @@
         <span id="meaning"></span>
       </button>
       <section id="answers">
-        <div id="choices">
+        <div id="choices" hidden>
           <div class="instruction"><span id="prompt"></span><button id="hint"></button></div>
           <div id="options"></div>
         </div>
-        <div id="lesson" hidden>
-          <p id="teach"></p>
+        <div id="lesson">
+          <p id="teach" role="status"></p>
           <strong></strong>
           <p id="translation"></p>
-          <button class="primary" id="hideHint"></button>
+          <button id="mic" aria-describedby="teach">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="11" y="2" width="10" height="18" rx="5" stroke="none" fill="currentColor"/>
+              <path d="M6 15a10 10 0 0 0 20 0M16 25v5" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="link" id="hideHint"></button>
         </div>
       </section>
       <section id="reaction" aria-live="polite" hidden>
