@@ -42,3 +42,8 @@ Sent five unexpected lines three times each, with meter settings in the prompt a
 Expected the passenger’s detail to drive the joke and scene.\
 Twelve of fifteen picked `deal`. One reply named a payment app despite the no-brands instruction.\
 An example showing how schema field order can affect later fields would have helped.
+
+Sent a strict 4–11 word punchline pattern allowing letters, digits and % together.\
+Expected a percentage to count as one word.\
+Two driving jokes ended in `own40%now`, each filling the eleventh word.\
+Separate patterns for normal words, acronyms and numbers would make a better length-limit example.

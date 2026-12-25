@@ -84,6 +84,9 @@ test('the server alone supplies the live writer, exercise and ten allowed scenes
       assert.match('one two three four', allowed)
       assert.doesNotMatch('one two three', allowed)
       assert.match("He owns 40% now. You're fired.", allowed)
+      assert.match('He scans the UPI code. It sends ₹500.', allowed)
+      assert.doesNotMatch('He can buy50%today with cash.', allowed)
+      assert.doesNotMatch('She reached SilkBoard for lunch.', allowed)
     }
     assert.equal(field.maxLength, undefined)
   }

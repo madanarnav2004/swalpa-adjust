@@ -8,10 +8,10 @@ const writer = readFileSync(join(process.cwd(), 'content/writer.md'), 'utf8')
 const rules = writer.match(/^## Always\b[\s\S]*?(?=^## New page)/m)?.[0].trim()
 if (!rules?.includes('## Live reply')) throw new Error('Missing live reply instructions')
 
-// Keep the live copy short enough for the phone. Sarvam accepts patterns
-// by themselves but rejects pattern and maxLength on the same field.
-const punchlinePattern =
-  /^[A-Za-z0-9₹][A-Za-z0-9%’'-]{0,18}[.,?]?( [A-Za-z0-9₹][A-Za-z0-9%’'-]{0,18}[.,?]?){3,10}$/
+// Treat a number or percentage as a whole word. At the limit, Sarvam
+// sometimes joins letters and digits to squeeze a phrase into one token.
+const word = /([A-Za-z][a-z’'-]{0,18}|[A-Z]{2,19}|₹?[0-9]{1,9}%?)[.,?]?/.source
+const punchlinePattern = new RegExp(`^${word}( ${word}){3,10}$`)
 const properties = {
   meant: { type: 'string', enum: ['right', 'wrong', 'other'] },
   detail: {
