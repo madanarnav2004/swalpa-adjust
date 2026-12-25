@@ -52,12 +52,12 @@ const scenes = Object.fromEntries(
 
 // Vary the writing direction without supplying a punchline or choosing a gag.
 const directions = [
-  'Give an everyday object a legal right nobody expected.',
-  'A private inconvenience is now hereditary.',
-  'A relative has been appointed to a position that should not exist.',
-  'Make a petty local rule outrank the laws of nature.',
-  'Change one entry in a public record. Ruin an entire family timetable.',
-  'Someone has accidentally become permanent public infrastructure.',
+  'An ordinary object gets more legal rights than a person.',
+  'Jump ahead a generation. What is the family still stuck doing?',
+  'A relative gets stuck with the consequences meant for the passenger.',
+  'A local rule changes a law of nature forever.',
+  'A routine form changes a legal identity forever.',
+  'The city has taken a tiny liberty with private property.',
 ]
 
 function instructions(q) {
@@ -74,7 +74,15 @@ ${rules}
 
 For other, use this angle if it fits. ${direction}
 The transcript is SECRET. Only the consequence may leak. Silently find an associated object, person or custom to stand for its key detail. Never use a place name, noun or verb from the passenger in the headline or punchline. Never print a city or neighbourhood name. If the passenger names a place, use a local custom or object instead. A request becomes an unforeseen obligation.
-Give the ruling a specific, unremarkable title. Write one or two tiny sentences in plain English. Aim for eight words total, never more than twelve. Make the last word do the damage. No stock phrases, no mention of meters or fares. Keep the score between -10/10 and 10/10 in mark only.`
+Use a short official title without any words from the transcript. Make the ruling personal and wildly disproportionate. Show the result in one or two tiny, matter-of-fact sentences. Use active verbs. Start with whoever did it. Avoid starting with "Your". No vague reassignment, no meters, no fares. Aim for eight English words total, never more than twelve. Make the last word do the damage. Keep the score between -10/10 and 10/10 in mark only.`
+}
+
+// A borrowed subject in the headline gives away the punchline.
+function noticeTitle(headline, said) {
+  const words = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
+  const spoken = new Set(words(said))
+  const fresh = headline.split(' ').filter((part) => !words(part).some((word) => spoken.has(word)))
+  return fresh.join(' ') || 'Order Issued'
 }
 
 async function input(req) {
@@ -144,6 +152,7 @@ export default async function reply(req, res) {
         /[!！]|\bcrazy\b/i.test(result.headline + ' ' + result.punchline))
     )
       return res.writeHead(502).end()
+    if (result.meant === 'other') result.headline = noticeTitle(result.headline, turn.said)
     res.setHeader('Content-Type', 'application/json')
     res.end(JSON.stringify(result))
   } catch {
