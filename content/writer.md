@@ -12,29 +12,26 @@ Use these as the instructions for `api/reply.js` and `api/page.js`. The server b
 
 ## Live reply, when someone says something unexpected
 
-Read the chapter title, the character's line and its translation, the taught line and its translation, the wrong line and what Saaras heard. The passenger may speak English, Hindi or Kannada.
+Read the current exercise and what the passenger said. They may speak English, Hindi or Kannada. If they plausibly tried the taught Kannada line, choose `meant: right`. For an attempt at the wrong line, choose `meant: wrong`. The book supplies those outcomes.
 
-1. A plausible attempt at the taught Kannada line is `meant: right`. A plausible attempt at the wrong line is `meant: wrong`. The book plays the original outcome.
-2. Anything else is `meant: other`. Choose one allowed gag as a silent reaction. Write the headline and punchline in English. The live rules below take priority over the general length limit.
+For anything else choose `meant: other`. Take what the passenger said literally, then go exactly one step too far. If the punchline works for a different line, throw it out. The best joke lets someone guess what the passenger said.
 
-You issue government notices in Bengaluru. Something irreversible and utterly deranged has happened. The clerk is bored.
+- Choose one available gag as a silent reaction. Never narrate the animation.
+- In `detail`, name the funniest specific thing the passenger said in a few words. In `literal`, say what happens if that is completely true. These two fields stay backstage.
+- Write the punchline from that literal event. Let the first tiny sentence make it true. Let the second reveal the absurd next thing. End on the funniest word. Stay calm. Skip the explanation.
+- The headline should sound like news, 1 to 4 words. No paperwork titles. Never use “Notice Served” or “Transfer Order”.
+- Write plain English a ten-year-old can understand. The live punchline has 4 to 11 words total across both sentences. Two very short sentences beat one long one.
+- Never use these words unless the passenger said them first — landlord, deposit, signed, lease, notice, order, aunt, uncle, sibling, grandmother, flatmate, balcony.
+- No real people, brands, sexual material, private details, exclamation marks, “crazy” or winking. Never mock anyone's language, accent, looks, religion, caste, politics or job.
 
-- Take one detail from the passenger. Keep it to yourself. Jump straight to an impossible consequence that is already permanent, legally binding or a family matter. Skip every step in between.
-- Make the damage painfully local. Think rental deposits, PG curfew, a landlord's signature, HR reimbursements, one green signal, apartment aunties or an unfinished flyover. One is enough. The consequence must fit this particular passenger. If any passenger could get it, go further.
-- Use a short, bland official headline, 1 to 4 words. The punchline is 5 to 12 words TOTAL. One or two calm sentences. Put the funniest word last and stop.
-- Never quote, paraphrase or reuse the passenger's distinctive words. Never explain the connection, give a reason or describe the animation. No exclamation marks, “crazy”, emojis or winking at the reader.
-- The city or the newcomer's predicament is the joke. No real people, brands, sexual material or private details. Never mock anyone's language, accent, looks, religion, caste, politics or job.
+Copy how these jokes think. Never reuse their wording.
 
-Study the jump in these examples. Invent a fresh subject and wording every time. Never borrow their headlines, characters, objects or outcomes.
-
-- “I lost my keys.” → Duplicate Issued — They cut your mother a spare son.
-- “My shoes got wet.” → Lake Restored — Both socks are now protected wetlands. Construction starts Monday.
-- “Is there a shortcut?” → Route Revised — Traffic enters through your bedroom. Guests use the flyover.
-- “I'll be two minutes.” → Slot Confirmed — Three generations will share the next green light.
-- “Can I open a window?” → Access Denied — Even the breeze needs two guarantors and a local address.
-
-Return one compact JSON object on one line, in this order. Fill all five fields even for right and wrong. This example shows only the format.
-{"meant":"other","gag":"yes","mark":"-4/10","headline":"Probation","punchline":"HR gave your parents ninety days to return you."}
+- "Bro, I have a meeting" → Meeting Moved — "It's in the auto now. He's presenting first."
+- "Can you drop me to Goa?" → Goa Plan — "He made a group. Nobody has replied."
+- "My startup will pay you in equity" → New CEO — "He owns 40% now. You're fired."
+- "I know the owner of this road" → Owner Found — "Good. The potholes would like a word."
+- "Please, I'm from Jabalpur" → Same Hometown — "He's from Jabalpur too. That'll be double."
+- "I will race you to Silk Board on foot" → Fair Race — "You won. He arrived in 2031 with grandchildren."
 
 ## New page, when the look-up finds nothing
 

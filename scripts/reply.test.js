@@ -19,6 +19,7 @@ const other = {
   punchline: 'Three more autos have joined the auction.',
   mark: '-2/10',
 }
+const draft = { ...other, detail: 'payment in coconuts', literal: 'The driver accepts coconuts.' }
 const completion = (data, finish_reason = 'stop') =>
   Response.json({
     choices: [{ message: { content: JSON.stringify(data) }, finish_reason }],
@@ -46,7 +47,7 @@ async function endpoint(t) {
 
 test('the server alone supplies the live writer, exercise and ten allowed scenes', async (t) => {
   const send = await endpoint(t)
-  const model = t.mock.method(globalThis, 'fetch', async () => completion(other))
+  const model = t.mock.method(globalThis, 'fetch', async () => completion(draft))
   const response = await send(input)
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('cache-control'), 'no-store')
@@ -63,18 +64,27 @@ test('the server alone supplies the live writer, exercise and ten allowed scenes
   assert.equal(response_format.json_schema.strict, true)
   const schema = response_format.json_schema.schema
   assert.equal(schema.additionalProperties, false)
-  assert.deepEqual(schema.required.sort(), Object.keys(other).sort())
+  const fields = ['meant', 'gag', 'mark', 'detail', 'literal', 'headline', 'punchline']
+  assert.deepEqual(Object.keys(schema.properties), fields)
+  assert.deepEqual(schema.required, fields)
+  assert.equal(schema.properties.detail.type, 'string')
+  assert.equal(schema.properties.literal.type, 'string')
   assert.deepEqual(schema.properties.gag.enum, Object.keys(autoScenes))
   assert.equal(schema.properties.gag.enum.length, 10)
   for (const [key, limit] of [
     ['headline', 4],
-    ['punchline', 18],
+    ['punchline', 11],
   ]) {
     const field = schema.properties[key]
     const allowed = new RegExp(field.pattern)
     const line = Array(limit).fill('word').join(' ')
     assert.match(line, allowed)
     assert.doesNotMatch(line + ' extra', allowed)
+    if (key === 'punchline') {
+      assert.match('one two three four', allowed)
+      assert.doesNotMatch('one two three', allowed)
+      assert.match("He owns 40% now. You're fired.", allowed)
+    }
     assert.equal(field.maxLength, undefined)
   }
   const [system, user] = messages
@@ -131,9 +141,14 @@ test('rejected, truncated, invalid or off-script completions are never forwarded
   const responses = [
     new Response('private error', { status: 429 }),
     new Response('not JSON'),
-    completion(other, 'length'),
-    completion({ ...other, gag: 'missing' }),
-    completion({ ...other, punchline: Array(19).fill('word').join(' ') }),
+    completion(draft, 'length'),
+    completion(other),
+    completion({ ...draft, detail: ' ' }),
+    completion({ ...draft, literal: null }),
+    completion({ ...draft, extra: 'not public' }),
+    completion({ ...draft, gag: 'missing' }),
+    completion({ ...draft, punchline: 'one two three' }),
+    completion({ ...draft, punchline: Array(12).fill('word').join(' ') }),
     completion(null),
     Response.json({ choices: [{ finish_reason: 'stop', message: { content: '{broken' } }] }),
   ]
@@ -143,6 +158,43 @@ test('rejected, truncated, invalid or off-script completions are never forwarded
     const response = await send(input)
     assert.equal(response.status, 502)
     assert.equal(await response.text(), '')
+  }
+})
+
+test('restricted words need a spoken match and paperwork titles stay out', async (t) => {
+  const send = await endpoint(t)
+  let message
+  t.mock.method(globalThis, 'fetch', async () => completion(message))
+  for (const word of [
+    'landlord',
+    'deposit',
+    'signed',
+    'lease',
+    'notice',
+    'order',
+    'aunt',
+    'uncle',
+    'sibling',
+    'grandmother',
+    'flatmate',
+    'balcony',
+  ]) {
+    const spoken = { ...input, said: 'I said ' + word + '.' }
+    message = { ...draft, punchline: 'He picked the ' + word.toUpperCase() + '.' }
+    assert.equal((await send(input)).status, 502)
+    const response = await send(spoken)
+    assert.equal(response.status, 200)
+    assert.deepEqual(Object.keys(await response.json()).sort(), Object.keys(other).sort())
+    message = { ...draft, headline: word }
+    assert.equal((await send(input)).status, 502)
+  }
+  for (const headline of ['Aunties', 'Balconies', 'Landlords']) {
+    message = { ...draft, headline }
+    assert.equal((await send(input)).status, 502)
+  }
+  for (const headline of ['Notice Served', 'Transfer Order', 'Notice Served.']) {
+    message = { ...draft, headline }
+    assert.equal((await send({ ...input, said: headline })).status, 502)
   }
 })
 

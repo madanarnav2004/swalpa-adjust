@@ -32,3 +32,8 @@ Sent the wedding dance transcript with ten scene descriptions and the exact endi
 Expected any quoted meter reading to agree with the chosen action.\
 One test picked `dance` but quoted ₹900 from `rise`. The dancing auto shows ₹290.\
 An example for keeping two generated fields consistent with each other would have helped.
+
+Sent a strict seven-field reply schema with an 11-word cap and punctuation allowed anywhere in a word.\
+Expected a short English punchline.\
+Got HTTP 200 and valid JSON, but the last word of the umbrella joke ended in `autos.','u003e`.\
+A pattern example with punctuation only at word boundaries would have helped.
