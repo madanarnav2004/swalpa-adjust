@@ -10,10 +10,11 @@ import translate from './api/translate.js'
 import embed from './api/embed.js'
 import choose from './api/choose.js'
 import line from './api/line.js'
+import board from './api/board.js'
 
 // Use the same handlers in development, preview and production.
 const routes = new Map(
-  Object.entries({ speak, hear, reply, find, translate, embed, choose, line }).map(
+  Object.entries({ speak, hear, reply, find, translate, embed, choose, line, board }).map(
     ([name, handler]) => ['/api/' + name, handler],
   ),
 )

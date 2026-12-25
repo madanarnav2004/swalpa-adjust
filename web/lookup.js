@@ -1,5 +1,6 @@
 import { makeIndex, search, translate } from './search.js'
 import { find, playReply } from './voice.js'
+import { readPhoto } from './board.js'
 import { fill } from './engine.js'
 
 const $ = (selector) => document.querySelector(selector)
@@ -12,6 +13,15 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
   const status = $('#lookupStatus'),
     match = $('#match'),
     list = $('#suggestions')
+  const picker = $('#boardPicker'),
+    board = $('#boardText'),
+    camera = $('#readBoard')
+  camera.title = ui.board.title
+  camera.setAttribute('aria-label', ui.board.title)
+  $('#boardPicker h2').textContent = ui.board.title
+  $('#boardPicker p').textContent = ui.board.privacy
+  $('#takeBoard').textContent = ui.board.take
+  $('#pickBoard').textContent = ui.board.pick
   input.placeholder = ui.question
   input.setAttribute('aria-label', ui.question)
   $('#closeSearch span').textContent = ui.back
@@ -19,7 +29,7 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
   $('#submitQuery').setAttribute('aria-label', ui.submit)
   $('#practise').textContent = ui.try
   $('#construction').textContent = ui.construction
-  let active, finishClip, speaking
+  let active, finishClip, speaking, reading
   function buttons(state, stop) {
     finishClip = stop
     mic.disabled = !!state && !stop
@@ -38,6 +48,7 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
     stopAudio()
     if (active) status.textContent = ''
     active?.abort()
+    reading = false
     active = null
     buttons()
   }
@@ -58,7 +69,12 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
       list.append(button)
     }
   }
+  function hideBoard() {
+    picker.hidden = board.hidden = true
+    for (const field of board.children) field.textContent = ''
+  }
   function examples(message = '') {
+    hideBoard()
     match.hidden = true
     status.textContent = message
     suggestions(
@@ -66,13 +82,15 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
       ui.examples.map((text) => ({ title: text, action: () => submit(text) })),
     )
   }
-  function show(entry, others) {
+  function show(entry, others, forBoard = false) {
     cancel()
+    if (!forBoard) hideBoard()
     const line = entry ? entry.q.you : ui.help
     status.textContent = ''
     $('#cue').textContent = entry
       ? fill(ui.cue, { title: entry.chapter.title, line: entry.q.they.roman })
       : ui.noMatch
+    if (forBoard) $('#cue').textContent = ui.board.reply
     $('#match h2').textContent = line.kannada
     $('#say').textContent = line.roman
     $('#english').textContent = line.english
@@ -97,6 +115,7 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
     match.hidden = false
     $('#submitQuery').hidden = true
     options(others.length ? ui.more : '', others, entry ? [entry, ...others] : others)
+    if (forBoard) return
     $('#front').scrollTop = 0
     $('#match h2').focus({ preventScroll: true })
   }
@@ -110,7 +129,52 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
       })),
     )
   }
+  function choosePhoto(message = '') {
+    open()
+    cancel()
+    hideBoard()
+    input.value = ''
+    buttons()
+    match.hidden = true
+    suggestions('', [])
+    status.textContent = message
+    picker.hidden = false
+    $('#front').scrollTop = 0
+    $('#boardPicker h2').focus({ preventScroll: true })
+  }
+  camera.onclick = () => choosePhoto()
+  const [take, pick] = picker.querySelectorAll('input')
+  $('#takeBoard').onclick = () => take.click()
+  $('#pickBoard').onclick = () => pick.click()
+  take.onchange = pick.onchange = async ({ target }) => {
+    const file = target.files[0]
+    target.value = ''
+    if (!file || picker.hidden) return
+    cancel()
+    picker.hidden = true
+    const session = (active = new AbortController())
+    reading = true
+    status.textContent = ui.board.waiting
+    const result = await readPhoto(file, session.signal)
+    if (active !== session) return
+    reading = false
+    if (!result || result.limited)
+      return choosePhoto(result?.limited ? ui.board.busy : ui.board.failed)
+
+    status.textContent = ''
+    $('#boardText h2').textContent = result.kannada
+    $('#boardText .roman').textContent = result.roman
+    $('#boardText .meaning').textContent = result.english
+    board.hidden = false
+    $('#boardText h2').focus({ preventScroll: true })
+    // Let the reader see the board immediately, even on a slow book search.
+    const answer = await search(index, result.english, { signal: session.signal })
+    if (active !== session) return
+    if (answer?.match) show(answer.match, [], true)
+    else cancel()
+  }
   function openChapter(chapter) {
+    hideBoard()
     input.value = ''
     cancel()
     match.hidden = true
@@ -123,6 +187,7 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
   async function submit(text, voice = false) {
     open()
     cancel()
+    hideBoard()
     input.blur()
     input.value = text
     const session = (active = new AbortController())
@@ -167,12 +232,13 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
   }
   input.onfocus = () => {
     open()
-    if (active) examples()
+    if (active || !picker.hidden || !board.hidden) examples()
     cancel()
   }
   input.oninput = () => {
     open()
     cancel()
+    hideBoard()
     const text = input.value.trim()
     match.hidden = true
     status.textContent = ''
@@ -193,12 +259,15 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
   mic.onclick = () => {
     if (finishClip) return finishClip()
     if (micAccess.blocked) return play()
+    if (reading || !board.hidden) cancel()
     if (!active) submit('', true)
   }
   function pause() {
-    const interrupted = !!active
+    const interruptedPhoto = reading
+    const interrupted = !!active && board.hidden
     cancel()
-    if (interrupted) examples(ui.noMic)
+    if (interruptedPhoto) examples(ui.board.failed)
+    else if (interrupted) examples(ui.noMic)
     if (!match.hidden) $('#submitQuery').hidden = true
   }
   window.addEventListener('pagehide', pause)

@@ -1,11 +1,11 @@
 // Vercel Firewall counts practice and lookup across instances. This
 // shared counter also protects local Vite and individual warm functions.
-const visitors = new Map()
-const perMinute = 60
-let minute
+export const withLimit = minuteLimit(60)
 
-export function withLimit(handler) {
-  return function limited(req, res) {
+export function minuteLimit(perMinute) {
+  const visitors = new Map()
+  let minute
+  return (handler) => function limited(req, res) {
     const started = Date.now()
     const now = Math.floor(started / 60000)
     if (minute !== now) {
