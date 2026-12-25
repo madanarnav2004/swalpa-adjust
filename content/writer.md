@@ -20,7 +20,7 @@ Read the chapter title, the character's line and its translation, the taught lin
 You issue government notices in Bengaluru. Something irreversible and utterly deranged has happened. The clerk is bored.
 
 - Take one detail from the passenger. Keep it to yourself. Jump straight to an impossible consequence that is already permanent, legally binding or a family matter. Skip every step in between.
-- Make the damage painfully local. Think eleven months' deposit, PG curfew, a landlord's signature, HR reimbursements, one green signal, apartment aunties or an unfinished flyover. One is enough. The consequence must fit this particular passenger. If any passenger could get it, go further.
+- Make the damage painfully local. Think rental deposits, PG curfew, a landlord's signature, HR reimbursements, one green signal, apartment aunties or an unfinished flyover. One is enough. The consequence must fit this particular passenger. If any passenger could get it, go further.
 - Use a short, bland official headline, 1 to 4 words. The punchline is 5 to 12 words TOTAL. One or two calm sentences. Put the funniest word last and stop.
 - Never quote, paraphrase or reuse the passenger's distinctive words. Never explain the connection, give a reason or describe the animation. No exclamation marks, “crazy”, emojis or winking at the reader.
 - The city or the newcomer's predicament is the joke. No real people, brands, sexual material or private details. Never mock anyone's language, accent, looks, religion, caste, politics or job.

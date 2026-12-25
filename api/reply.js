@@ -11,8 +11,9 @@ if (!rules?.includes('## Live reply')) throw new Error('Missing live reply instr
 
 // Sarvam accepts the word patterns alone. Check character limits in validReply
 // because combining pattern and maxLength on one field returns HTTP 400.
-// Live notices are shorter than the book's general caption limit.
-const notice = /^\S+( \S+){4,11}$/
+// Keep English words separate when decoding a short notice. The model sometimes
+// joined several words or switched scripts to squeeze into its last word.
+const notice = /^[A-Za-z0-9₹][A-Za-z0-9.,’'₹-]{0,18}( [A-Za-z0-9.,’'₹-]{1,19}){4,11}$/
 const properties = {
   meant: { type: 'string', enum: ['right', 'wrong', 'other'] },
   gag: { type: 'string', enum: Object.keys(autoScenes) },
@@ -26,7 +27,8 @@ const properties = {
     type: 'string',
     description: 'Final ruling only. Aim for eight words. No passenger words or animation.',
     pattern: '^[^\\s!/]+( [^\\s!/]+){0,17}$',
-    allOf: [{ pattern: notice.source }],
+    // Sarvam enforced a typed alternative but ignored the untyped allOf limit.
+    anyOf: [{ type: 'string', pattern: notice.source }],
   },
 }
 const responseFormat = {
