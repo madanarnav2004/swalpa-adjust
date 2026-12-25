@@ -14,6 +14,12 @@ The book has 60 lines in 20 chapters. **Practise it** opens the matching Auto Ba
 
 When no line fits, you’ll see **ಸ್ವಲ್ಪ ಹೆಲ್ಪ್ ಮಾಡಿ** (Swalpa help maadi, “Please help a little”). Tap **Hear it** to play the line or choose one of the two closest suggestions under **Or maybe**.
 
+### Read a board
+
+Tap the camera beside the mic, then **Take a photo** or **Choose a photo**. Fill the frame with a Kannada sign. The result shows the Kannada, a Roman reading and the English. When the translation matches one of the 60 situations, **What to say** gives the book reply and its audio.
+
+The browser redraws the image as a JPEG with a maximum long edge of 1600 pixels, dropping the original filename and location metadata. The app processes it in memory and never saves it. **[Sarvam Document AI](https://docs.sarvam.ai/doc-ai/resources/data-retention) retains uploads and results for 45 days by default.** Zero retention requires a separate provider agreement. Keep private details out of the frame.
+
 ### Languages checked
 
 In a Chromium browser we submitted one example per language in its own script, then played the same example into the browser recorder using synthetic speech. Both paths used the live Sarvam services. These are the languages where **both** tests reached the intended Kannada line. The checks cover these examples only. Real accents, phone microphones and street noise still need field testing.
@@ -56,7 +62,7 @@ npm run dev
 
 Open the localhost link Vite prints. Try a typed English lookup or tap **Argue with the autowala**. Choose **Can’t talk right now**, then tap one of the answers. **Next** moves to the following question. Stop the server with Ctrl+C.
 
-To try voice, translations, **Hear it** and semantic search, create a local file named `.env.local` beside `package.json`. Put `SARVAM_API_KEY=` followed by your own key on one line. Run `npm run dev:voice` instead of `npm run dev`. Only server code reads the key. Keep the file out of Git and never use a `VITE_` prefix for secrets. The mic needs localhost or HTTPS. For a phone, use a Vercel preview link.
+To try board reading, voice, translations, **Hear it** and semantic search, create a local file named `.env.local` beside `package.json`. Put `SARVAM_API_KEY=` followed by your own key on one line. Run `npm run dev:voice` instead of `npm run dev`. Only server code reads the key. Keep the file out of Git and never use a `VITE_` prefix for secrets. The mic needs localhost or HTTPS. For a phone, use a Vercel preview link.
 
 Run `npm test` for the automated checks, including mic interruptions, timeouts and the API limit. Run `npm run build` and then `npm run preview` to try the built game, including offline reopening. Add `?perf` to see frame rate, peak draw calls and triangles. Use `?perf=low` to test the 30 fps settings on a faster device.
 
@@ -64,6 +70,7 @@ Run `npm test` for the automated checks, including mic interruptions, timeouts a
 
 | File | Sarvam product | What it does |
 | --- | --- | --- |
+| [api/board.js](api/board.js) | [Document AI Parse](https://docs.sarvam.ai/api-reference/doc-ai/job/parse) and [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Reads printed Kannada, polls the job, then translates the extracted text into English within a 20-second budget. [Roman letters](api/_lib/roman.js) come from the Kannada spelling. |
 | [api/find.js](api/find.js) | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Translates one complete situation recording into English with automatic language detection. |
 | [api/translate.js](api/translate.js) | [Language Identification](https://docs.sarvam.ai/api-reference/text/identify-language) and [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Identifies ambiguous input and translates non-English descriptions into English. |
 | [api/embed.js](api/embed.js) and [scripts/pack-search.js](scripts/pack-search.js) | [EmbeddingGemma 2](https://docs.sarvam.ai/api/token-factory/embeddings-api) | Embeds a weak keyword query and prepares the 60 book vectors in advance. |
@@ -113,6 +120,8 @@ If the connection drops, tap answers still work. Once the first online visit sav
 
 One shared limit of **60 requests per minute per IP** covers `/api/hear`, `/api/reply`, `/api/find`, `/api/translate`, `/api/embed`, `/api/choose` and `/api/line`. A lookup can involve more than one request. Phones on the same office or mobile network can share one IP. The driver’s saved recordings through `/api/speak` stay exempt.
 
+Board reading has a separate limit of **10 photos per IP per fixed minute**. On Vercel, [the counter](api/_lib/board-limit.js) uses a private Blob store with conditional writes across function instances. Each record holds just a count under a keyed digest of the minute and IP, with a one-day expiry setting. No image, recognised text or raw IP goes into the store. If the counter is unavailable, the server declines the upload before calling Sarvam. Local Vite uses an in-memory counter.
+
 On HTTP 429 during practice, the game says “Mic's busy. Tap an answer.” and opens the tap answers. **Use mic** returns after a minute. During lookup, English keyword search, chapter browsing and available local results still work.
 
 Vercel Firewall counts the seven paths together within each region. [api/_lib/limit.js](api/_lib/limit.js) also checks requests on the local server and within each warm function. That counter resets on a cold start, so use the firewall rule on hosted deployments.
@@ -123,7 +132,8 @@ The existing project builds production from `main` and previews from other branc
 
 1. In **Settings → Environment Variables**, add `SARVAM_API_KEY` for Preview and Production.
 2. In **Firewall → New Rule**, create one rule with seven condition groups joined by **OR**. In each group use **Request Path → equals** for one of the seven paths listed above. Set [Rate Limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) to 60 requests per 60 seconds in a fixed window by IP. Choose the rate-limit action (429) and publish the rule. Leave `/api/speak` outside the rule.
-3. Enable **Web Analytics** in the project for anonymous screen counts. Deploy or redeploy, then open the HTTPS preview on your phone. The local server needs no Vercel account.
+3. For board reading, connect a [private Vercel Blob store](https://vercel.com/docs/vercel-blob) to each environment that serves the feature. Use the default OIDC connection with `BLOB_STORE_ID` and set a random server-only `BOARD_LIMIT_SALT` in that environment. Keep the same salt across instances. Check the [Blob operation allowance](https://vercel.com/docs/vercel-blob/usage-and-pricing) before wider use.
+4. Enable **Web Analytics** in the project for anonymous screen counts. Deploy or redeploy, then open the HTTPS preview on your phone. The local server needs no Vercel account.
 
 ### Counting plays
 
