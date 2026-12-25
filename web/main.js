@@ -70,6 +70,17 @@ function volume(value) {
 
 let tapMode = false
 let capture, finishClip
+let retryAt = 0
+function voiceUnavailable() {
+  if (navigator.onLine === false) return ui.offline
+  if (Date.now() < retryAt) return ui.limited
+}
+function refreshVoiceOption() {
+  const message = voiceUnavailable()
+  $('#hint').hidden = !!message
+  if (message) text('#prompt', message)
+  else if ([ui.offline, ui.limited].includes($('#prompt').textContent)) text('#prompt', ui.tap)
+}
 const mic = $('#mic')
 function micState(name, stop) {
   finishClip = stop
@@ -83,36 +94,51 @@ function cancelMic() {
   capture = null
   micState('teach')
 }
-function inputMode(taps) {
+function inputMode(taps, message) {
   cancelMic()
   tapMode = taps
   $('#lesson').hidden = taps
   $('#choices').hidden = !taps
+  if (message) text('#prompt', message)
+  refreshVoiceOption()
+  if (document.hidden) return
   measure()
   stage.render()
 }
+function offerTaps(message) {
+  inputMode(true, message)
+  if (!document.hidden) $('#options button')?.focus({ preventScroll: true })
+}
 async function recordAnswer() {
   if (finishClip) return finishClip()
-  if (capture || transition || action) return
+  if (capture || transition || action || tapMode || document.hidden) return
+  const unavailable = voiceUnavailable()
+  if (unavailable) return offerTaps(unavailable)
   stopSound()
   const session = new AbortController()
   capture = session
+  const onLimit = () => {
+    if (capture !== session) return
+    retryAt = Date.now() + 60000
+    setTimeout(refreshVoiceOption, 60000)
+    offerTaps(ui.limited)
+  }
   const said = await hear(chapter, question, {
     signal: session.signal,
-    state: micState,
+    onLimit,
+    state(name, stop) {
+      if (capture === session) micState(name, stop)
+    },
     meter(level) {
       if (capture === session) mic.style.setProperty('--level', level)
     },
   })
   if (capture !== session) return
-  if (said === null) {
-    inputMode(true)
-    text('#prompt', ui.micError)
-    return
-  }
+  if (said === null) return offerTaps(voiceUnavailable() || ui.micError)
   let reply = matchReply(chapter, question, said)
   if (!reply) {
-    const outcome = await improvise(chapter, question, said, session.signal)
+    const outcome = await improvise(chapter, question, said, session.signal, onLimit)
+    if (capture !== session) return
     const scripted = replies(chapter, question).find((item) => item.outcome === outcome)
     reply = { id: scripted?.id ?? 'other', outcome }
   }
@@ -136,6 +162,8 @@ function ask(nextIndex, wrong = false) {
   question = chapter.moments[index]
   action = null
   closeCard()
+  const unavailable = voiceUnavailable()
+  if (unavailable) tapMode = true
   $('#lesson').hidden = tapMode
   $('#choices').hidden = !tapMode
   $('#reaction').hidden = true
@@ -157,6 +185,7 @@ function ask(nextIndex, wrong = false) {
   text('#lesson strong', wrong ? question.wrong.said : question.you.roman)
   text('#translation', question.you.english)
   text('#prompt', wrong ? ui.again : ui.tap)
+  refreshVoiceOption()
   const options = replies(chapter, question)
   // Recall swaps the order as well as hiding the hint.
   if (exercise) options.unshift(options.splice(2, 1)[0])
@@ -178,7 +207,7 @@ async function playLine() {
     const result = await line.finished
     if (recording !== line || action) return
     stopSound()
-    if (result === 'blocked') {
+    if (result === 'blocked' || result === 'failed') {
       $('#hearCue').hidden = false
       return
     }
@@ -202,7 +231,7 @@ async function change(index, wrong = false) {
       easing: 'ease-out',
       fill: 'forwards',
     })
-    await cover.finished
+    await cover.finished.catch(() => {})
     ask(index, wrong)
     const uncover = curtain.animate([pos(0), pos(130)], {
       duration: 240,
@@ -210,7 +239,7 @@ async function change(index, wrong = false) {
       easing: 'ease-in',
       fill: 'both',
     })
-    await uncover.finished
+    await uncover.finished.catch(() => {})
     cover.cancel()
     uncover.cancel()
   } else ask(index, wrong)
@@ -245,7 +274,9 @@ function answer(reply) {
   $('#correct').hidden = id === 'right' || exercise
   text('#next', index + 1 === chapter.moments.length ? ui.result : ui.next)
   text('#again', id === 'right' ? ui.wrong : ui.retry)
-  $('#again').onclick = () => change(index, id === 'right')
+  $('#again').onclick = () => {
+    if (action?.done && $('#game').dataset.phase === 'result') change(index, id === 'right')
+  }
 }
 
 function tick(a, dt) {
@@ -281,20 +312,18 @@ function draw(dt) {
     sample = frames = 0
   }
 }
-let pending = false
+let pending
 function wake() {
-  if (pending || document.hidden) return
-  pending = true
+  if (pending != null || document.hidden) return
   last = performance.now()
-  requestAnimationFrame(frame)
+  pending = requestAnimationFrame(frame)
 }
 function frame(now) {
-  pending = false
+  pending = null
   if (document.hidden || transition) return
   const animating = !action && (!stage.still || recording) && !reduced.matches
   if (!animating && (!action || action.done)) return
-  pending = true
-  requestAnimationFrame(frame)
+  pending = requestAnimationFrame(frame)
   // Charge the full elapsed time to acting even when skipping a render.
   const dt = Math.max(0, now - last) / 1000
   const interval = budget.low || stage.still ? 1 / 30 : 1 / 60
@@ -369,14 +398,17 @@ function setup() {
   $('#bubble').onclick = () => volume(true)
   mic.onclick = recordAnswer
   $('#hint').onclick = () => {
+    const unavailable = voiceUnavailable()
+    if (unavailable) return offerTaps(unavailable)
     inputMode(false)
     mic.focus({ preventScroll: true })
   }
-  $('#hideHint').onclick = () => {
-    inputMode(true)
-    $('#options button')?.focus({ preventScroll: true })
+  $('#hideHint').onclick = () => offerTaps()
+  $('#next').onclick = () => {
+    if (!action?.done || $('#game').dataset.phase !== 'result') return
+    if (index + 1 < chapter.moments.length) change(index + 1)
+    else report()
   }
-  $('#next').onclick = () => (index + 1 < chapter.moments.length ? change(index + 1) : report())
   $('#share').onclick = copyCard
   $('#back').onclick = $('#restart').onclick = () => {
     exercise = false
@@ -395,16 +427,29 @@ function setup() {
     measure()
     stage.render()
   })
-  window.addEventListener('pagehide', cancelMic)
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      cancelMic()
-      stopSound()
-    } else {
-      last = performance.now()
-      wake()
-    }
+  window.addEventListener('offline', () => {
+    if ($('#game').dataset.phase === 'question') offerTaps(ui.offline)
   })
+  window.addEventListener('online', refreshVoiceOption)
+  function pause() {
+    if (pending != null) cancelAnimationFrame(pending)
+    pending = null
+    if (capture) inputMode(true, ui.interrupted)
+    if (recording) {
+      stopSound()
+      $('#hearCue').hidden = false
+    }
+  }
+  function resume() {
+    if (document.hidden) return
+    refreshVoiceOption()
+    measure()
+    stage.render()
+    wake()
+  }
+  window.addEventListener('pagehide', pause)
+  window.addEventListener('pageshow', resume)
+  document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()))
   reduced.addEventListener?.('change', wake)
   if (!stage.still)
     $('#world').addEventListener('webglcontextlost', () => {
@@ -425,16 +470,24 @@ function useStills() {
 }
 
 async function loadStage() {
-  if (budget.stills) return useStills()
+  if (budget.stills || navigator.onLine === false) return useStills()
   const canvas = $('#world')
+  let timer
   try {
     const context = canvas.getContext('webgl2', { alpha: true, antialias: !budget.low })
     if (!context) return useStills()
-    const { makeStage } = await import('./stage.js')
-    return await makeStage(canvas, chapter.set, context, budget.low)
+    const street = import('./stage.js').then(({ makeStage }) =>
+      makeStage(canvas, chapter.set, context, budget.low),
+    )
+    const timeout = new Promise((resolve) => {
+      timer = setTimeout(() => resolve(null), 7000)
+    })
+    return (await Promise.race([street, timeout])) || useStills()
   } catch (error) {
     console.warn('Switching to still frames', error)
     return useStills()
+  } finally {
+    clearTimeout(timer)
   }
 }
 
@@ -447,6 +500,10 @@ async function start() {
     $('#loader').hidden = true
     playLine()
     wake()
+    if (import.meta.env.PROD && 'serviceWorker' in navigator)
+      navigator.serviceWorker.register('/offline.js').catch(() => {
+        // Private browsing and limited storage can disable offline reopening.
+      })
     document.fonts?.ready.then(() => {
       measure()
       stage.render()

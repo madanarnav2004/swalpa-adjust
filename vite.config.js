@@ -1,4 +1,6 @@
 import { defineConfig } from 'vite'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import hear from './api/hear.js'
 import reply from './api/reply.js'
 import speak from './api/speak.js'
@@ -13,9 +15,47 @@ function serveSpeech(server) {
   })
 }
 
+// Only the static Lite game goes into the offline copy. Content hashes keep
+// each deployment's HTML, script, CSS and pictures together.
+const offlineGame = {
+  name: 'offline-game',
+  enforce: 'post',
+  generateBundle(_, bundle) {
+    const assets = Object.keys(bundle)
+      .filter(
+        (name) =>
+          name.startsWith('assets/') &&
+          (/^assets\/index-.*\.js$/.test(name) || /\.(css|woff2|webp|mp3)$/.test(name)),
+      )
+      .map((name) => '/' + name)
+      .sort()
+    const worker = readFileSync(new URL('./web/offline.js', import.meta.url), 'utf8')
+    const version = createHash('sha256')
+      .update(bundle['index.html'].source)
+      .update(JSON.stringify(assets))
+      .update(worker)
+      .digest('hex')
+      .slice(0, 16)
+    this.emitFile({
+      type: 'asset',
+      fileName: 'offline.js',
+      source:
+        'const version = ' +
+        JSON.stringify(version) +
+        '\nconst files = ' +
+        JSON.stringify(assets) +
+        '\n' +
+        worker,
+    })
+  },
+}
+
 // Cache the renderer independently of the book and the staging.
 export default defineConfig({
-  plugins: [{ name: 'speech', configureServer: serveSpeech, configurePreviewServer: serveSpeech }],
+  plugins: [
+    { name: 'speech', configureServer: serveSpeech, configurePreviewServer: serveSpeech },
+    offlineGame,
+  ],
   build: {
     target: ['chrome80', 'safari14', 'firefox79'],
     rolldownOptions: {
