@@ -180,10 +180,49 @@ function recordClip(stream, context, { signal, state, meter }) {
   const samples = new Float32Array(analyser.fftSize)
   const chunks = []
   let heard = false
-  let lastSound = performance.now()
-  let interval, deadline
+  let interval, deadline, quietTimer
+  let background,
+    loudFrames = 0
+  const initial = []
+  function clearTimers() {
+    clearInterval(interval)
+    clearTimeout(deadline)
+    clearTimeout(quietTimer)
+  }
   function stop() {
+    clearTimers()
     if (recorder.state !== 'inactive') recorder.stop()
+  }
+
+  function sample() {
+    analyser.getFloatTimeDomainData(samples)
+    let power = 0
+    for (let i = 0; i < samples.length; i++) power += samples[i] ** 2
+    const rms = Math.sqrt(power / samples.length)
+
+    // Record from the first frame. Use the median of the first 200 ms so a
+    // startup click or an empty analyser frame cannot set the noise floor.
+    if (background === undefined) {
+      initial.push(rms)
+      if (initial.length < 5) return
+      background = initial.sort((a, b) => a - b)[2]
+    }
+
+    // Follow gradual changes in traffic without training on the answer.
+    // A small absolute margin keeps tiny fluctuations in quiet rooms out.
+    const threshold = background * 1.5 + 0.003
+    meter(Math.min(1, Math.max(0, rms - threshold) * 10))
+    if (rms <= threshold) {
+      background += (rms - background) * 0.12
+      loudFrames = 0
+      return
+    }
+    // Require two consecutive frames so a lone bump won't start or prolong a turn.
+    loudFrames++
+    if (loudFrames < 2) return
+    heard = true
+    clearTimeout(quietTimer)
+    quietTimer = setTimeout(stop, 800)
   }
   return new Promise((resolve, reject) => {
     recorder.ondataavailable = (event) => {
@@ -199,21 +238,11 @@ function recordClip(stream, context, { signal, state, meter }) {
     recorder.start()
     signal.addEventListener('abort', stop, { once: true })
     deadline = setTimeout(stop, 8000)
-    interval = setInterval(() => {
-      analyser.getFloatTimeDomainData(samples)
-      let power = 0
-      for (let i = 0; i < samples.length; i++) power += samples[i] ** 2
-      const rms = Math.sqrt(power / samples.length)
-      meter(Math.min(1, rms * 9))
-      if (rms > 0.012) {
-        heard = true
-        lastSound = performance.now()
-      } else if (performance.now() - lastSound >= 800) stop()
-    }, 40)
+    quietTimer = setTimeout(stop, 5000)
+    interval = setInterval(sample, 40)
     state('listening', stop)
   }).finally(() => {
-    clearInterval(interval)
-    clearTimeout(deadline)
+    clearTimers()
     signal.removeEventListener('abort', stop)
     input.disconnect()
     analyser.disconnect()
