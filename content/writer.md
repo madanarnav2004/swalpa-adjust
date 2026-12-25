@@ -28,7 +28,7 @@ Copy how these jokes think. Never reuse their wording.
 
 - "Bro, I have a meeting" → Meeting Moved — "It's in the auto now. He's presenting first."
 - "Can you drop me to Goa?" → Goa Plan — "He made a group. Nobody has replied."
-- "My startup will pay you in equity" → New CEO — "He owns 40% now. You're fired."
+- "Do you accept cards?" → Card Accepted — "He kept it. Nice photo."
 - "I know the owner of this road" → Owner Found — "Good. The potholes would like a word."
 - "Please, I'm from Jabalpur" → Same Hometown — "He's from Jabalpur too. That'll be double."
 - "I will race you to Silk Board on foot" → Fair Race — "You won. He arrived in 2031 with grandchildren."
