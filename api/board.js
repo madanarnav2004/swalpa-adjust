@@ -1,4 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
+import { reservePhoto } from './_lib/board-limit.js'
+import { romanize } from './_lib/roman.js'
 import { minuteLimit } from './_lib/limit.js'
 
 const limitBoards = minuteLimit(10)
@@ -69,17 +71,17 @@ async function readBoard(bytes, key, signal) {
   const kannada = readBlocks(await call(path + '/results'))
   if (!kannada) return null
 
-  const text = { input: kannada, source_language_code: 'kn-IN', target_language_code: 'en-IN' }
-  const [translation, reading] = await Promise.all([
-    call('/translate', { ...text, model: 'sarvam-translate:v1' }),
-    call('/transliterate', text),
-  ])
+  const roman = romanize(kannada)
+  if (!roman) return null
+  const translation = await call('/translate', {
+    input: kannada,
+    source_language_code: 'kn-IN',
+    target_language_code: 'en-IN',
+    model: 'sarvam-translate:v1',
+  })
   const english = translation.translated_text?.trim()
-  const roman = reading.transliterated_text?.trim()
-  for (const line of [english, roman]) {
-    if (!line || !/[a-z]/i.test(line) || /\p{Script=Kannada}|[<>�]/u.test(line) ||
-      line.length > Math.max(60, kannada.length * 4)) return null
-  }
+  if (!english || !/[a-z]/i.test(english) || /\p{Script=Kannada}|[<>�]/u.test(english) ||
+      english.length > Math.max(60, kannada.length * 4)) return null
   return { kannada, roman, english }
 }
 
@@ -116,6 +118,15 @@ export default limitBoards(async (req, res, started) => {
   const timer = setTimeout(stop, remaining)
   res.once('close', stop)
   try {
+    if (process.env.VERCEL === '1') {
+      const ip = req.headers['x-real-ip']
+      if (!ip || !process.env.BOARD_LIMIT_SALT || !process.env.BLOB_STORE_ID)
+        return res.writeHead(503).end()
+      if (!(await reservePhoto(ip, started, controller.signal))) {
+        res.setHeader('Retry-After', String(60 - (Math.floor(started / 1000) % 60)))
+        return res.writeHead(429).end()
+      }
+    }
     const answer = await readBoard(bytes, key, controller.signal)
     if (!answer) return res.writeHead(422).end()
     res.setHeader('Content-Type', 'application/json')

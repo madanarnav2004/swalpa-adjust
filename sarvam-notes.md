@@ -67,3 +67,18 @@ Sent “food poisoning” through language identification and English translatio
 Expected those two English words back.\
 Our route returned HTTP 502 once. On two retries the translation was a 197-character explanation.\
 A confidence score for short text and an example of handling uncertain English would have helped.
+
+Sent “ಮೆಜೆಸ್ಟಿಕ್ ಬಸ್ ನಿಲ್ದಾಣ” to Transliterate from Kannada to English letters.\
+Expected a reading of “ನಿಲ್ದಾಣ” as “nildaana”.\
+Got “Majestic Bus Nikaasan” even though Parse read the Kannada correctly.\
+A Kannada place-name example covering joined consonants would have helped.
+
+Sent “ಬೆಳಕು ಪುಸ್ತಕ ಮಳಿಗೆ” to Transliterate with the same language pair.\
+Expected the last word to sound like “malige”.\
+Got “Belaku pustaka mallu”.\
+A character-preserving option for signboards would have helped.
+
+Sent “ವಾಹನ ನಿಲುಗಡೆ ನಿಷೇಧ” to Transliterate from Kannada to English letters.\
+Expected the word for prohibition to keep its Kannada sound.\
+Got “Vahan niluagde pratibandh”, substituting a Hindi word.\
+A way to preserve the source language while changing scripts would have helped.
