@@ -169,6 +169,27 @@ header button {
   line-height: 1.34;
   letter-spacing: -0.015em;
 }
+#bubble .pronunciation {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+}
+#hearCue {
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1;
+  background: var(--gold);
+  padding: 5px 8px 3px;
+  border-radius: 9px;
+}
+#hearCue::before {
+  content: '';
+  display: inline-block;
+  border: 4px solid transparent;
+  border-left: 6px solid currentColor;
+}
 #roman {
   font-weight: 800;
   font-size: 17px;

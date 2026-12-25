@@ -54,18 +54,18 @@ function measure() {
 }
 
 function stopSound() {
-  recording?.pause()
-  recording = null
-}
-function replay() {
-  stopSound()
-  if (sound && !document.hidden) recording = speak(chapter, question)
+  if (recording) {
+    recording.pause()
+    stage.idle(elapsed, 0, reduced.matches)
+    recording = null
+  }
+  $('#hearCue').hidden = true
 }
 function volume(value) {
   sound = value
   $('#volume').setAttribute('aria-pressed', String(sound))
   if (!sound) stopSound()
-  else if ($('#game').dataset.phase === 'question') replay()
+  else if ($('#game').dataset.phase === 'question') listen()
 }
 
 function showHint(enabled) {
@@ -124,9 +124,21 @@ function ask(nextIndex, wrong = false) {
 }
 
 async function listen() {
+  stopSound()
+  if (document.hidden) return
   const here = visit
+  if (sound) {
+    const line = (recording = speak(chapter, question))
+    wake()
+    const result = await line.finished
+    if (recording !== line || visit !== here || action) return
+    stopSound()
+    if (result === 'blocked') {
+      $('#hearCue').hidden = false
+      return
+    }
+  }
   const options = replies(chapter, question)
-  replay()
   const said = await hear(chapter, question)
   if (!said || visit !== here || action) return
   const known = options.find((item) => item.said === said)
@@ -238,13 +250,13 @@ function wake() {
 function frame(now) {
   pending = false
   if (document.hidden || transition) return
-  const animating = !action && !stage.still && !reduced.matches
+  const animating = !action && (!stage.still || recording) && !reduced.matches
   if (!animating && (!action || action.done)) return
   pending = true
   requestAnimationFrame(frame)
   // Charge the full elapsed time to acting even when skipping a render.
   const dt = Math.max(0, now - last) / 1000
-  const interval = budget.low ? 1 / 30 : 1 / 60
+  const interval = budget.low || stage.still ? 1 / 30 : 1 / 60
   if (dt < interval - 0.002) return
   last = now
 
@@ -310,6 +322,7 @@ function setup() {
   text('#curtain', ui.wipe)
   $('#volume').setAttribute('aria-label', ui.sound)
   $('#bubble').title = ui.replay
+  text('#hearCue', ui.hear)
   $('#back').title = ui.back
   $('#volume').onclick = () => volume(!sound)
   $('#bubble').onclick = () => volume(true)

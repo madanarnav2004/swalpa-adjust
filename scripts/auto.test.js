@@ -185,6 +185,7 @@ test('lite mode has a small, locally baked picture for every answer and weather'
   for (const q of moments) {
     const suffix = q.scene.rain ? '-rain.webp' : '.webp'
     needed.add('question' + suffix)
+    needed.add('speech' + suffix)
     for (const { outcome } of replies(chapter, q)) needed.add(outcome.gag + suffix)
   }
   for (const file of needed) {
@@ -222,6 +223,7 @@ test('audio reuses decoded clips and a cancelled play cannot start late', async 
     createBufferSource() {
       return {
         connect() {},
+        disconnect() {},
         start() {
           played.push(this.buffer)
         },
@@ -242,16 +244,18 @@ test('audio reuses decoded clips and a cancelled play cannot start late', async 
     delete globalThis.document
   })
   t.mock.method(globalThis, 'fetch', async (url) => ({
+    ok: url instanceof URL, // Offline route, local mumbles still available.
     arrayBuffer: async () => url.pathname.split('/').at(-1),
   }))
   const { speak } = await import('../web/voice.js?test')
   const finish = () => new Promise((resolve) => setImmediate(resolve))
-  speak(chapter, moments[0])
+  assert.equal(await speak(chapter, moments[0]).finished, 'blocked')
   await finish()
   assert.deepEqual(played, [])
   unlock()
   const cancelled = speak(chapter, moments[1])
   cancelled.pause()
+  assert.equal(await cancelled.finished, 'cancelled')
   for (const i of [0, 1, 2, 0]) {
     const line = speak(chapter, moments[i])
     await finish()

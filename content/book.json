@@ -13,6 +13,7 @@
  "chapters": [
   {
    "id": "auto",
+   "speaker": "yashas_kn_sales",
    "part": "Survive week one",
    "title": "Auto Basics",
    "learn": "rejection",
@@ -2617,6 +2618,7 @@
   "restart": "Play again",
   "sound": "Sound",
   "replay": "Hear again",
+  "hear": "Tap to hear",
   "back": "Restart chapter",
   "loading": "Auto Basics",
   "unsupported": "This street needs WebGL 2. Open it in a recent version of Safari or Chrome.",

@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/speak.js": { "includeFiles": "content/voices/*.mp3" }
+  }
+}

@@ -83,7 +83,7 @@ export async function makeStage(canvas, copy, context, low = false) {
       turn: -0.75 + 0.027 * Math.cos(time * 1.7),
       look: 1,
       blink: blink(time),
-      open: talking,
+      open: talking * 1.45,
       nod: -0.045 * talking,
       lag: talking * 0.35,
       lean: 0.017 * Math.sin(time * 2.7),

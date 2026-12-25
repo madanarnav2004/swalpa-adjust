@@ -8,17 +8,23 @@ Swalpa Adjust is a voice-first comedy about everyday Bengaluru Kannada. You tell
 
 [Play the game](https://swalpa-adjust-alpha.vercel.app/) or [use the lightweight version](https://swalpa-adjust-alpha.vercel.app/?lite).
 
-The first playable chapter has three questions and ten outcomes. Tap a line, or choose **Say nothing**. **Show hint** gives the Kannada reply in Roman letters with its English meaning. Tap the driver’s speech bubble to replay his mumble if your phone blocks autoplay.
+The first playable chapter has three questions and ten outcomes. Tap a line, or choose **Say nothing**. **Show hint** gives the Kannada reply in Roman letters with its English meaning. Tap the speech bubble to hear the driver again. If your phone blocks autoplay, tap **Tap to hear** for the first line.
 
 After a correct answer, **Say it wrong** lets you explore while keeping the mark. Use **Try again** after a miss. The third question leads to a report card with an optional **Final round** without hints. Progress lasts for the current playthrough.
 
-The tap version works without credentials or a microphone. The three short, nonverbal sounds were made with Sound. The voice functions in `web/voice.js` are placeholders. This version makes no Sarvam calls.
+The driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). The three saved takes work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound. Answers are still by tap.
+
+## Driver audio
+
+`GET /api/speak?chapter=auto&question=1` accepts the chapter ID followed by a question number from 1 to 3. The server takes the speaker and the Kannada line from `content/book.json`. It rejects extra parameters, including text or voice overrides.
+
+The filename in `content/voices/` identifies the exact Bulbul request. The server can serve these recordings across deployments without another synthesis charge. If a line or speaker changes and the corresponding file is missing, the server requests a new take from Sarvam. Vercel caches successful audio for up to a year. Save new takes before release to keep a later cache miss from generating them again.
 
 ## On older phones
 
 The animated street caps rendering resolution and uses simpler lighting and fewer effects on lower-powered devices. The three short recordings load and decode once. Answering, muting or switching apps stops the current line.
 
-Use `?lite` for still poses from the same scenes, with the same timing, sound, taps and report card. This mode loads each picture on demand and skips the Three.js download. It starts automatically when the browser signals Data Saver, reports 1 GB of memory or less, or cannot start WebGL 2. Losing the graphics context mid-game also switches to stills and keeps your answers.
+Use `?lite` for still poses with mouth movement driven by the sound, the same timing, taps and report card. This mode loads each picture on demand and skips the Three.js download. It starts automatically when the browser signals Data Saver, reports 1 GB of memory or less, or cannot start WebGL 2. Losing the graphics context mid-game also switches to stills and keeps your answers.
 
 ## Run locally
 
@@ -41,7 +47,7 @@ The GLBs ship with the app. To regenerate them after `npm ci`, use Blender 5.2 i
 blender --background --factory-startup --python-exit-code 1 --python scripts/preview/build.py
 ```
 
-On macOS the Blender executable is usually `/Applications/Blender.app/Contents/MacOS/Blender`. Each export goes to `web/models/preview/`. The shared rig in `web/models/actor.js` uses named parts for the eyes, head, chest, arms and legs. Keep these names and local origins when replacing a character. Run `python3 scripts/envelopes.py` with FFmpeg installed to refresh mouth movement if the preview recordings change.
+On macOS the Blender executable is usually `/Applications/Blender.app/Contents/MacOS/Blender`. Each export goes to `web/models/preview/`. The shared rig in `web/models/actor.js` uses named parts for the eyes, head, chest, arms and legs. Keep these names and local origins when replacing a character. Run `python3 scripts/envelopes.py` with FFmpeg installed to refresh the mouth tracks for older browsers after changing a recording. Web Audio browsers measure loudness directly from the decoded speech.
 
 After changing a model or shot, run `npm run dev` and open `/scripts/stills.html` on that server in Chrome. Download the rendered archive and extract its WebP files into `web/stills/`. The renderer for these pictures lives outside the public build.
 
