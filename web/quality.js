@@ -1,13 +1,15 @@
 // Use device hints only for the starting budget. Real frame times decide further reductions.
 export function quality(device, params, entry) {
   const link = device.connection
-  // Safari doesn't always report a connection type. The initial module
-  // gives a same-origin sample, without fetching a speed-test resource.
+  // Chrome can start with a conservative downlink estimate even on fast Wi-Fi.
+  // Prefer the first real download. A cached script tells us nothing about speed.
   const duration = entry?.responseEnd - entry?.responseStart
+  const measured = duration > 0 && entry.encodedBodySize >= 32000 && entry.transferSize !== 0
   const slow =
-    (link?.downlink > 0 && link.downlink <= 2.5) ||
     ['slow-2g', '2g', '3g'].includes(link?.effectiveType) ||
-    (duration > 300 && entry.encodedBodySize > 0 && (entry.encodedBodySize * 8) / duration < 2500)
+    (measured
+      ? (entry.encodedBodySize * 8) / duration < 2500
+      : link?.downlink > 0 && link.downlink <= 2.5)
   const low =
     device.deviceMemory <= 4 || device.hardwareConcurrency <= 4 || params.get('perf') === 'low'
   return {

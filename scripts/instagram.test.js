@@ -97,3 +97,13 @@ test('slow 4G starts in Lite including when only the first module timing is avai
   assert.equal(quality({}, params, { ...timing, responseEnd: 170 }).stills, false)
   assert.equal(quality({ connection: { effectiveType: '4g', downlink: 9 } }, params).stills, false)
 })
+
+test('a fast transfer beats a low initial estimate, a cache hit does not', () => {
+  const params = new URLSearchParams()
+  const device = { connection: { effectiveType: '4g', downlink: 1.6 } }
+  const fast = { responseStart: 100, responseEnd: 128, encodedBodySize: 87709, transferSize: 88009 }
+  assert.equal(quality(device, params, fast).stills, false)
+  assert.equal(quality(device, params, { ...fast, transferSize: 0 }).stills, true)
+  device.connection.saveData = true
+  assert.equal(quality(device, params, fast).stills, true)
+})
