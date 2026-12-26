@@ -102,3 +102,8 @@ Sent “ಇನ್ನು ಹಾಕಿ” through the browser recorder to Saaras v
 Expected “Innu haaki” for the second helping at the wedding.\
 Got “Innu hockey.” The game improvised “Extra Hockey” instead of playing “More”.\
 A Kannada example of biasing a word that sounds like an English noun would help.
+
+Sent the same bilingual bus board to 105B again with a guide to reading service types.\
+Expected a short route description and an empty tip.\
+One tip repeated the instruction to preserve the route number and service type. Other runs changed “LIMITED STOP” to “fixed stop” or “scheduled stop”.\
+A way to preserve quoted labels exactly in a structured answer would help.

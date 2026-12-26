@@ -108,26 +108,35 @@ test('one anonymous JPEG, status polling, ordered table rows, one clear point an
   ])
 })
 
-test('bus names get a reading guide without promoting board text to system instructions', async (t) => {
+test('a bilingual limited-stop bus names both endpoints without guessing direction', async (t) => {
   const route = 'ಬಾಗೇಪಲ್ಲಿ ನಿಗದಿತ ನಿಲುಗಡೆ ಬೆಂಗಳೂರು'
   const notice = 'LIMITED STOP'
-  const { post } = await serve(t, (path, { body }) => {
+  const { post, calls } = await serve(t, (path, { body }) => {
     if (path.endsWith('/parse')) return { ...completed, job_id: 'bus' }
     if (path.endsWith('/results')) return parsed([{ text: route + '\n' + notice }])
-    if (path.endsWith('/completions')) {
-      const { messages } = JSON.parse(body)
-      assert.deepEqual(messages.map((m) => m.role), ['system', 'user'])
-      assert.ok(!messages[0].content.includes(route))
-      assert.ok(messages[1].content.startsWith('1. ' + route + '\n2. ' + notice + '\n'))
-      assert.match(messages[1].content, /Baagēpalli.*bengalooru/i)
-      return point({ main: 1, says: 'Bagepalli – Bengaluru limited-stop bus', tip: '' })
-    }
     assert.equal(JSON.parse(body).input, route + '\n' + notice)
-    return { translated_text: 'Bagepalli to Bengaluru\nLimited stop' }
+    return { translated_text: 'Limited Stop at Bagapalli, Bangalore' }
   })
   const result = await (await post()).json()
   assert.equal(result.says, 'Bagepalli – Bengaluru limited-stop bus')
+  assert.equal(result.english, 'Limited Stop at Bagapalli, Bangalore')
   assert.deepEqual(result.lines.map((line) => line.kannada), [route, notice])
+  assert.ok(!calls.includes('/v2/chat/completions'))
+})
+
+test('a bilingual menu uses item names and leaves ambiguous prices in the full text', async (t) => {
+  const rows = ['Rate List', 'ಇಡ್ಲಿ', '16/-', 'Idly (1)', '22/-', 'ವಡೆ', 'Vade (1)', 'ಖಾರಾಭಾತ್', 'Khara Bath (1)']
+  const { post, calls } = await serve(t, (path) => {
+    if (path.endsWith('/parse')) return { ...completed, job_id: 'menu' }
+    if (path.endsWith('/results')) return parsed([{ text: rows.join('\n') }])
+    return { translated_text: 'Rate List\nIdly\n16/-\n22/-\nVade\nKhara Bath' }
+  })
+  const result = await (await post()).json()
+  assert.equal(result.says, 'Idly, Vade and Khara Bath')
+  assert.equal(result.kannada, 'ಇಡ್ಲಿ')
+  assert.equal(result.tip, '')
+  assert.deepEqual(result.lines.map((line) => line.kannada), rows)
+  assert.ok(!calls.includes('/v2/chat/completions'))
 })
 
 test('an invented price, Kannada script or a broken reply falls back to the translation', async (t) => {
