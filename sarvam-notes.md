@@ -87,3 +87,8 @@ Sent Bulbul’s recording of “ಒಂದ್ ಕಾಫಿ ಕೊಡಿ” throug
 Expected the book’s spelling for one coffee.\
 Saaras returned “Ondu coffee kodi.” Our matcher missed the extra vowel and the improvised reply selected ten coffees.\
 A Kannada example showing how transliteration handles clipped vowels with keyterms would have helped.
+
+Sent “ಇನ್ನು ಹಾಕಿ” through the browser recorder to Saaras v4 translit with “Swalpa haaki” and “Innu haaki” as keyterms.\
+Expected “Innu haaki” for the second helping at the wedding.\
+Got “Innu hockey.” The game improvised “Extra Hockey” instead of playing “More”.\
+A Kannada example of biasing a word that sounds like an English noun would help.

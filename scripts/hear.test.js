@@ -48,11 +48,25 @@ test('spoken quantities keep one coffee separate from ten and another from no mo
   assert.equal(answer('pg', 'Innondu beda.'), 'wrong')
 })
 
+test('a shared haaki can sound like hockey without changing how much to serve', () => {
+  const wedding = book.chapters.find((chapter) => chapter.id === 'wedding')
+  const serve = (said) => matchReply(wedding, wedding.moments[0], said)?.id
+  assert.equal(serve('Innu hockey.'), 'wrong')
+  assert.equal(serve('Swalpa hockey'), 'right')
+  assert.equal(serve('Hockey'), undefined)
+  assert.equal(serve('Swalpa innu hockey'), undefined)
+  assert.equal(serve('Innu hockey match'), undefined)
+  assert.equal(match(2, 'Swalpa hockey'), undefined)
+})
+
 test('preserve one-letter contrasts even between similar words', () => {
   const q = { ...c.moments[0], you: { roman: 'idu namde' }, wrong: { said: 'idu nimde' } }
   assert.equal(matchReply(c, q, 'idu nimde').id, 'wrong')
   assert.equal(matchReply(c, q, 'idu namde').id, 'right')
   assert.equal(matchReply(c, q, 'idu nemde'), null)
+  const cricket = book.chapters.find((chapter) => chapter.id === 'cricket')
+  assert.equal(matchReply(cricket, cricket.moments[0], 'Ee sala cup nimmade.').id, 'wrong')
+  assert.equal(matchReply(cricket, cricket.moments[0], 'Ee sala cup namde.').id, 'right')
 })
 
 test('POST only, limited audio, book keyterms, no transcript caching or credential leakage', async (t) => {
