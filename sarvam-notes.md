@@ -107,3 +107,8 @@ Sent the same bilingual bus board to 105B again with a guide to reading service 
 Expected a short route description and an empty tip.\
 One tip repeated the instruction to preserve the route number and service type. Other runs changed “LIMITED STOP” to “fixed stop” or “scheduled stop”.\
 A way to preserve quoted labels exactly in a structured answer would help.
+
+Sent a bilingual park notice with separate vaccination, muzzle and leash rules to 105B.\
+Expected the owner to carry the certificate and the dog to wear the muzzle.\
+One summary said the visitors must wear a mouth pad. The sign said it was for their dogs.\
+An example keeping each instruction with the right subject on a crowded sign would help.

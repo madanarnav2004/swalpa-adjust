@@ -139,6 +139,26 @@ test('a bilingual menu uses item names and leaves ambiguous prices in the full t
   assert.ok(!calls.includes('/v2/chat/completions'))
 })
 
+test('dog equipment gets clarified only for the summary, never in the full text', async (t) => {
+  const rows = ['ನಿಯಮಗಳು', 'Use a mouth pad for your dog.', 'Hold the dog belt.']
+  let messages, translated
+  const { post } = await serve(t, (path, { body }) => {
+    if (path.endsWith('/parse')) return { ...completed, job_id: 'park' }
+    if (path.endsWith('/results')) return parsed([{ text: rows.join('\n') }])
+    if (path.endsWith('/completions')) {
+      messages = JSON.parse(body).messages
+      return point({ main: 1, says: 'Muzzle and leash your dog', tip: '' })
+    }
+    translated = JSON.parse(body).input
+    return { translated_text: 'Rules for dog owners' }
+  })
+  const result = await (await post()).json()
+  assert.ok(!messages[0].content.includes(rows[0]))
+  assert.match(messages[1].content, /2\. Use a muzzle on your dog\.\n3\. Hold the leash\./)
+  assert.equal(translated, rows.join('\n'))
+  assert.deepEqual(result.lines.map((line) => line.kannada), rows)
+})
+
 test('an invented price, Kannada script or a broken reply falls back to the translation', async (t) => {
   const drafts = [
     { main: 1, says: 'Coffee for 99 rupees', tip: '' },
