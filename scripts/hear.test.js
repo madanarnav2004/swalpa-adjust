@@ -36,6 +36,18 @@ test('the contrasting word outranks a shared place or phrase', () => {
   assert.equal(match(2, 'Swalpa maadi'), undefined)
   assert.equal(match(2, 'Fine, I will walk.'), 'english')
 })
+test('spoken quantities keep one coffee separate from ten and another from no more', () => {
+  const answer = (id, said) => {
+    const page = book.chapters.find((chapter) => chapter.id === id)
+    return matchReply(page, page.moments[0], said)?.id
+  }
+  assert.equal(answer('darshini', 'Ondu coffee kodi.'), 'right')
+  assert.equal(answer('darshini', 'Hattu coffee kodi.'), 'wrong')
+  assert.equal(answer('darshini', 'Coffee kodi'), undefined)
+  assert.equal(answer('pg', 'Innondu kodi.'), 'right')
+  assert.equal(answer('pg', 'Innondu beda.'), 'wrong')
+})
+
 test('preserve one-letter contrasts even between similar words', () => {
   const q = { ...c.moments[0], you: { roman: 'idu namde' }, wrong: { said: 'idu nimde' } }
   assert.equal(matchReply(c, q, 'idu nimde').id, 'wrong')
@@ -93,4 +105,12 @@ test('POST only, limited audio, book keyterms, no transcript caching or credenti
     assert.deepEqual(Buffer.from(await opts.body.get('file').arrayBuffer()), data)
   }
   assert.equal(upstream.mock.callCount(), 3)
+  const extra = await send(root.replace('chapter=auto', 'chapter=pg') + '1', {
+    method: 'POST',
+    headers: { 'Content-Type': 'audio/webm' },
+    body: Buffer.concat([Buffer.from('1a45dfa3', 'hex'), Buffer.alloc(100)]),
+  })
+  assert.equal(extra.status, 200)
+  const terms = upstream.mock.calls[3].arguments[1].body.get('keyterms')
+  assert.deepEqual(JSON.parse(terms), ['Innond kodi', 'Innond beda'])
 })

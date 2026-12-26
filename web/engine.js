@@ -7,7 +7,10 @@ export function beats(duration) {
 }
 
 export function replies(chapter, q) {
-  return [...q.scene.choices, 'silence'].map((id) => ({
+  // Rotate the key in the shared chapters. Keep Auto's hand-staged order.
+  const choices = q.scene?.choices ?? ['wrong', 'right', 'english']
+  const n = q.scene ? 0 : chapter.moments.indexOf(q)
+  return [...choices.slice(n), ...choices.slice(0, n), 'silence'].map((id) => ({
     id,
     said: id === 'right' ? q.you.roman : q[id]?.said,
     outcome: id === 'silence' ? chapter.silence : q[id],

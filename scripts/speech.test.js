@@ -5,6 +5,8 @@ import { once } from 'node:events'
 import { readdir, readFile } from 'node:fs/promises'
 import book from '../content/book.json' with { type: 'json' }
 import speak from '../api/speak.js'
+import { take } from '../api/_lib/recording.js'
+import tracks from '../web/audio/cast-levels.json' with { type: 'json' }
 
 const chapter = book.chapters.find((c) => c.id === 'auto')
 const url = '/api/speak?chapter=auto&question='
@@ -18,13 +20,13 @@ async function serve(t, handler = speak) {
   return (path, options) => request('http://127.0.0.1:' + server.address().port + path, options)
 }
 
-test('only GET for the three numbered driver lines can reach the speech service', async (t) => {
+test('only GET for numbered lines in playable chapters can reach the speech service', async (t) => {
   const send = await serve(t)
   const upstream = t.mock.method(globalThis, 'fetch', () => assert.fail('Unexpected synthesis'))
   for (const path of [
     '/api/speak',
     '/api/speak?text=hello',
-    '/api/speak?chapter=rent&question=1',
+    '/api/speak?chapter=landlord&question=1',
     ...[
       '',
       '0',
@@ -61,6 +63,22 @@ test('Yashas takes survive a cold cache, with no paid requests or client key', a
     const bytes = Buffer.from(await response.arrayBuffer())
     assert.deepEqual(bytes, await readFile('content/voices/' + file))
     assert.ok(bytes.length > 1000 && bytes.length < 50000)
+  }
+  assert.equal(upstream.mock.callCount(), 0)
+})
+
+test('each shared chapter has three local takes and matching mouth tracks without synthesis', async (t) => {
+  const send = await serve(t)
+  const upstream = t.mock.method(globalThis, 'fetch', () => assert.fail('Unexpected synthesis'))
+  for (const c of book.chapters.filter((c) => c.speaker && c.id !== 'auto')) {
+    assert.equal(tracks[c.id].length, c.moments.length)
+    for (const [i] of c.moments.entries()) {
+      const response = await send('/api/speak?chapter=' + c.id + '&question=' + (i + 1))
+      assert.equal(response.status, 200)
+      const mp3 = await readFile('content/voices/' + take(c, i + 1).file)
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), mp3)
+      assert.ok(tracks[c.id][i].some((level) => level > 0.5))
+    }
   }
   assert.equal(upstream.mock.callCount(), 0)
 })

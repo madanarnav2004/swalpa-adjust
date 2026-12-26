@@ -1,16 +1,18 @@
 import './style.css'
 import { matchReply } from './match.js'
 import book from '../content/book.json'
-import { speak, hear, improvise, canRecord } from './voice.js'
+import { speak, hear, improvise, canRecord, within } from './voice.js'
 import { autoLink, copyText, reportShare, sendReport } from './share.js'
 import { visits } from './visits.js'
 import { beats, replies, record, fill } from './engine.js'
 import { quality } from './quality.js'
-import { stillStage } from './stills.js'
+import { flatScreen, screen, locationFor } from './playback.js'
+import { shared, duration } from './catalog.js'
 import { openBook } from './home.js'
 
 const actions = import.meta.glob('./gags/*.js', { eager: true })
-const chapter = book.chapters.find((c) => c.id === 'auto')
+const auto = book.chapters.find((c) => c.id === 'auto')
+let chapter = auto
 const ui = book.ui
 const $ = (selector) => document.querySelector(selector)
 const text = (selector, value) => {
@@ -41,11 +43,13 @@ const micAccess = {
 let countedReport = false
 function startChapter() {
   countedReport = false
-  view('auto')
+  if (chapter === auto) view('auto')
 }
 let single = false,
   session = 0,
-  loading
+  primary,
+  active,
+  initialized = false
 
 let stage,
   sound = true,
@@ -64,7 +68,7 @@ let frames = 0,
   peakTriangles = 0
 
 function measure() {
-  if (game.hidden) return
+  if (game.hidden || !stage) return
   const w = $('#game').clientWidth,
     h = $('#game').clientHeight
   const wide = matchMedia('(max-height:520px) and (orientation:landscape)').matches
@@ -177,8 +181,32 @@ async function recordAnswer() {
   missed = false
   let reply = matchReply(chapter, question, said)
   if (!reply) {
-    const outcome = await improvise(chapter, question, said, session.signal, onLimit)
+    let outcome = await improvise(chapter, question, said, session.signal, onLimit)
     if (capture !== session) return
+    if (outcome.live) {
+      const set = locationFor(chapter, outcome)
+      const shot = set === chapter ? primary : await screen(set, budget)
+      if (shot.stage.warm) {
+        const ready = await within(1500, session.signal, async () => {
+          await shot.stage.warm(outcome.gag)
+          return true
+        })
+        if (!ready) outcome = { ...outcome, gag: 'stare' }
+      }
+      if (capture !== session) {
+        if (shot !== primary) shot.stage.dispose?.()
+        return
+      }
+      if (shot !== primary) {
+        install(shot)
+        stage.reset(
+          set.moments.find((q) =>
+            [q.right, q.wrong, q.english].some((o) => o.gag === outcome.gag),
+          ) ?? set.moments[0],
+        )
+        measure()
+      }
+    }
     const scripted = replies(chapter, question).find((item) => item.outcome === outcome)
     reply = { id: scripted?.id ?? 'other', outcome }
   }
@@ -198,6 +226,10 @@ function makeReplies(options) {
 }
 
 function ask(nextIndex, wrong = false) {
+  if (active !== primary) {
+    active.stage.dispose?.()
+    install(primary)
+  }
   index = nextIndex
   $('#linkText').hidden = true
   text('#copyLink', ui.copyLink)
@@ -302,7 +334,9 @@ function answer(reply) {
   phase('play')
   record(scores, index, reply)
   const { outcome, id } = reply
-  const gag = actions['./gags/' + outcome.gag + '.js']
+  const gag = shared(active.c)
+    ? (stage.gag?.(outcome.gag) ?? { duration: duration(outcome.gag) })
+    : actions['./gags/' + outcome.gag + '.js']
   action = {
     gag,
     outcome,
@@ -363,7 +397,7 @@ function draw(dt) {
 }
 let pending
 function wake() {
-  if (pending != null || document.hidden || game.hidden) return
+  if (!stage || pending != null || document.hidden || game.hidden) return
   last = performance.now()
   pending = requestAnimationFrame(frame)
 }
@@ -393,7 +427,7 @@ function report() {
   phase('card')
   if (!countedReport) {
     countedReport = true
-    view('report')
+    if (chapter === auto) view('report')
   }
   home.complete(chapter.id)
   const rows = scores.map(({ said, outcome }, i) => {
@@ -417,7 +451,7 @@ async function shareCard() {
   const button = $('#share')
   button.disabled = true
   try {
-    const result = await sendReport(reportShare(ui, scores), $('#card textarea'))
+    const result = await sendReport(reportShare(ui, scores, chapter), $('#card textarea'))
     if (result === 'copied') text('#share', ui.copied)
   } finally {
     button.disabled = false
@@ -429,9 +463,7 @@ function setup() {
   micState('teach')
   text('#hideHint', ui.noMic)
   text('.school b', ui.school)
-  text('.school span', chapter.title)
   text('#congrats', ui.congrats)
-  text('#summary', chapter.done + ' ' + chapter.but)
   text('#remark', ui.remark)
   text('#restart', ui.restart)
   text('#finish', ui.home.finish)
@@ -459,7 +491,7 @@ function setup() {
   }
   $('#share').onclick = shareCard
   $('#copyLink').onclick = async () => {
-    if (await copyText(autoLink(), $('#linkText'))) text('#copyLink', ui.copied)
+    if (await copyText(autoLink(chapter.id), $('#linkText'))) text('#copyLink', ui.copied)
   }
   $('#back').onclick = home.back
   $('#finish').onclick = home.finish
@@ -478,12 +510,12 @@ function setup() {
     if ($('#game').dataset.phase === 'card') phase('result')
   }
   window.addEventListener('resize', () => {
-    if (game.hidden) return
+    if (game.hidden || !stage) return
     measure()
     stage.render()
   })
   window.addEventListener('offline', () => {
-    if ($('#game').dataset.phase === 'question') offerTaps(ui.offline)
+    if (stage && !game.hidden && $('#game').dataset.phase === 'question') offerTaps(ui.offline)
   })
   window.addEventListener('online', refreshVoiceOption)
   function pause() {
@@ -496,7 +528,7 @@ function setup() {
     }
   }
   function resume() {
-    if (document.hidden || game.hidden) return
+    if (document.hidden || game.hidden || !stage) return
     refreshVoiceOption()
     measure()
     stage.render()
@@ -506,50 +538,41 @@ function setup() {
   window.addEventListener('pageshow', resume)
   document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()))
   reduced.addEventListener?.('change', wake)
-  if (!stage.still)
-    $('#world').addEventListener('webglcontextlost', () => {
-      // A memory eviction should not throw away the current question or score.
-      stage = useStills()
-      stage.reset(question)
+}
+
+function install(shot) {
+  if ($('#world') !== shot.element) $('#world').replaceWith(shot.element)
+  active = shot
+  stage = shot.stage
+  sample = frames = peakCalls = peakTriangles = 0
+  if (!stats.hidden) stats.textContent = stage.still ? 'Still frames' : ''
+  if (stage.still || shot.watching) return
+  shot.watching = true
+  shot.element.addEventListener(
+    'webglcontextlost',
+    () => {
+      if (active !== shot) return
+      stage = shot.stage = flatScreen(shot.element, shot.c)
+      shot.element = $('#world')
+      stage.reset(shot.c === chapter ? question : shot.c.moments[0])
       if (action) {
         stage.prepare(action.outcome)
         stage.reaction(action.gag, action.outcome, action.time)
       }
       measure()
-    })
-}
-
-function useStills() {
-  if (!stats.hidden) stats.textContent = 'Still frames'
-  return stillStage($('#world'))
-}
-
-async function loadStage() {
-  if (budget.stills || navigator.onLine === false) return useStills()
-  const canvas = $('#world')
-  let timer
-  try {
-    const context = canvas.getContext('webgl2', { alpha: true, antialias: !budget.low })
-    if (!context) return useStills()
-    const street = import('./stage.js').then(({ makeStage }) =>
-      makeStage(canvas, chapter.set, context, budget.low),
-    )
-    const timeout = new Promise((resolve) => {
-      timer = setTimeout(() => resolve(null), 3000)
-    })
-    return (await Promise.race([street, timeout])) || useStills()
-  } catch (error) {
-    console.warn('Switching to still frames', error)
-    return useStills()
-  } finally {
-    clearTimeout(timer)
-  }
+    },
+    { once: true },
+  )
 }
 
 function leaveGame() {
   session++
   game.hidden = true
   phase('closed')
+  if (active && active !== primary) {
+    active.stage.dispose?.()
+    install(primary)
+  }
   cancelMic()
   stopSound()
   closeCard()
@@ -561,7 +584,10 @@ function leaveGame() {
   action = null
 }
 
-async function start(questionIndex) {
+async function start(selected, questionIndex) {
+  chapter = selected
+  text('.school span', chapter.title)
+  text('#summary', chapter.done + ' ' + chapter.but)
   const current = ++session
   game.hidden = false
   document.title = chapter.title + ' · ' + ui.title
@@ -573,12 +599,22 @@ async function start(questionIndex) {
   $('#loader p').hidden = false
   $('#loader button').hidden = true
   try {
-    if (!stage) {
-      loading ??= loadStage()
-      const ready = await loading
-      if (current !== session) return
-      stage = ready
+    if (primary?.c !== chapter) {
+      if (primary) {
+        primary.stage.dispose?.()
+        primary = stage = active = null
+      }
+      const ready = await screen(chapter, budget)
+      if (current !== session) {
+        ready.stage.dispose?.()
+        return
+      }
+      primary = ready
+      install(primary)
+    }
+    if (!initialized) {
       setup()
+      initialized = true
     }
     ask(questionIndex ?? 0)
     if (!single) startChapter()
@@ -597,7 +633,7 @@ async function start(questionIndex) {
   }
 }
 game.hidden = true
-const home = openBook({ book, chapter, budget, reduced, start, leaveGame, micAccess })
+const home = openBook({ book, chapter: auto, budget, reduced, start, leaveGame, micAccess })
 home.launch()
 // Check an existing denial without opening a permission prompt on entry.
 async function checkPermission() {

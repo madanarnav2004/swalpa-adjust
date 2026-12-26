@@ -82,3 +82,8 @@ Sent “ವಾಹನ ನಿಲುಗಡೆ ನಿಷೇಧ” to Transliterate f
 Expected the word for prohibition to keep its Kannada sound.\
 Got “Vahan niluagde pratibandh”, substituting a Hindi word.\
 A way to preserve the source language while changing scripts would have helped.
+
+Sent Bulbul’s recording of “ಒಂದ್ ಕಾಫಿ ಕೊಡಿ” through Saaras with “Ond coffee kodi” and “Hattu coffee kodi” as keyterms.\
+Expected the book’s spelling for one coffee.\
+Saaras returned “Ondu coffee kodi.” Our matcher missed the extra vowel and the improvised reply selected ten coffees.\
+A Kannada example showing how transliteration handles clipped vowels with keyterms would have helped.

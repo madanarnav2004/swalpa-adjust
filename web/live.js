@@ -1,6 +1,8 @@
 import gags from '../content/gags.json' with { type: 'json' }
 
+import { commands } from './catalog.js'
 export const autoScenes = gags.hand_made_scenes.street_auto
+export const liveCommands = [...new Set([...Object.keys(autoScenes), ...commands])]
 
 function line(text, words, length) {
   return (
@@ -20,7 +22,7 @@ export function validReply(reply) {
     Object.keys(reply).length === 5 &&
     ['right', 'wrong', 'other'].includes(reply.meant) &&
     typeof reply.gag === 'string' &&
-    Object.keys(autoScenes).includes(reply.gag) &&
+    liveCommands.includes(reply.gag) &&
     line(reply.headline, 4, 42) &&
     line(reply.punchline, 16, 150) &&
     typeof reply.mark === 'string' &&

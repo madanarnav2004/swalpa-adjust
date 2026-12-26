@@ -2,7 +2,7 @@
 
 Learn Kannada before the Ejipura flyover is complete.
 
-Swalpa Adjust is a voice-first comedy about everyday Bengaluru Kannada. You tell it what’s happening, learn a line, then practise in a 3D street scene. Say one word wrong and the city acts out what you actually said.
+Swalpa Adjust is a voice-first comedy about everyday Bengaluru Kannada. You tell it what’s happening, learn a line, then practise in a 3D scene. Say one word wrong and the city acts out what you actually said.
 
 ## Find a line
 
@@ -10,7 +10,7 @@ Swalpa Adjust is a voice-first comedy about everyday Bengaluru Kannada. You tell
 
 Tap the yellow mic on the flyover and describe your situation. You can also type a few words, then press Enter or tap the arrow. Try “The auto driver wants 300”. Hold up the large Kannada text or tap **Hear it**. If you meant something else, try **Or maybe**.
 
-The book has 60 lines in 20 chapters. **Practise it** opens the matching Auto Basics question. Completing that one practice takes you back to your line. The other 19 chapters say **Practice scene: under construction since 2017**. You can still read and hear their replies.
+The book has 60 lines in 20 chapters. **Practise it** opens the matching question in any of the 18 playable chapters. Completing one practice takes you back to your line. Landlord Basics and Traffic Basics still say **Practice scene: under construction since 2017**. You can read and hear their replies.
 
 When no line fits, you’ll see **ಸ್ವಲ್ಪ ಹೆಲ್ಪ್ ಮಾಡಿ** (Swalpa help maadi, “Please help a little”). Tap **Hear it** to play the line or choose one of the two closest suggestions under **Or maybe**.
 
@@ -37,7 +37,13 @@ In a Chromium browser we submitted one example per language in its own script, t
 | Tamil | No space on the bus | Bus 1 |
 | Telugu | No hot water | PG 2 |
 
-## Play Auto Basics
+## Play a chapter
+
+Scroll down to the book and choose a chapter. Each has three questions, tap and voice answers, a silent outcome and a report card. Direct links also work, for example `/?play=darshini`, `/?play=pg` and `/?play=wedding`.
+
+Auto Basics has ten hand-made scenes. The other 17 playable chapters share five settings, 17 characters, 26 props and 18 reactions. Of their 170 outcomes, 136 use the requested reactions directly. The remaining 34 use a silent stare and the original headline and punchline until their animation is built.
+
+### Auto Basics
 
 Tap **Argue with the autowala** above the search box or [open Auto Basics directly](https://swalpa-adjust-alpha.vercel.app/?play=auto). It has three questions and ten outcomes. Tap the microphone and say the gold line. **Can’t talk right now** switches to tap answers, including **Say nothing**. **Use mic** brings back the microphone. Tap the speech bubble to hear the driver again. If your phone blocks autoplay, tap **Tap to hear** for the first line.
 
@@ -47,11 +53,11 @@ After a correct answer, **Say it wrong** lets you explore while keeping the mark
 
 Completing a chapter adds one plank. **See the flyover** returns to the landing. This browser saves completed chapter IDs when local storage is available. Replays keep the same plank.
 
-The driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). The three saved takes work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound.
+The auto driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). All 54 question recordings, including the 51 for the shared cast, work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound.
 
 ## Run locally
 
-Install Git and Node.js 22.12 or newer with npm. The models and driver recordings are included. You can finish the chapter by tapping with no account or API key.
+Install Git and Node.js 22.12 or newer with npm. The models and all 54 character recordings are included. You can finish all 18 chapters by tapping with no account or API key.
 
 ```sh
 git clone https://github.com/madanarnav2004/swalpa-adjust.git
@@ -76,9 +82,9 @@ Run `npm test` for the automated checks, including mic interruptions, timeouts a
 | [api/embed.js](api/embed.js) and [scripts/pack-search.js](scripts/pack-search.js) | [EmbeddingGemma 2](https://docs.sarvam.ai/api/token-factory/embeddings-api) | Embeds a weak keyword query and prepares the 60 book vectors in advance. |
 | [api/choose.js](api/choose.js) | [Sarvam Prism](https://docs.sarvam.ai/api-reference/decisions/systemone) | Chooses between closely ranked situations from the book. |
 | [api/line.js](api/line.js) | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Speaks the learner’s Kannada reply. Accepts the 60 book lines and one fixed help line. |
-| [api/speak.js](api/speak.js) | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Speaks the driver’s Kannada lines as Yashas. Only a missing saved take needs synthesis. |
+| [api/speak.js](api/speak.js) | [Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Speaks the Kannada questions with the voice assigned to each character. Only a missing saved take needs synthesis. |
 | [api/hear.js](api/hear.js) | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes one complete clip in Kannada transliteration mode using the two expected lines as keyterms. |
-| [api/reply.js](api/reply.js) | [Sarvam 105B Conversations](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) | Writes a short response to an unexpected line and picks one of the ten scenes. |
+| [api/reply.js](api/reply.js) | [Sarvam 105B Conversations](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) | Writes a short response to an unexpected line and picks a built scene from the book. |
 
 [web/voice.js](web/voice.js) handles recording and playback. [web/match.js](web/match.js) checks known practice answers in the browser. [sarvam-notes.md](sarvam-notes.md) records surprises from live API calls.
 
@@ -96,11 +102,11 @@ Ignoring the permission request for eight seconds, or refusing it, opens the tap
 
 ## Unexpected answers
 
-Only a reply the local matcher cannot place goes to `POST /api/reply`. The browser sends the chapter ID, question number and transcript. The server combines the book lines, the live instructions in `content/writer.md` and the ten Auto Basics scenes, then requests a strict JSON reply from [Sarvam 105B Conversations](https://docs.sarvam.ai/api/token-factory/chat-completions).
+Only a reply the local matcher cannot place goes to `POST /api/reply`. The browser sends the chapter ID, question number and transcript. The server combines the book lines, the live instructions in `content/writer.md` and the allowed Auto and shared reactions, then requests a strict JSON reply from [Sarvam 105B Conversations](https://docs.sarvam.ai/api/token-factory/chat-completions).
 
 If Sarvam recognizes an attempt at a known line, the original book outcome and score apply. Otherwise the game plays the selected scene with a new headline, punchline and mark. The server checks that the caption fits a small phone and accepts punchlines up to 16 words. It asks for one rewrite of a bad draft if there’s time. Both attempts share the same six-second window. A failed request, a second bad draft or a timeout plays that question’s English-panic scene. Tap answers and clear matches never call the writing model.
 
-## Driver audio
+## Character audio
 
 `GET /api/speak?chapter=auto&question=1` accepts the chapter ID followed by a question number from 1 to 3. The server takes the speaker and the Kannada line from `content/book.json`. It rejects extra parameters, including text or voice overrides.
 
@@ -110,15 +116,15 @@ The filename in `content/voices/` identifies the exact Bulbul request. The serve
 
 The street uses the lighter crowd models for both four-auto scenes. Lower-powered phones use those models throughout, with simpler lighting, fewer effects and a smaller drawing buffer. If the new models fail to load, the game tries the original 3D street first.
 
-The three short recordings load and decode once. Answering, muting or switching apps stops the current line.
+Only the selected chapter’s models and recordings load when you open it. A live reaction that needs a different prop can request it on demand. If a shared model fails, the game switches to Lite. Answering, muting or switching apps stops the current line.
 
 Use `?lite` for still poses with mouth movement driven by the sound, the same timing, taps and report card. This mode skips the Three.js download. It starts automatically on a slow connection, when the browser signals Data Saver, reports 1 GB of memory or less, or cannot start WebGL 2. Losing the graphics context mid-game also switches to stills and keeps your answers.
 
 ## Offline play and API limits
 
-If the connection drops, tap answers still work. Once the first online visit saves the landing and Lite question frames, a browser with service workers and available storage can reopen the game offline. Reloading starts a fresh playthrough. Extra scene pictures are saved when seen unless Data Saver is on. An unseen outcome offline may show just its caption over the street. The offline cache excludes all API requests, transcripts and microphone recordings.
+If the connection drops, tap answers still work. Once the first online visit saves the landing and Lite question frames, a browser with service workers and available storage can reopen the game offline. Reloading starts a fresh playthrough. The shared chapter pictures are saved as you see them in Lite, unless Data Saver is on. An unseen scene offline may show just its caption. The offline cache excludes all API requests, transcripts and microphone recordings.
 
-One shared limit of **60 requests per minute per IP** covers `/api/hear`, `/api/reply`, `/api/find`, `/api/translate`, `/api/embed`, `/api/choose` and `/api/line`. A lookup can involve more than one request. Phones on the same office or mobile network can share one IP. The driver’s saved recordings through `/api/speak` stay exempt.
+One shared limit of **60 requests per minute per IP** covers `/api/hear`, `/api/reply`, `/api/find`, `/api/translate`, `/api/embed`, `/api/choose` and `/api/line`. A lookup can involve more than one request. Phones on the same office or mobile network can share one IP. The cast’s recordings through `/api/speak` stay exempt.
 
 Board reading has a separate limit of **10 photos per IP per fixed minute**. On Vercel, [the counter](api/_lib/board-limit.js) uses a private Blob store with conditional writes across function instances. Each record holds just a count under a keyed digest of the minute and IP, with a one-day expiry setting. No image, recognised text or raw IP goes into the store. If the counter is unavailable, the server declines the upload before calling Sarvam. Local Vite uses an in-memory counter.
 
@@ -171,6 +177,18 @@ blender --background --factory-startup --python-exit-code 1 --python scripts/pre
 On macOS the Blender executable is usually `/Applications/Blender.app/Contents/MacOS/Blender`. Each export goes to `web/models/preview/`. The shared rig in `web/models/actor.js` uses named parts for the eyes, head, chest, arms and legs. Keep these names and local origins when replacing a character. Run `python3 scripts/envelopes.py` with FFmpeg installed to refresh the mouth tracks for older browsers after changing a recording. Web Audio browsers measure loudness directly from the decoded speech.
 
 After changing a model or shot, run `npm run dev` and open `/scripts/stills.html` on that server in Chrome. Download the rendered archive and extract its WebP files into `web/stills/`. The renderer for these pictures lives outside the public build.
+
+### Shared chapters
+
+To rebuild the 17 characters, five places, optional scenery and 26 props, install the dependencies with `npm ci` and run the following from the repository root.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python scripts/shared/build.py
+```
+
+Add `-- people`, `-- places`, `-- extras`, `-- props` or a single model name such as `-- waiter` to export a subset. The files go into `web/models/shared/`. The auto and the bachelor come from the existing cast.
+
+With `npm run dev` running, open `/scripts/shared/stills.html` in Chrome, choose **Render Lite frames**, then extract the archive into `public/frames/`, keeping the chapter folders. Run `npm test` to check the rigs, Lite frames and reaction list. Each reaction has its own module in `web/gags/shared/`. The timings in `web/catalog.js` are shared by 3D and Lite.
 
 ## Project map
 

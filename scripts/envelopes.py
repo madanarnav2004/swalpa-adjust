@@ -21,9 +21,22 @@ def measure(file):
     return [round(min(1, v * 1.35 / max(rms)), 2) for v in rms]
 
 
-for files, output in [
-    (folder.glob("driver-*.mp3"), "levels.json"),
-    ((folder.parents[1] / "content" / "voices").glob("auto-*.mp3"), "driver-levels.json"),
-]:
-    tracks = [measure(file) for file in sorted(files)]
-    (folder / output).write_text(json.dumps(tracks) + "\n")
+def save(filename, data):
+    (folder / filename).write_text(json.dumps(data) + "\n")
+
+
+save("levels.json", [measure(path) for path in sorted(folder.glob("driver-*.mp3"))])
+
+content = folder.parents[1] / "content"
+cast = {}
+for chapter in json.loads((content / "book.json").read_text())["chapters"]:
+    if "speaker" not in chapter:
+        continue
+    tracks = []
+    for number, _ in enumerate(chapter["moments"], start=1):
+        # Fail on a missing or ambiguous take instead of silently shifting the next line.
+        (voice,) = (content / "voices").glob(f"{chapter['id']}-{number}-*.mp3")
+        tracks.append(measure(voice))
+    cast[chapter["id"]] = tracks
+
+save("cast-levels.json", cast)

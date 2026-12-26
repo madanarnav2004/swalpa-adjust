@@ -94,9 +94,10 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
     $('#match h2').textContent = line.kannada
     $('#say').textContent = line.roman
     $('#english').textContent = line.english
-    $('#practise').hidden = entry?.chapter.id !== playable
-    $('#construction').hidden = !entry || entry.chapter.id === playable
-    $('#practise').onclick = entry?.chapter.id === playable ? () => play(entry.index) : null
+    const built = entry && playable(entry.chapter.id)
+    $('#practise').hidden = !built
+    $('#construction').hidden = !entry || !!built
+    $('#practise').onclick = built ? () => play(entry.chapter.id, entry.index) : null
     hear.onclick = async () => {
       if (speaking) return stopAudio()
       const session = (speaking = new AbortController())

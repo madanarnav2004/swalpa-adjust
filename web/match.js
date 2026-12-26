@@ -13,7 +13,10 @@ function words(text) {
 
 // Roman Kannada varies by vowel length, aspiration and doubled consonants.
 function sound(word) {
+  // Saaras expands the clipped vowel in "ond" and "innond". Keep "hattu"
+  // distinct and keep the strict edit threshold for other short words.
   return word
+    .replace(/^(in+)?ondu$/, '$1ond')
     .replace(/ee/g, 'i')
     .replace(/oo/g, 'u')
     .replace(/([tdkgpb])h/g, '$1')
@@ -45,6 +48,8 @@ export function matchReply(chapter, question, said) {
   if (said.length > 256) return null
   const heard = words(said)
   const script = ['right', 'wrong', 'english'].map((id) => words(get(id).said))
+  const exact = script.findIndex((parts) => parts.join(' ') === heard.join(' '))
+  if (exact >= 0) return get(['right', 'wrong', 'english'][exact])
   const keys = [0, 1].map((i) => script[i].filter((w) => !script[1 - i].includes(w)))
   const phonetic = heard.map(sound)
   const line = phonetic.join('')

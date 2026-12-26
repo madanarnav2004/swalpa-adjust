@@ -72,16 +72,19 @@ export function sign(width, height, paint, pixels = 512) {
   return plane
 }
 
-const spot = document.createElement('canvas')
-spot.width = spot.height = 128
-const ctx = spot.getContext('2d')
-const blur = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-blur.addColorStop(0, '#fff')
-blur.addColorStop(0.52, '#ffffffa8')
-blur.addColorStop(1, '#ffffff00')
-ctx.fillStyle = blur
-ctx.fillRect(0, 0, 128, 128)
-const soft = new THREE.CanvasTexture(spot)
+let soft
+function shadowTexture() {
+  const spot = document.createElement('canvas')
+  spot.width = spot.height = 128
+  const ctx = spot.getContext('2d')
+  const blur = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  blur.addColorStop(0, '#fff')
+  blur.addColorStop(0.52, '#ffffffa8')
+  blur.addColorStop(1, '#ffffff00')
+  ctx.fillStyle = blur
+  ctx.fillRect(0, 0, 128, 128)
+  return new THREE.CanvasTexture(spot)
+}
 const panel = new THREE.PlaneGeometry()
 export function pool(parent, width, depth, color, opacity, glow = false) {
   const mesh = place(
@@ -89,7 +92,7 @@ export function pool(parent, width, depth, color, opacity, glow = false) {
     new THREE.Mesh(
       panel,
       new THREE.MeshBasicMaterial({
-        map: soft,
+        map: (soft ??= shadowTexture()),
         color,
         transparent: true,
         opacity,

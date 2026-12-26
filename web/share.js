@@ -1,16 +1,20 @@
 import { fill } from './engine.js'
 
 // Never forward an Instagram tracking parameter or any other query value.
-export function autoLink() {
-  return location.origin + '/?play=auto'
+export function autoLink(id = 'auto') {
+  return location.origin + '/?play=' + encodeURIComponent(id)
 }
 
-export function reportShare(ui, scores) {
+export function reportShare(ui, scores, chapter) {
   const right = scores.filter((answer) => answer.id === 'right').length
   return {
     title: ui.title,
-    text: fill(ui.shareScore, { right, total: scores.length }),
-    url: autoLink(),
+    text: fill(!chapter || chapter.id === 'auto' ? ui.shareScore : ui.shareChapter, {
+      right,
+      total: scores.length,
+      title: chapter?.title,
+    }),
+    url: autoLink(chapter?.id),
   }
 }
 
