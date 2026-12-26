@@ -51,7 +51,13 @@ export function matchReply(chapter, question, said) {
   const exact = script.findIndex((parts) => parts.join(' ') === heard.join(' '))
   if (exact >= 0) return get(['right', 'wrong', 'english'][exact])
   const keys = [0, 1].map((i) => script[i].filter((w) => !script[1 - i].includes(w)))
-  const phonetic = heard.map(sound)
+  const phonetic = heard.map((word, i) => {
+    // Saaras can write ಹಾಕಿ as "hockey". Only correct a shared word,
+    // never the word that decides between the two answers.
+    if (word === 'hockey' && script[0][i] === 'haaki' && script[1][i] === 'haaki')
+      return sound('haaki')
+    return sound(word)
+  })
   const line = phonetic.join('')
   const targets = script.map((parts) => parts.map(sound).join(''))
   function rank(key) {
