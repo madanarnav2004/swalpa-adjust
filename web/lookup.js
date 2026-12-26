@@ -15,13 +15,16 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
     list = $('#suggestions')
   const picker = $('#boardPicker'),
     board = $('#boardText'),
+    photo = $('#boardPhoto'),
     camera = $('#readBoard')
   camera.title = ui.board.title
   camera.setAttribute('aria-label', ui.board.title)
   $('#boardPicker h2').textContent = ui.board.title
   $('#boardPicker p').textContent = ui.board.privacy
-  $('#takeBoard').textContent = ui.board.take
+  $('#takeBoard span').textContent = ui.board.take
   $('#pickBoard').textContent = ui.board.pick
+  $('#nextBoard').textContent = ui.board.again
+  $('#boardText summary').textContent = ui.board.all
   input.placeholder = ui.question
   input.setAttribute('aria-label', ui.question)
   $('#closeSearch span').textContent = ui.back
@@ -71,7 +74,53 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
   }
   function hideBoard() {
     picker.hidden = board.hidden = true
-    for (const field of board.children) field.textContent = ''
+    for (const field of board.querySelectorAll('h2, p, ol')) field.textContent = ''
+    $('#boardText details').open = false
+    $('#results').classList.remove('withBoard')
+    showPhoto()
+  }
+  // The preview stays in this tab. Forget it as soon as the reader moves on.
+  function showPhoto(blob) {
+    const image = photo.querySelector('img')
+    if (image.src) URL.revokeObjectURL(image.src)
+    if (blob) image.src = URL.createObjectURL(blob)
+    else image.removeAttribute('src')
+    photo.hidden = !blob
+    photo.classList.toggle('reading', !!blob)
+  }
+  function showBoard(result) {
+    const heading = $('#boardText h2')
+    heading.textContent = result.kannada
+    heading.classList.toggle('long', result.kannada.length > 22)
+    $('#boardText .roman').textContent = result.roman
+    $('#boardText .says').textContent = result.says
+    $('#boardText .tip').textContent = result.tip
+    $('#boardText .partial').textContent = result.partial ? ui.board.partial : ''
+    $('#boardText .whole').textContent = result.english
+    $('#boardText ol').replaceChildren(
+      ...result.lines.map((line) => {
+        const item = document.createElement('li')
+        for (const [tag, text] of [
+          ['b', line.english],
+          ['span', line.kannada],
+          ['small', line.roman === line.kannada ? '' : line.roman],
+        ]) {
+          if (!text) continue
+          const part = document.createElement(tag)
+          part.textContent = text
+          if (tag === 'span') part.lang = 'kn'
+          item.append(part)
+        }
+        return item
+      }),
+    )
+    // A one-line board is already all there.
+    $('#boardText details').hidden = result.lines.length < 2 && !result.english && !result.partial
+    $('#results').classList.add('withBoard')
+    photo.classList.remove('reading')
+    board.hidden = false
+    $('#front').scrollTop = 0
+    heading.focus({ preventScroll: true })
   }
   function examples(message = '') {
     hideBoard()
@@ -143,7 +192,7 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
     $('#front').scrollTop = 0
     $('#boardPicker h2').focus({ preventScroll: true })
   }
-  camera.onclick = () => choosePhoto()
+  camera.onclick = $('#nextBoard').onclick = () => choosePhoto()
   const [take, pick] = picker.querySelectorAll('input')
   $('#takeBoard').onclick = () => take.click()
   $('#pickBoard').onclick = () => pick.click()
@@ -156,20 +205,18 @@ export function setupLookup({ book, playable, open, play, back, micAccess }) {
     const session = (active = new AbortController())
     reading = true
     status.textContent = ui.board.waiting
-    const result = await readPhoto(file, session.signal)
+    const result = await readPhoto(file, session.signal, (blob) => {
+      if (active === session) showPhoto(blob)
+    })
     if (active !== session) return
     reading = false
     if (!result || result.limited)
       return choosePhoto(result?.limited ? ui.board.busy : ui.board.failed)
 
     status.textContent = ''
-    $('#boardText h2').textContent = result.kannada
-    $('#boardText .roman').textContent = result.roman
-    $('#boardText .meaning').textContent = result.english
-    board.hidden = false
-    $('#boardText h2').focus({ preventScroll: true })
+    showBoard(result)
     // Let the reader see the board immediately, even on a slow book search.
-    const answer = await search(index, result.english, { signal: session.signal })
+    const answer = await search(index, result.says, { signal: session.signal })
     if (active !== session) return
     if (answer?.match) show(answer.match, [], true)
     else cancel()

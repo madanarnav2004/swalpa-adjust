@@ -47,11 +47,15 @@ async function serve(t, upstream) {
   return { post, calls }
 }
 
+function point(data) {
+  return { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(data) } }] }
+}
+
 function parsed(blocks) {
   return { ...completed, documents: [{ ...completed, pages: [{ ...completed, blocks }] }] }
 }
 
-test('one anonymous JPEG, status polling, ordered table rows, and only the three readings returned', async (t) => {
+test('one anonymous JPEG, status polling, ordered table rows, one clear point and every line returned', async (t) => {
   const { post, calls } = await serve(t, (path, { body }) => {
     if (path.endsWith('/parse')) {
       assert.equal(body.get('language'), 'kn-IN')
@@ -66,6 +70,11 @@ test('one anonymous JPEG, status polling, ordered table rows, and only the three
         { reading_order: 2, text: '<table><tr><td>ಕಾಫಿ</td><td>₹20</td></tr></table>' },
         { reading_order: 1, text: 'ಇಡ್ಲಿ ₹30' },
       ])
+    if (path.endsWith('/completions')) {
+      const { messages } = JSON.parse(body)
+      assert.equal(messages[1].content, '1. ಇಡ್ಲಿ ₹30\n2. ಕಾಫಿ ₹20')
+      return point({ main: 2, says: 'Idli and coffee menu', tip: 'Coffee is ₹20.' })
+    }
     assert.deepEqual(JSON.parse(body), {
       input: 'ಇಡ್ಲಿ ₹30\nಕಾಫಿ ₹20',
       model: 'sarvam-translate:v1',
@@ -77,16 +86,66 @@ test('one anonymous JPEG, status polling, ordered table rows, and only the three
   const result = await post()
   assert.equal(result.headers.get('cache-control'), 'no-store')
   assert.deepEqual(await result.json(), {
-    kannada: 'ಇಡ್ಲಿ ₹30\nಕಾಫಿ ₹20',
-    roman: 'Idli ₹30\nKaafi ₹20',
-    english: 'Idli ₹30\nCoffee ₹20',
+    kannada: 'ಕಾಫಿ ₹20',
+    roman: 'Kaafi ₹20',
+    says: 'Idli and coffee menu',
+    tip: 'Coffee is ₹20.',
+    lines: [
+      { kannada: 'ಇಡ್ಲಿ ₹30', roman: 'Idli ₹30', english: 'Idli ₹30' },
+      { kannada: 'ಕಾಫಿ ₹20', roman: 'Kaafi ₹20', english: 'Coffee ₹20' },
+    ],
+    english: '',
+    partial: false,
   })
   assert.deepEqual(calls, [
     '/doc-ai/v1/job/parse',
     '/doc-ai/v1/job/job-1/status',
     '/doc-ai/v1/job/job-1/results',
     '/translate',
+    '/v2/chat/completions',
   ])
+})
+
+test('an invented price, Kannada script or a broken reply falls back to the translation', async (t) => {
+  const drafts = [
+    { main: 1, says: 'Coffee for 99 rupees', tip: '' },
+    { main: 1, says: 'ಕಾಫಿ shop', tip: '' },
+    { main: 1 },
+    null,
+  ]
+  const { post } = await serve(t, (path) => {
+    if (path.endsWith('/parse')) return { ...completed, job_id: 'id' }
+    if (path.endsWith('/results'))
+      return parsed([{ reading_order: 1, text: '# ಕಾಫಿ ₹೨೦\n# ಕಾಫಿ ₹೨೦\n---' }])
+    if (path.endsWith('/completions')) return point(drafts.shift())
+    return { translated_text: 'Coffee ₹20' }
+  })
+  for (let n = 0; n < 4; n++) {
+    const data = await (await post()).json()
+    assert.equal(data.says, 'Coffee ₹20')
+    assert.equal(data.tip, '')
+    assert.equal(data.lines.length, 1)
+  }
+})
+
+test('the point survives a failed translation, and a wrong number in the tip is dropped', async (t) => {
+  const { post } = await serve(t, (path) => {
+    if (path.endsWith('/parse')) return { ...completed, job_id: 'id' }
+    if (path.endsWith('/results'))
+      return parsed([
+        { reading_order: 1, text: 'ವಾಹನ ನಿಲುಗಡೆ ನಿಷೇಧ' },
+        { reading_order: 2, text: '98xx', confidence: 0.3 },
+      ])
+    if (path.endsWith('/completions'))
+      return point({ main: 9, says: 'No parking', tip: 'The fine is 500 rupees.' })
+    throw new Error('down')
+  })
+  const data = await (await post()).json()
+  assert.equal(data.kannada, 'ವಾಹನ ನಿಲುಗಡೆ ನಿಷೇಧ')
+  assert.equal(data.says, 'No parking')
+  assert.equal(data.tip, '')
+  assert.equal(data.partial, true)
+  assert.equal(data.lines[0].english, '')
 })
 
 test('blank, uncertain, non-Kannada and partial jobs never reach translation', async (t) => {

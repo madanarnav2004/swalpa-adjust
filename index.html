@@ -73,15 +73,37 @@
         <div id="boardPicker" hidden>
           <h2 tabindex="-1"></h2>
           <p></p>
-          <button type="button" class="primary" id="takeBoard"></button>
+          <button type="button" id="takeBoard">
+            <i class="corners" aria-hidden="true"></i>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6.5h3L9 3.5h6l2 3h3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2Z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span></span>
+          </button>
           <button type="button" id="pickBoard"></button>
           <input type="file" accept="image/*" capture="environment" hidden />
           <input type="file" accept="image/*" hidden />
         </div>
+        <div id="boardPhoto" aria-hidden="true" hidden>
+          <img alt="" />
+          <i class="corners"></i>
+          <i class="scan"></i>
+        </div>
         <div id="boardText" hidden>
-          <h2 lang="kn" tabindex="-1"></h2>
-          <p class="roman"></p>
-          <p class="meaning"></p>
+          <div class="sign">
+            <h2 lang="kn" tabindex="-1"></h2>
+            <p class="roman"></p>
+          </div>
+          <p class="says"></p>
+          <p class="tip"></p>
+          <button type="button" id="nextBoard"></button>
+          <details>
+            <summary></summary>
+            <p class="partial"></p>
+            <ol></ol>
+            <p class="whole"></p>
+          </details>
         </div>
         <div id="match" hidden>
           <p id="cue"></p>

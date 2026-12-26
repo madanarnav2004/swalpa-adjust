@@ -320,7 +320,6 @@
   color: var(--hint);
   margin: 26px 0 18px;
 }
-#boardText h2,
 #match h2 {
   font-size: clamp(41px, 11.8vw, 70px);
   font-variation-settings: var(--heavy);
@@ -335,7 +334,6 @@
   gap: 12px;
   justify-content: space-between;
 }
-#boardText .roman,
 #say {
   color: var(--red);
   font-variation-settings: var(--heavy);
@@ -360,7 +358,6 @@
 #hearLine span {
   padding-top: 4px;
 }
-#boardText .meaning,
 #english {
   font-size: 20px;
 }
@@ -466,7 +463,11 @@
 }
 
 #boardPicker,
+#boardPhoto,
 #boardText {
+  --board: #0d5142;
+}
+#boardPicker {
   margin-top: 30px;
 }
 #boardPicker h2 {
@@ -476,29 +477,204 @@
 }
 #boardPicker p {
   color: var(--hint);
-  margin: 5px 0 22px;
+  font-size: 16px;
+  line-height: 1.3;
+  margin: 5px 0 20px;
 }
 #boardPicker button {
   width: 100%;
   min-height: 52px;
 }
+#takeBoard {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  height: clamp(170px, 29vh, 250px);
+  border-radius: 18px;
+  background: var(--board);
+  color: #fff7e6;
+  font-size: 25px;
+  font-variation-settings: var(--heavy);
+}
+#takeBoard svg {
+  width: 52px;
+  height: 52px;
+  color: var(--gold);
+}
 #pickBoard {
   font-weight: 740;
   text-decoration: underline;
+  margin-top: 8px;
+}
+.corners {
+  position: absolute;
+  inset: 16px;
+  pointer-events: none;
+  --edge: linear-gradient(var(--gold), var(--gold)) no-repeat;
+  background:
+    var(--edge) 0 0 / 28px 4px,
+    var(--edge) 0 0 / 4px 28px,
+    var(--edge) 100% 0 / 28px 4px,
+    var(--edge) 100% 0 / 4px 28px,
+    var(--edge) 0 100% / 28px 4px,
+    var(--edge) 0 100% / 4px 28px,
+    var(--edge) 100% 100% / 28px 4px,
+    var(--edge) 100% 100% / 4px 28px;
+}
+#boardPhoto {
+  position: relative;
+  overflow: hidden;
+  margin-top: 20px;
+  height: 118px;
+  border-radius: 16px;
+  background: var(--ink);
+}
+#boardPhoto.reading {
+  height: clamp(220px, 42vh, 380px);
+}
+#boardPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#boardPhoto:not(.reading) i {
+  display: none;
+}
+.scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, #ffc94166 97%, var(--gold) 97%);
+  transform: translateY(-100%);
+  animation: scan 1.7s ease-in-out infinite alternate;
+}
+@keyframes scan {
+  to {
+    transform: translateY(0);
+  }
+}
+.sign {
+  position: relative;
+  padding: 24px 20px 17px;
+  border-radius: 15px;
+  background: var(--board);
+  color: #fff7e6;
+  box-shadow:
+    inset 0 0 0 5px var(--board),
+    inset 0 0 0 8px #fff7e6;
+}
+#boardPhoto + #boardText .sign {
+  margin: -34px 12px 0;
+}
+.sign h2 {
+  font-size: clamp(31px, 9vw, 48px);
+  font-variation-settings: var(--heavy);
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.sign h2.long {
+  font-size: clamp(23px, 6.4vw, 34px);
+}
+.sign .roman {
+  color: var(--gold);
+  font-weight: 760;
+  font-size: 19px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   margin-top: 5px;
 }
-#boardText > * {
-  white-space: pre-line;
+#boardText .says {
+  font-size: clamp(28px, 7.6vw, 38px);
+  font-variation-settings: var(--heavy);
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  margin-top: 22px;
+}
+#boardText .tip {
+  font-size: 20px;
+  line-height: 1.3;
+  margin-top: 7px;
+}
+#boardText .tip:empty,
+#boardText .partial:empty,
+#boardText .whole:empty {
+  display: none;
+}
+#nextBoard {
+  margin-top: 18px;
+  min-height: 46px;
+  padding: 4px 18px 0;
+  border-radius: 24px;
+  background: var(--gold);
+  font-weight: 760;
+}
+#boardText details {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+}
+#boardText summary {
+  cursor: pointer;
+  padding: 15px 0 11px;
+  font-size: 18px;
+  font-weight: 740;
+}
+#boardText .partial {
+  color: var(--red);
+  margin-bottom: 8px;
+}
+#boardText ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#boardText li {
+  padding: 9px 0 7px;
+  border-top: 1px solid var(--border);
   overflow-wrap: anywhere;
 }
-#boardText .roman {
-  margin: 14px 0 8px;
+#boardText li > * {
+  display: block;
+  line-height: 1.3;
 }
-#boardText:not([hidden]) + #match #cue {
-  padding-top: 20px;
+#boardText li b {
+  font-weight: 740;
+}
+#boardText .whole {
+  white-space: pre-line;
+  line-height: 1.35;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+/* The board is the answer. Keep the line to say small underneath it. */
+.withBoard #cue {
+  margin: 14px 0 6px;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
   font-weight: 760;
   color: var(--red);
+}
+.withBoard #match h2 {
+  font-size: 27px;
+}
+.withBoard #say {
+  font-size: 22px;
+}
+.withBoard .readLine {
+  margin: 2px 0;
+}
+.withBoard #practise {
+  margin-top: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan {
+    animation: none;
+    transform: none;
+    opacity: 0.4;
+  }
 }
 @media (max-width: 370px) {
   #situation:placeholder-shown {

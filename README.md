@@ -18,7 +18,9 @@ When no line fits, you’ll see **ಸ್ವಲ್ಪ ಹೆಲ್ಪ್ ಮಾ�
 
 Tap the camera beside the mic, then **Take a photo** or **Choose a photo**. Fill the frame with a Kannada sign. The result shows the Kannada, a Roman reading and the English. When the translation matches one of the 60 situations, **What to say** gives the book reply and its audio.
 
-The browser redraws the image as a JPEG with a maximum long edge of 1600 pixels, dropping the original filename and location metadata. The app processes it in memory and never saves it. **[Sarvam Document AI](https://docs.sarvam.ai/doc-ai/resources/data-retention) retains uploads and results for 45 days by default.** Zero retention requires a separate provider agreement. Keep private details out of the frame.
+The browser redraws the image as a JPEG with a maximum long edge of 2048 pixels, dropping the original filename and location metadata. The app processes it in memory and never saves it. **[Sarvam Document AI](https://docs.sarvam.ai/doc-ai/resources/data-retention) retains uploads and results for 45 days by default.** Zero retention requires a separate provider agreement. Keep private details out of the frame.
+
+The answer comes first: the main line as a sign, what it says in a few English words and what it means for you. **Everything on the board** opens the full text line by line.
 
 ### Languages checked
 
@@ -76,7 +78,7 @@ Run `npm test` for the automated checks, including mic interruptions, timeouts a
 
 | File | Sarvam product | What it does |
 | --- | --- | --- |
-| [api/board.js](api/board.js) | [Document AI Parse](https://docs.sarvam.ai/api-reference/doc-ai/job/parse) and [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Reads printed Kannada, polls the job, then translates the extracted text into English within a 20-second budget. [Roman letters](api/_lib/roman.js) come from the Kannada spelling. |
+| [api/board.js](api/board.js) | [Document AI Parse](https://docs.sarvam.ai/api-reference/doc-ai/job/parse) and [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Reads printed Kannada, polls the job, then translates the extracted text into English within a 20-second budget. [Sarvam 105B Conversations](https://docs.sarvam.ai/api/token-factory/chat-completions) picks the line that matters and sums the board up in at most eight words. The server drops a summary that contains a number missing from the board. If it is late or unusable, the translation is shown instead. [Roman letters](api/_lib/roman.js) come from the Kannada spelling. |
 | [api/find.js](api/find.js) | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Translates one complete situation recording into English with automatic language detection. |
 | [api/translate.js](api/translate.js) | [Language Identification](https://docs.sarvam.ai/api-reference/text/identify-language) and [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) | Identifies ambiguous input and translates non-English descriptions into English. |
 | [api/embed.js](api/embed.js) and [scripts/pack-search.js](scripts/pack-search.js) | [EmbeddingGemma 2](https://docs.sarvam.ai/api/token-factory/embeddings-api) | Embeds a weak keyword query and prepares the 60 book vectors in advance. |

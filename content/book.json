@@ -2643,7 +2643,10 @@
     "waiting": "Reading the board. The signal’s still red anyway.",
     "failed": "Couldn't read that board. Try closer, or straight on.",
     "busy": "Ten photos this minute. Try again in a minute.",
-    "reply": "What to say"
+    "reply": "What to say",
+   "all": "Everything on the board",
+   "again": "Another board",
+   "partial": "Some of it was too blurry to read."
    },
    "submit": "Find my line",
    "back": "Back",
