@@ -97,3 +97,8 @@ Sent a photo of Brahmin’s Coffee Bar’s rate list to Document AI.\
 Expected each price to stay with its item.\
 Some prices came back on separate lines between two dishes. The summary called it a shop selling South Indian food.\
 An example of linking price columns to items on photographed menus would help.
+
+Sent “ಇನ್ನು ಹಾಕಿ” through the browser recorder to Saaras v4 translit with “Swalpa haaki” and “Innu haaki” as keyterms.\
+Expected “Innu haaki” for the second helping at the wedding.\
+Got “Innu hockey.” The game improvised “Extra Hockey” instead of playing “More”.\
+A Kannada example of biasing a word that sounds like an English noun would help.
