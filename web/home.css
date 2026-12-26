@@ -169,6 +169,18 @@
   width: 42px;
   background: none;
 }
+#lookup #readBoard {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+}
+#readBoard svg {
+  width: 26px;
+  height: 26px;
+}
+#situation:placeholder-shown {
+  font-variation-settings: 'wdth' 87;
+}
 #describe svg {
   width: 28px;
   height: 28px;
@@ -308,6 +320,7 @@
   color: var(--hint);
   margin: 26px 0 18px;
 }
+#boardText h2,
 #match h2 {
   font-size: clamp(41px, 11.8vw, 70px);
   font-variation-settings: var(--heavy);
@@ -322,6 +335,7 @@
   gap: 12px;
   justify-content: space-between;
 }
+#boardText .roman,
 #say {
   color: var(--red);
   font-variation-settings: var(--heavy);
@@ -346,6 +360,7 @@
 #hearLine span {
   padding-top: 4px;
 }
+#boardText .meaning,
 #english {
   font-size: 20px;
 }
@@ -447,5 +462,46 @@
   }
   #lookup #submitQuery {
     width: 30px;
+  }
+}
+
+#boardPicker,
+#boardText {
+  margin-top: 30px;
+}
+#boardPicker h2 {
+  font-size: 37px;
+  font-variation-settings: var(--heavy);
+  outline: none;
+}
+#boardPicker p {
+  color: var(--hint);
+  margin: 5px 0 22px;
+}
+#boardPicker button {
+  width: 100%;
+  min-height: 52px;
+}
+#pickBoard {
+  font-weight: 740;
+  text-decoration: underline;
+  margin-top: 5px;
+}
+#boardText > * {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#boardText .roman {
+  margin: 14px 0 8px;
+}
+#boardText:not([hidden]) + #match #cue {
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-weight: 760;
+  color: var(--red);
+}
+@media (max-width: 370px) {
+  #situation:placeholder-shown {
+    font-variation-settings: 'wdth' 75;
   }
 }

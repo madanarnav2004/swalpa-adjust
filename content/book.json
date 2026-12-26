@@ -2618,6 +2618,16 @@
    "tagline": "Learn Kannada before the Ejipura flyover is complete",
    "question": "What's happening to you?",
    "speak": "Describe your situation",
+   "board": {
+    "title": "Read a board",
+    "take": "Take a photo",
+    "pick": "Choose a photo",
+    "privacy": "We remove location data and don’t save your photo. Sarvam keeps uploads for 45 days by default.",
+    "waiting": "Reading the board. The signal’s still red anyway.",
+    "failed": "Couldn't read that board. Try closer, or straight on.",
+    "busy": "Ten photos this minute. Try again in a minute.",
+    "reply": "What to say"
+   },
    "submit": "Find my line",
    "back": "Back",
    "start": "start here",
