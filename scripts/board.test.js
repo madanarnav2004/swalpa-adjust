@@ -139,6 +139,27 @@ test('a bilingual menu uses item names and leaves ambiguous prices in the full t
   assert.ok(!calls.includes('/v2/chat/completions'))
 })
 
+test('a park rule keeps the proof with the owner and requires evidence for each dog accessory', async (t) => {
+  const rows = [
+    'Owners must carry a vaccination certificate for their dogs.',
+    'Put a muzzle on your dog.',
+    'The dog belt is optional.',
+    'ಸಾಕು ನಾಯಿಗಳಿಗೆ ಕಡ್ಡಾಯವಾಗಿ ಲಸಿಕೆ',
+    'ಹಾಕಿಸಿರುವ ಬಗ್ಗೆ ದೃಢೀಕರಣ ಪತ್ರವನ್ನು ಹೊಂದಿರಬೇಕು.',
+    'ನಾಯಿಗಳ ಮುಖಕ್ಕೆ ಕಡ್ಡಾಯವಾಗಿ ಮುಖಗವಸನ್ನು ಹಾಕಿರಬೇಕು.',
+  ]
+  const { post, calls } = await serve(t, (path) => {
+    if (path.endsWith('/parse')) return { ...completed, job_id: 'rules' }
+    if (path.endsWith('/results')) return parsed([{ text: rows.join('\n') }])
+    return { translated_text: 'Park rules' }
+  })
+  const result = await (await post()).json()
+  assert.equal(result.kannada, rows[3])
+  assert.equal(result.says, "Carry your dog's vaccination certificate.")
+  assert.equal(result.tip, 'Use a muzzle on your dog.')
+  assert.ok(!calls.includes('/v2/chat/completions'))
+})
+
 test('dog equipment gets clarified only for the summary, never in the full text', async (t) => {
   const rows = ['ನಿಯಮಗಳು', 'Use a mouth pad for your dog.', 'Hold the dog belt.']
   let messages, translated

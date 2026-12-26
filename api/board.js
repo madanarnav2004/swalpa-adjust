@@ -75,7 +75,7 @@ function gistRules(lines, partial) {
   // When both scripts identify a label, preserve it rather than asking the
   // model to retranslate it. Keep line numbers one-based for checkGist.
   const text = lines.join(' ')
-  const answer = (index, says) => ({ point: { main: index + 1, says, tip: '' } })
+  const answer = (index, says, tip = '') => ({ point: { main: index + 1, says, tip } })
   const route = lines.findIndex((line) =>
     /^\p{Script=Kannada}+ ನಿಗದಿತ ನಿಲುಗಡೆ \p{Script=Kannada}+$/u.test(line),
   )
@@ -111,6 +111,28 @@ function gistRules(lines, partial) {
       const list = new Intl.ListFormat('en-IN')
       if (list.format(items).split(/\s+/).length > 8) items.pop()
       return answer(first, list.format(items))
+    }
+  }
+
+  // On park notices the walker carries the certificate, the dog wears the
+  // equipment. Only use a requirement when both languages support it.
+  const proof = lines.findIndex((line) => /ನಾಯಿ.*ಕಡ್ಡಾಯ.*ಲಸಿಕೆ/.test(line))
+  if (
+    proof >= 0 && /ಲಸಿಕೆ[^.]*ದೃಢೀಕರಣ ಪತ್ರ[^.]*ಹೊಂದಿರಬೇಕು/.test(text) &&
+    /(?:should|must) (?:have|carry) (?:a )?vaccinat(?:ed|ion) certificate[^.]*dogs?\b/i.test(text)
+  ) {
+    const equipment = []
+    if (
+      /ನಾಯಿ[^.]*ಕಡ್ಡಾಯ[^.]*ಮುಖಗವಸ[^.]*ಹಾಕಿರಬೇಕು/.test(text) &&
+      /(?:fix|put) (?:the |a )?(?:mouth pad|muzzle) (?:for|on) (?:their|your) dogs?/i.test(text)
+    ) equipment.push('muzzle')
+    if (
+      /ನಾಯಿ[^.]*ಕಡ್ಡಾಯ[^.]*ಬೆಲ್ಟ್ ಹಾಕಿ/.test(text) &&
+      /(?:fix|use) (?:the |a )?(?:dog belt|leash) and hold/i.test(text)
+    ) equipment.push('leash')
+    if (equipment.length) {
+      const tip = 'Use a ' + equipment.join(' and a ') + ' on your dog.'
+      return answer(proof, "Carry your dog's vaccination certificate.", tip)
     }
   }
 
