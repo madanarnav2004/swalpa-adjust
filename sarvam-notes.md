@@ -87,3 +87,13 @@ Sent Bulbul’s recording of “ಒಂದ್ ಕಾಫಿ ಕೊಡಿ” throug
 Expected the book’s spelling for one coffee.\
 Saaras returned “Ondu coffee kodi.” Our matcher missed the extra vowel and the improvised reply selected ten coffees.\
 A Kannada example showing how transliteration handles clipped vowels with keyterms would have helped.
+
+Sent the Bagepalli–Bengaluru bus board, including “LIMITED STOP”, to Document AI, Translate and 105B.\
+Expected two endpoints and the service type.\
+Parse kept “ಬಾಗೇಪಲ್ಲಿ ನಿಗದಿತ ನಿಲುಗಡೆ ಬೆಂಗಳೂರು”. Translate gave “Limited Stop at Bagapalli, Bangalore” and 105B gave “Bagalapalli fixed stop Bangalore”.\
+A bilingual route example preserving names and the English service label would help.
+
+Sent a photo of Brahmin’s Coffee Bar’s rate list to Document AI.\
+Expected each price to stay with its item.\
+Some prices came back on separate lines between two dishes. The summary called it a shop selling South Indian food.\
+An example of linking price columns to items on photographed menus would help.
