@@ -3,7 +3,6 @@ import { once } from 'node:events'
 import { createServer } from 'node:http'
 import test from 'node:test'
 import { BlobPreconditionFailedError } from '@vercel/blob'
-import board from '../api/board.js'
 import { reservePhoto } from '../api/_lib/board-limit.js'
 import { romanize } from '../api/_lib/roman.js'
 
@@ -24,6 +23,9 @@ function setting(t, name, value) {
 }
 
 async function serve(t, upstream) {
+  // Give each server its own in-memory limit. All requests within a test
+  // still share the same counter and exercise the actual route.
+  const { default: board } = await import('../api/board.js?test=' + encodeURIComponent(t.name))
   setting(t, 'VERCEL', '0')
   setting(t, 'SARVAM_API_KEY', 'test')
   const app = createServer(board)
@@ -104,6 +106,28 @@ test('one anonymous JPEG, status polling, ordered table rows, one clear point an
     '/translate',
     '/v2/chat/completions',
   ])
+})
+
+test('bus names get a reading guide without promoting board text to system instructions', async (t) => {
+  const route = 'ಬಾಗೇಪಲ್ಲಿ ನಿಗದಿತ ನಿಲುಗಡೆ ಬೆಂಗಳೂರು'
+  const notice = 'LIMITED STOP'
+  const { post } = await serve(t, (path, { body }) => {
+    if (path.endsWith('/parse')) return { ...completed, job_id: 'bus' }
+    if (path.endsWith('/results')) return parsed([{ text: route + '\n' + notice }])
+    if (path.endsWith('/completions')) {
+      const { messages } = JSON.parse(body)
+      assert.deepEqual(messages.map((m) => m.role), ['system', 'user'])
+      assert.ok(!messages[0].content.includes(route))
+      assert.ok(messages[1].content.startsWith('1. ' + route + '\n2. ' + notice + '\n'))
+      assert.match(messages[1].content, /Baagēpalli.*bengalooru/i)
+      return point({ main: 1, says: 'Bagepalli – Bengaluru limited-stop bus', tip: '' })
+    }
+    assert.equal(JSON.parse(body).input, route + '\n' + notice)
+    return { translated_text: 'Bagepalli to Bengaluru\nLimited stop' }
+  })
+  const result = await (await post()).json()
+  assert.equal(result.says, 'Bagepalli – Bengaluru limited-stop bus')
+  assert.deepEqual(result.lines.map((line) => line.kannada), [route, notice])
 })
 
 test('an invented price, Kannada script or a broken reply falls back to the translation', async (t) => {
