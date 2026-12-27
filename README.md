@@ -4,6 +4,22 @@ Learn Kannada before the Ejipura flyover is complete.
 
 Swalpa Adjust is a voice-first comedy about everyday Bengaluru Kannada. You tell it what’s happening, learn a line, then practise in a 3D scene. Say one word wrong and the city acts out what you actually said.
 
+## At a glance
+
+**Ask in ten Indian languages:** Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Say or type your situation in any of them and you get the Kannada to say back. [See what we checked](#languages-checked).
+
+**Seven Sarvam products, each doing a job in the app:**
+
+| Product | Job | Code |
+| --- | --- | --- |
+| Saaras | Hears your Kannada in a scene, and your situation in ten languages | [api/hear.js](api/hear.js), [api/find.js](api/find.js) |
+| Bulbul | Speaks for the characters, and says your line when you tap Hear it | [api/speak.js](api/speak.js), [api/line.js](api/line.js) |
+| Sarvam 105B | Decides what happens when you say something unexpected, and sums up a board | [api/reply.js](api/reply.js), [api/board.js](api/board.js) |
+| Mayura / Sarvam Translate | Turns your language into a search, and a board into English | [api/translate.js](api/translate.js), [api/board.js](api/board.js) |
+| Sarvam Prism | Picks the best line when a few in the book are close | [api/choose.js](api/choose.js) |
+| Token Factory | EmbeddingGemma 2 finds lines by meaning when the words don't match | [api/embed.js](api/embed.js) |
+| Document AI | Reads a Kannada board from a photo | [api/board.js](api/board.js) |
+
 ## Find a line
 
 [Play the game](https://swalpa-adjust-alpha.vercel.app/) or [use the lightweight version](https://swalpa-adjust-alpha.vercel.app/?lite).
