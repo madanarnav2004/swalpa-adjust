@@ -196,3 +196,12 @@ test('every scripted line survives two identical hearings', () => {
       ])
         assert.equal(matchReply(ch, q, settle(ch, q, said, said))?.id, id, ch.id + ': ' + said)
 })
+
+test('a joined question and an opposite turn are both heard as said', () => {
+  const pick = (id, i, said) => matchReply(page(id), page(id).moments[i], said)?.id
+  assert.equal(pick('rent', 2, 'Ellide?'), 'right')
+  assert.equal(pick('delivery', 1, 'Edagade tirugi.'), undefined)
+  assert.equal(pick('delivery', 1, 'Balagade tirugi'), 'right')
+  assert.equal(pick('delivery', 1, 'Balgade thirugi'), 'right')
+  assert.equal(heard('delivery', 1, 'Balagade tirugi', 'Edagade tirugi'), 'Edagade tirugi')
+})

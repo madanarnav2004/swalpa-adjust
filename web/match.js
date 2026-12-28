@@ -81,13 +81,18 @@ export function matchReply(chapter, question, said) {
   if (right || wrong) {
     const i = right > wrong ? 0 : 1
     if (otherNumber(phonetic, script[i])) return null
+    // Every word that sets this line apart has to be there. "Edagade tirugi" shares
+    // the turn with "Balagade tirugi", but it is the other way.
+    if (!keys[i].every((key) => rank(key) || near(line, sound(key), 0.34))) return null
     if (edits(line, targets[i]) / targets[i].length <= 0.33) return get(i === 0 ? 'right' : 'wrong')
     return null
   }
   // Recognisers sometimes join two words. Require the complete line in that case.
-  if (targets[0] !== targets[1]) {
-    if (line === targets[0]) return get('right')
-    if (line === targets[1]) return get('wrong')
+  // A vowel shared by both words is only written once, as in "ellide".
+  const joined = (text) => text.replace(/([a-z])\1+/g, '$1')
+  if (joined(targets[0]) !== joined(targets[1])) {
+    if (joined(line) === joined(targets[0])) return get('right')
+    if (joined(line) === joined(targets[1])) return get('wrong')
   }
   const variants = (question.english.spoken || []).map((text) => words(text).map(sound).join(''))
   if ([targets[2], ...variants].some((target) => edits(line, target) / target.length <= 0.22))
@@ -107,6 +112,10 @@ function within(line, word) {
   return Math.min(...row)
 }
 
+function near(line, word, limit) {
+  return within(line, word) / word.length <= limit
+}
+
 // Could this be a rough hearing of that scripted line? Loose about spelling, but
 // the word that separates right from wrong has to be in there somewhere.
 export function resembles(chapter, question, id, said) {
@@ -120,7 +129,7 @@ export function resembles(chapter, question, id, said) {
   const keys = parts.filter((word) => !other.includes(word)).map(sound)
   return (
     edits(heard, target) / target.length <= 0.5 &&
-    (keys.length === 0 || keys.some((key) => within(heard, key) / key.length <= 0.4))
+    (keys.length === 0 || keys.every((key) => near(heard, key, key.length < 6 ? 0.4 : 0.34)))
   )
 }
 
