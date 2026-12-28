@@ -1,4 +1,5 @@
 import book from '../content/book.json' with { type: 'json' }
+import { reactionTrack } from './audio/reactions.js'
 import { chapterScenes } from './engine.js'
 import { validReply, autoScenes } from './live.js'
 import mumbles from './audio/levels.json' with { type: 'json' }
@@ -100,6 +101,10 @@ function prepare() {
   }
 }
 const audio = prepare()
+
+export function reactionSound(command, ensemble) {
+  return reactionTrack(audio?.context, command, ensemble)
+}
 
 // Resume the shared context on the button tap, before waiting for the MP3.
 export function playReply(chapter, number, signal) {

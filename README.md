@@ -130,6 +130,12 @@ If Sarvam recognizes an attempt at a known line, the original book outcome and s
 
 The filename in `content/voices/` identifies the exact Bulbul request. The server can serve these recordings across deployments without another synthesis charge. If a line or speaker changes and the corresponding file is missing, the server requests a new take from Sarvam. Vercel caches successful audio for up to a year. Save new takes before release to keep a later cache miss from generating them again.
 
+## Reaction sounds
+
+All effects are original and generated in the browser. [The synthesizer](web/audio/foley.js) makes the horn, motor, steel cups, coins, crowd, confetti, cricket and other sounds from short tones and filtered noise. There are no external samples or audio downloads for effects. [The cue list](web/audio/reactions.js) uses the same event progress as the 3D and Lite scenes. A fallback stare gets the same single chirp as a scripted stare.
+
+The speaker button controls both dialogue and effects. Muting, leaving the game or switching apps stops active effects and drops the rest of that reaction’s cues. The mic and character lines have priority. Browsers without Web Audio keep the original speech player and silent reactions.
+
 ## On older phones
 
 The street uses the lighter crowd models for both four-auto scenes. Lower-powered phones use those models throughout, with simpler lighting, fewer effects and a smaller drawing buffer. If the new models fail to load, the game tries the original 3D street first.

@@ -1,7 +1,7 @@
 import './style.css'
 import { matchReply } from './match.js'
 import book from '../content/book.json'
-import { speak, hear, improvise, canRecord, within } from './voice.js'
+import { speak, hear, improvise, canRecord, within, reactionSound } from './voice.js'
 import { autoLink, copyText, reportShare, sendReport } from './share.js'
 import { visits } from './visits.js'
 import { beats, replies, record, fill } from './engine.js'
@@ -79,6 +79,7 @@ function measure() {
 }
 
 function stopSound() {
+  action?.track?.stop()
   if (recording) {
     recording.pause()
     stage.idle(elapsed, 0, reduced.matches)
@@ -342,6 +343,7 @@ function answer(reply) {
     outcome,
     time: 0,
     beats: beats(gag.duration),
+    track: sound ? reactionSound(outcome.gag, shared(active.c)) : null,
     held: false,
     revealed: false,
     done: false,
@@ -367,6 +369,8 @@ function tick(a, dt) {
   if (!a.held) {
     stage.reaction(a.gag, a.outcome, Math.min(a.time, a.beats.hold), reduced.matches)
     a.held = a.time >= a.beats.hold
+    if (a.time >= a.beats.event && sound && !capture && !recording)
+      a.track?.tick(a.held ? 1 : (a.time - a.beats.event) / a.gag.duration)
   }
   if (!a.revealed && a.time >= a.beats.headline) {
     a.revealed = true
@@ -521,6 +525,7 @@ function setup() {
   function pause() {
     if (pending != null) cancelAnimationFrame(pending)
     pending = null
+    action?.track?.stop()
     if (capture) inputMode(true, ui.interrupted)
     if (recording) {
       stopSound()
