@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { queue } from './traffic.js'
 import { box, ball } from './effects.js'
 import { suitcase } from '../models/suitcase.js'
 import { group, sign, place, pool } from '../models/library.js'
@@ -15,7 +16,10 @@ const lighting = {
 export function scenery(scene, models, c, low) {
   const set = group(scene)
   const ui = book.ui.scenery
-  const [top, bounce, key, rim, haze] = lighting[c.place]
+  const jam = models.assets.has('flyover')
+  const [top, bounce, key, rim, haze] = jam
+    ? [0xe4d5ff, 0xb3a4d9, 0xffc996, 0xff4724, 0x895781]
+    : lighting[c.place]
   const night = c.place === 'room',
     park = c.place === 'park'
   const sky = new T.HemisphereLight(top, bounce, night ? 1.39 : 1.64)
@@ -46,7 +50,15 @@ export function scenery(scene, models, c, low) {
   scene.background = new T.CanvasTexture(skyMap)
   scene.background.colorSpace = T.SRGBColorSpace
   set.add(models.main)
-  if (models.extra) {
+  const traffic = jam ? group(set) : null
+  if (traffic) {
+    const { bus, car } = queue(traffic, models)
+    bus.position.set(-1.176, 0, -1.318)
+    car.position.set(1.085, 0, -1.261)
+    traffic.add(models.extra)
+    models.extra.position.set(0.357, 0, -1.083)
+    models.extra.rotation.y = 0.437
+  } else if (models.extra) {
     set.add(models.extra)
     if (c.decor === 'auto') {
       models.extra.position.set(-0.35, 0, -1.89)
@@ -99,6 +111,10 @@ export function scenery(scene, models, c, low) {
     if (c.decor === 'car') board(ui.car, -0.422, 1.591, -1.64, 0.462, 0.13, '#ffbb27', '#201a24')
     if (c.decor === 'bus') board(ui.bus, -0.361, 2.749, -1.019, 2.785, 0.409, '#23253a', '#ffb446')
     if (c.decor === 'barricade') board(ui.barricade, 0, 0.495, -1.159, 0.805, 0.345)
+  }
+  if (jam) {
+    const brake = new T.PointLight(0xff341a, 3.3, 3.9)
+    place(set, brake, -1.17, 0.858, -0.462)
   }
   if (models.bag) {
     const luggage = suitcase(set, models.bag)
@@ -172,6 +188,7 @@ export function scenery(scene, models, c, low) {
   }
   return {
     set,
+    queue: traffic,
     sky,
     sun,
     edge,

@@ -561,11 +561,12 @@
    "learn": "fiction",
    "done": "You now know how to be a bachelor whose family is coming later.",
    "but": "They are not coming. He knows.",
-   "place": "gate (hand-made)",
+   "place": "gate",
+   "speaker": "manjunath_kn_ivr",
    "who": "landlord",
    "search": "landlord owner house flat rent bachelor tenant house hunting interview",
    "silence": {
-    "gag": "cctv",
+    "gag": "cameras",
     "headline": "9 cameras",
     "punchline": "You went quiet. The society group already has your photo."
    },
@@ -584,20 +585,20 @@
      "search": "bachelor family married single only families allowed",
      "checked_by": null,
      "right": {
-      "gag": "photo",
+      "gag": "photo:LOADING",
       "headline": "Family: loading",
       "punchline": "They’re coming next month. They’ve been coming next month since 2019.",
       "mark": "9/10"
      },
      "wrong": {
-      "gag": "mother",
+      "gag": "parachute",
       "headline": "She heard",
       "punchline": "You said you don’t want a family. She brought pickle.",
       "mark": "−10/10",
       "said": "Family beda"
      },
      "english": {
-      "gag": "shut",
+      "gag": "shutter:NOT TO-LET",
       "headline": "Not to-let",
       "punchline": "This house is no longer vacant. It was never vacant.",
       "mark": "0/10",
@@ -624,14 +625,14 @@
       "mark": "7/10"
      },
      "wrong": {
-      "gag": "tower",
+      "gag": "tower:cash",
       "headline": "72 months",
       "punchline": "You said six years. He’s already counting.",
       "mark": "−6/10",
       "said": "Aaru varsha saaku"
      },
      "english": {
-      "gag": "kidney",
+      "gag": "scale:5 MONTHS",
       "headline": "He wants both",
       "punchline": "One kidney is five months. You need ten. One of them is refundable.",
       "mark": "5/10",
@@ -652,20 +653,20 @@
      "search": "party friends late night rules drink smoke",
      "checked_by": null,
      "right": {
-      "gag": "uncle",
+      "gag": "keys",
       "headline": "You got the house",
       "punchline": "You sleep at 9:30 now. You have always slept at 9:30.",
       "mark": "10/10"
      },
      "wrong": {
-      "gag": "party",
+      "gag": "disco",
       "headline": "He’s in",
       "punchline": "You said let’s party. Rent is up 20%. He’s bringing the speakers.",
       "mark": "6/10",
       "said": "Party maadona!"
      },
      "english": {
-      "gag": "rules",
+      "gag": "scroll:47 RULES|12. No laughing after 10|13. No reason to laugh before 10",
       "headline": "47 rules",
       "punchline": "Rule 12: no laughing after 10. Rule 13: no reason to laugh before 10.",
       "mark": "2/10",
@@ -2263,11 +2264,13 @@
    "learn": "patience",
    "done": "You now know how to get home.",
    "but": "It’s tomorrow.",
-   "place": "traffic jam (hand-made)",
+   "place": "street",
+   "decor": "auto",
+   "speaker": "yashas_kn_sales",
    "who": "auto driver",
    "search": "traffic jam stuck late road silk board signal flyover commute office",
    "silence": {
-    "gag": "cow",
+    "gag": "jam:cow",
     "headline": "She noticed",
     "punchline": "You went quiet. The cow took it personally."
    },
@@ -2286,20 +2289,20 @@
      "search": "late where are you friend calling five minutes on the way",
      "checked_by": null,
      "right": {
-      "gag": "tree",
+      "gag": "tree:1",
       "headline": "Five minutes",
       "punchline": "That was Tuesday. A tree has grown.",
       "mark": "10/10"
      },
      "wrong": {
-      "gag": "tree5",
+      "gag": "tree:5",
       "headline": "Five years",
       "punchline": "You said five years. First honest answer this city has heard.",
       "mark": "8/10",
       "said": "Aidu varsha!"
      },
      "english": {
-      "gag": "honk",
+      "gag": "jam:honk",
       "headline": "We know",
       "punchline": "Everyone honked so your friend could hear the proof.",
       "mark": "4/10",
@@ -2320,20 +2323,20 @@
      "search": "jam stuck space adjust move traffic",
      "checked_by": null,
      "right": {
-      "gag": "squeeze",
+      "gag": "jam:squeeze",
       "headline": "Everything fits",
       "punchline": "The bus is still holding its breath.",
       "mark": "10/10"
      },
      "wrong": {
-      "gag": "jamdance",
+      "gag": "jam:dance",
       "headline": "0 metres",
       "punchline": "You said dance a little. You moved zero metres, but beautifully.",
       "mark": "9/10",
       "said": "Swalpa dance maadi"
      },
      "english": {
-      "gag": "cow",
+      "gag": "jam:cow",
       "headline": "The cow heard",
       "punchline": "She has decided to sit. Right there.",
       "mark": "1/10",
@@ -2354,20 +2357,20 @@
      "search": "flyover ejipura shortcut route go",
      "checked_by": null,
      "right": {
-      "gag": "jump",
+      "gag": "jam:jump",
       "headline": "Home",
       "punchline": "Four kilometres in nine seconds. The gate closed at 10. It’s 10:04.",
       "mark": "10/10"
      },
      "wrong": {
-      "gag": "jump",
+      "gag": "jam:jump",
       "headline": "Too late",
       "punchline": "You said no. He was already on it.",
       "mark": "5/10",
       "said": "Beda, beda!"
      },
      "english": {
-      "gag": "jump",
+      "gag": "jam:jump",
       "headline": "82% finished",
       "punchline": "You asked if it’s finished. He only heard “finished”.",
       "mark": "6/10",

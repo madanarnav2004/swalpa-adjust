@@ -68,7 +68,8 @@ export function locationFor(chapter, outcome) {
   if (!outcome.live) return chapter
   if (Object.prototype.hasOwnProperty.call(autoScenes, outcome.gag))
     return book.chapters.find((c) => c.id === 'auto')
-  if (shared(chapter)) return chapter
+  // Traffic needs the whole queue, including the driver's rig and the bridge.
+  if (shared(chapter) && !outcome.gag.startsWith('jam:')) return chapter
   return (
     book.chapters.find((c) => shared(c) && chapterScenes(c).some((o) => o.gag === outcome.gag)) ??
     chapter

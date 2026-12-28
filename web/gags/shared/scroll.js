@@ -15,9 +15,19 @@ export function make(state, data) {
     ctx.textAlign = 'left'
     ctx.fillStyle = '#2b2130'
     ctx.font = '720 42px "Anek Kannada Variable"'
+    // An excerpt keeps the printed rule numbers, including the omitted rows.
+    const excerpt = items.every((line) => /^\d+\. /.test(line))
+    if (excerpt) {
+      ctx.fillStyle = '#d1baa0'
+      for (let i = 0; i < 35; i++) {
+        if (i >= 11 && i <= 16) continue
+        ctx.fillRect(38, 113 + i * 30, w * (0.53 + ((i * 0.29) % 0.33)), 7)
+      }
+    }
     items.forEach((line, i) => {
-      const y = 154 + i * 78
-      ctx.fillText(i + 1 + '. ' + line, 32, y, w - 63)
+      const y = (excerpt ? 487 : 154) + i * 78
+      ctx.fillStyle = excerpt ? '#9b3323' : '#2b2130'
+      ctx.fillText(excerpt ? line : i + 1 + '. ' + line, 32, y, w - 63)
       ctx.fillStyle = '#cfb88b'
       ctx.fillRect(29, y + 28, w - 58, 2)
       ctx.fillStyle = '#2b2130'

@@ -26,7 +26,8 @@ test('only GET for numbered lines in playable chapters can reach the speech serv
   for (const path of [
     '/api/speak',
     '/api/speak?text=hello',
-    '/api/speak?chapter=landlord&question=1',
+    '/api/speak?chapter=landlord&question=4',
+    '/api/speak?chapter=stag&question=1',
     ...[
       '',
       '0',

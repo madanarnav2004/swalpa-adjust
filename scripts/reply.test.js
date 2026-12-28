@@ -114,8 +114,16 @@ test('shared chapters send their own speakers and lines and accept reactions fro
   const { messages } = JSON.parse(model.mock.calls[0].arguments[1].body)
   assert.ok(messages[0].content.includes(c.moments[1].they.kannada))
   assert.ok(messages[0].content.includes(c.who))
-  assert.equal((await send({ ...input, chapter: 'traffic' })).status, 400)
-  assert.equal(model.mock.callCount(), 1)
+  for (const id of ['landlord', 'traffic']) {
+    const chapter = book.chapters.find((c) => c.id === id)
+    const result = await send({ ...input, chapter: id })
+    assert.equal(result.status, 200)
+    const { messages } = JSON.parse(model.mock.calls.at(-1).arguments[1].body)
+    assert.ok(messages[0].content.includes(chapter.moments[0].they.kannada))
+    assert.ok(messages[0].content.includes(chapter.who))
+  }
+  assert.equal((await send({ ...input, chapter: 'stag' })).status, 400)
+  assert.equal(model.mock.callCount(), 3)
 })
 
 test('reject prompt, model, chapter, question and transcript overrides before billing', async (t) => {

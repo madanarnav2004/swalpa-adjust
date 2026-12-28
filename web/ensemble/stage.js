@@ -123,6 +123,7 @@ export async function makeEnsemble(canvas, chapter, context, low = false) {
     shot = {}
     clock = 0
     lights.set.visible = true
+    if (lights.queue) lights.queue.visible = true
     lights.sun.intensity = lights.key
     lights.sky.intensity = lights.ambient
     lights.sky.color.copy(lights.day)

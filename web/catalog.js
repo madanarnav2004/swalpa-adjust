@@ -23,6 +23,15 @@ const seconds = {
   fling: 1.144,
   halo: 1.105,
   tower: 1.135,
+  parachute: 1.2,
+  shutter: 0.94,
+  cut: 1.12,
+  scale: 1.06,
+  keys: 1.144,
+  disco: 1.2,
+  cameras: 1.14,
+  tree: 1.2,
+  jam: 1.2,
 }
 export const sharedNames = Object.keys(seconds)
 export const duration = (command) => (built(command) ? seconds[kind(command)] : seconds.stare)

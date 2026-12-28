@@ -36,10 +36,12 @@ export function make({ fx, models, me, you }, name) {
     const target = left.add(right).multiplyScalar(0.5)
     pivot.position.set(
       mix(-0.67, target.x, flight),
-      mix(1.229 + 0.266 * wind, target.y + 0.162, flight) + 1.267 * 4 * flight * (1 - flight),
+      mix(1.229 + 0.266 * wind, target.y + (name === 'key' ? 0 : 0.162), flight) +
+        1.267 * 4 * flight * (1 - flight),
       mix(0.293, target.z + 0.066, flight),
     )
-    pivot.rotation.set(0, flight * 2.349, Math.PI * 2 * flight)
+    if (name === 'key') pivot.rotation.set(0, -0.15, (Math.PI * 2 - 1.033) * flight)
+    else pivot.rotation.set(0, flight * 2.349, Math.PI * 2 * flight)
     for (let i = 0; i < 12; i++) {
       const a = (2 * Math.PI * i) / 12
       rays(

@@ -13,12 +13,9 @@ import { take } from '../api/_lib/recording.js'
 const chapters = book.chapters.filter(shared)
 const scenes = chapters.flatMap(chapterScenes)
 
-test('all 17 shared chapters have three complete questions, silence, speech and report copy', () => {
-  assert.equal(chapters.length, 17)
-  assert.deepEqual(
-    book.chapters.filter((c) => !c.speaker).map((c) => c.id),
-    ['landlord', 'traffic'],
-  )
+test('all 19 shared chapters have three complete questions, silence, speech and report copy', () => {
+  assert.equal(chapters.length, 19)
+  assert.equal(book.chapters.filter((c) => c.speaker).length, 20)
   for (const c of chapters) {
     assert.ok(c.done && c.but)
     assert.match(c.speaker, /_kn_/)
@@ -56,6 +53,15 @@ test('only built reactions and exact book arguments can be improvised', async (t
   assert.equal(locationFor(chapters[0], { gag: 'drop', live: true }).id, 'auto')
   assert.equal(locationFor(chapters[0], { gag: 'yes' }), chapters[0])
   assert.equal(locationFor(auto, { gag: 'drop:chapati', live: true }).id, 'pg')
+  for (const id of ['landlord', 'traffic']) {
+    const c = chapters.find((c) => c.id === id)
+    for (const outcome of chapterScenes(c)) {
+      assert.ok(built(outcome.gag), outcome.gag)
+      assert.notEqual(frameKey(c, outcome.gag), 'stare')
+      assert.equal(locationFor(c, outcome), c)
+    }
+  }
+  assert.equal(locationFor(chapters[0], { gag: 'jam:squeeze', live: true }).id, 'traffic')
   const files = await readdir('web/gags/shared')
   assert.deepEqual(files.sort(), sharedNames.map((n) => n + '.js').sort())
   assert.deepEqual(new Set(commands.map(kind)), new Set(sharedNames))
@@ -73,6 +79,8 @@ test('only built reactions and exact book arguments can be improvised', async (t
     assert.ok(valid(key), key)
   for (const key of [
     'cow',
+    'jam:missing',
+    'tree:999',
     'sign:UNSCRIPTED',
     'rain:missing',
     'crowd:bouncer',
@@ -84,7 +92,7 @@ test('only built reactions and exact book arguments can be improvised', async (t
 })
 
 test('every outcome has a Lite frame, with a shared stare for unfinished commands', async () => {
-  assert.equal(scenes.length, 170)
+  assert.equal(scenes.length, 190)
   assert.equal(scenes.filter((o) => !built(o.gag)).length, 34)
   for (const c of chapters) {
     const keys = new Set(['stare'])
@@ -134,7 +142,7 @@ test('every role fits the bachelor rig and each chapter stays inside its model b
   const extras = new Set([...places].flatMap((p) => library.places[p]))
   assert.equal(places.size, 5)
   assert.equal(extras.size, 12)
-  assert.deepEqual(cast, new Set(library.people.filter((n) => n !== 'bouncer')))
+  assert.deepEqual(cast, new Set([...library.people.filter((n) => n !== 'bouncer'), 'auto driver']))
   assert.equal(library.props.length, 26)
   for (const [section, names] of Object.entries({
     people: cast,
@@ -144,7 +152,8 @@ test('every role fits the bachelor rig and each chapter stays inside its model b
   })) {
     for (const name of names) {
       const key = section + '-' + name
-      const info = name === 'auto' ? await mesh('auto', 'cast') : await mesh(key)
+      const castModel = { auto: 'auto', 'auto driver': 'driver-curls' }[name]
+      const info = castModel ? await mesh(castModel, 'cast') : await mesh(key)
       if (section === 'people') {
         assert.deepEqual(info.joints, boy.joints)
         assert.ok(info.triangles <= 30000, key)
@@ -161,6 +170,10 @@ test('every role fits the bachelor rig and each chapter stays inside its model b
       (c.decor ? all.get('extras-' + c.decor) : 0) +
       library.props.reduce((n, k) => n + all.get('props-' + k), 0) +
       (c.who === 'newcomer' ? (await mesh('suitcase', 'cast')).bytes : 0) +
+      (c.id === 'landlord' ? all.get('people-aunty') : 0) +
+      (c.id === 'traffic'
+        ? (await mesh('flyover', 'cast')).bytes + all.get('extras-bus') + all.get('extras-car')
+        : 0) +
       chapterScenes(c)
         .filter((o) => o.gag.startsWith('crowd:'))
         .reduce((n, o) => n + all.get('people-' + o.gag.split(':')[1]), 0)

@@ -55,8 +55,13 @@ async function render(c) {
       age: 0.806,
       price: 1,
       phone: 1,
+      'jam:jump': 0.515,
+      'jam:squeeze': 0.628,
+      'jam:dance': 0.698,
+      'jam:honk': 0.71,
+      disco: 0.611,
     }
-    const p = peakTime[outcome.gag.split(':')[0]] ?? 1
+    const p = peakTime[outcome.gag] ?? peakTime[outcome.gag.split(':')[0]] ?? 1
     stage.reaction(action, outcome, beats(action.duration).event + action.duration * p, false)
     await capture(key)
   }
@@ -66,7 +71,9 @@ async function render(c) {
 button.onclick = async () => {
   button.disabled = true
   await document.fonts.load('800 56px "Anek Kannada Variable"', 'ಶ್ರೀ Adjust')
+  const requested = new URLSearchParams(location.search).getAll('chapter')
   for (const c of book.chapters.filter(shared)) {
+    if (requested.length && !requested.includes(c.id)) continue
     status.textContent = c.title
     await render(c)
   }

@@ -26,7 +26,7 @@ Swalpa Adjust is a voice-first comedy about everyday Bengaluru Kannada. You tell
 
 Tap the yellow mic on the flyover and describe your situation. You can also type a few words, then press Enter or tap the arrow. Try “The auto driver wants 300”. Hold up the large Kannada text or tap **Hear it**. If you meant something else, try **Or maybe**.
 
-The book has 60 lines in 20 chapters. **Practise it** opens the matching question in any of the 18 playable chapters. Completing one practice takes you back to your line. Landlord Basics and Traffic Basics still say **Practice scene: under construction since 2017**. You can read and hear their replies.
+The book has 60 lines in 20 chapters. **Practise it** opens the matching question for any of the 60 lines. Completing one practice takes you back to your line.
 
 When no line fits, you’ll see **ಸ್ವಲ್ಪ ಹೆಲ್ಪ್ ಮಾಡಿ** (Swalpa help maadi, “Please help a little”). Tap **Hear it** to play the line or choose one of the two closest suggestions under **Or maybe**.
 
@@ -59,7 +59,9 @@ In a Chromium browser we submitted one example per language in its own script, t
 
 Scroll down to the book and choose a chapter. Each has three questions, tap and voice answers, a silent outcome and a report card. Direct links also work, for example `/?play=darshini`, `/?play=pg` and `/?play=wedding`.
 
-Auto Basics has ten hand-made scenes. The other 17 playable chapters share five settings, 17 characters, 26 props and 18 reactions. Of their 170 outcomes, 136 use the requested reactions directly. The remaining 34 use a silent stare and the original headline and punchline until their animation is built.
+Auto Basics has ten hand-made scenes. The other 19 chapters share five settings, the cast, 26 props and 27 reaction modules. Of their 190 outcomes, 156 have their own scripted action. The remaining 34 use a stare with the original headline and punchline until their animation is built.
+
+[Landlord Basics](https://swalpa-adjust-alpha.vercel.app/?play=landlord) brings the Deposit landlord back to the gate. Try “Family beda” or say nothing. In [Traffic Basics](https://swalpa-adjust-alpha.vercel.app/?play=traffic), ask the driver to squeeze through the jam with “Swalpa adjust maadi”. Both chapters have all ten outcomes in 3D and Lite.
 
 ### Auto Basics
 
@@ -71,11 +73,11 @@ After a correct answer, **Say it wrong** lets you explore while keeping the mark
 
 Completing a chapter adds one plank. **See the flyover** returns to the landing. This browser saves completed chapter IDs when local storage is available. Replays keep the same plank.
 
-The auto driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). All 54 question recordings, including the 51 for the shared cast, work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound.
+The auto driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). All 60 question recordings, including the 57 for the shared cast, work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound.
 
 ## Run locally
 
-Install Git and Node.js 22.12 or newer with npm. The models and all 54 character recordings are included. You can finish all 18 chapters by tapping with no account or API key.
+Install Git and Node.js 22.12 or newer with npm. The models and all 60 character recordings are included. You can finish all 20 chapters by tapping with no account or API key.
 
 ```sh
 git clone https://github.com/madanarnav2004/swalpa-adjust.git
@@ -210,9 +212,9 @@ To rebuild the 17 characters, five places, optional scenery and 26 props, instal
 blender --background --factory-startup --python-exit-code 1 --python scripts/shared/build.py
 ```
 
-Add `-- people`, `-- places`, `-- extras`, `-- props` or a single model name such as `-- waiter` to export a subset. The files go into `web/models/shared/`. The auto and the bachelor come from the existing cast.
+Add `-- people`, `-- places`, `-- extras`, `-- props` or a single model name such as `-- waiter` to export a subset. The files go into `web/models/shared/`. The auto, driver, flyover and bachelor come from the existing cast.
 
-With `npm run dev` running, open `/scripts/shared/stills.html` in Chrome, choose **Render Lite frames**, then extract the archive into `public/frames/`, keeping the chapter folders. Run `npm test` to check the rigs, Lite frames and reaction list. Each reaction has its own module in `web/gags/shared/`. The timings in `web/catalog.js` are shared by 3D and Lite.
+With `npm run dev` running, open `/scripts/shared/stills.html` in Chrome, choose **Render Lite frames**, then extract the archive into `public/frames/`, keeping the chapter folders. Add `?chapter=landlord&chapter=traffic` to the exporter URL to rebuild only those chapters. Run `npm test` to check the rigs, Lite frames and reaction list. Each reaction has its own module in `web/gags/shared/`. The timings in `web/catalog.js` are shared by 3D and Lite.
 
 ## Project map
 

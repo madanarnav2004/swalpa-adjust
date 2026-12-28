@@ -64,7 +64,76 @@ function impact(prop) {
   return 'thud'
 }
 
+const traffic = {
+  honk: [
+    [0, 'horn', 0.657],
+    [0.248, 'horn', 0.945],
+    [0.496, 'horn', 1.197],
+    [0.683, 'horn', 1.163, 0.72],
+  ],
+  squeeze: [
+    [0.03, 'squeak', 0.733],
+    [0.278, 'motor'],
+    [0.846, 'swish', 1.4],
+  ],
+  dance: [
+    [0, 'horn', 0.92, 0.56],
+    [0.212, 'thud'],
+    [0.424, 'horn', 1.33, 0.59],
+    [0.636, 'thud', 1.23],
+    [0.848, 'step'],
+  ],
+  cow: [
+    [0.064, 'step'],
+    [0.218, 'step', 1.19],
+    [0.39, 'step'],
+    [0.59, 'moo'],
+    [0.847, 'thud', 0.891],
+  ],
+  jump: [
+    [0, 'motor', 1.23, 0.66],
+    [0.117, 'launch', 0.883],
+    [0.901, 'thud'],
+    [0.943, 'clink', 0.68, 0.52],
+  ],
+}
+
 const shared = {
+  parachute: [
+    [0.128, 'swish', 0.589],
+    [0.774, 'step'],
+    [0.813, 'clink', 1.38, 0.64],
+  ],
+  shutter: [
+    [0, 'paper', 0.7],
+    [0.173, 'brake', 0.72],
+    [0.558, 'thud'],
+    [0.626, 'clink', 0.61],
+  ],
+  cut: [
+    [0, 'paper'],
+    [0.35, 'swish'],
+    [0.539, 'swish', 1.195],
+    [0.716, 'coin'],
+  ],
+  scale: [
+    [0.231, 'swish'],
+    [0.632, 'thud', 1.21],
+    [0.684, 'chime', 1.327],
+  ],
+  keys: [
+    [0.145, 'swish', 0.77],
+    [0.784, 'clink'],
+    [0.842, 'coin', 0.816],
+  ],
+  disco: [
+    [0.177, 'confetti'],
+    [0.23, 'crowd', 1.153, 0.77],
+  ],
+  cameras: [
+    ...Array.from({ length: 9 }, (_, i) => [i * 0.058, 'tick', 1.01 + i * 0.045, 0.74]),
+    [0.856, 'shutter'],
+  ],
   stare: [[0.93, 'cricket']],
   crowd: [
     [0.14, 'crowd'],
@@ -124,6 +193,20 @@ export function cues(command, ensemble) {
   const name = kind(command)
   const prop = command.slice(name.length + 1)
   switch (name) {
+    case 'jam':
+      return traffic[prop]
+    case 'tree':
+      return [
+        [0.043, 'thud', 0.857, 0.65],
+        ...Array.from({ length: Number(prop) }, (_, i) => [
+          0.22 + i * 0.082,
+          'paper',
+          0.62 + i * 0.135,
+          0.76,
+        ]),
+        [0.63, 'swish', 0.89],
+      ]
+
     case 'drop':
       return [
         [0.2, 'swish'],

@@ -4,15 +4,17 @@ import { load } from './cast.js'
 import { loader, group, pool } from './library.js'
 import { rigPerson } from './performer.js'
 import { chapterScenes } from '../engine.js'
-import { kind } from '../catalog.js'
 
 // URL strings are resolved at build time. Only this chapter's cast, scenery
 // and scripted props are decoded. New live props can be requested on demand.
-const files = import.meta.glob('./shared/*.glb', {
-  query: '?url&no-inline',
-  eager: true,
-  import: 'default',
-})
+const files = import.meta.glob(
+  ['./shared/*.glb', './cast/driver-curls.glb', './cast/crowd-driver-curls.glb'],
+  {
+    query: '?url&no-inline',
+    eager: true,
+    import: 'default',
+  },
+)
 const variations = {
   landlord: 1.01,
   pguncle: 0.967,
@@ -28,7 +30,10 @@ export async function ensembleModels(c, low) {
   const assets = new Map(),
     pending = new Map()
   async function read(key) {
-    const url = files['./shared/' + key + '.glb']
+    const url =
+      key === 'people-auto driver'
+        ? files[low ? './cast/crowd-driver-curls.glb' : './cast/driver-curls.glb']
+        : files['./shared/' + key + '.glb']
     if (!url) throw new Error('Missing asset ' + key)
     const { scene } = await loader.loadAsync(url)
     scene.traverse((m) => {
@@ -60,6 +65,9 @@ export async function ensembleModels(c, low) {
     if (['drop', 'rain', 'fling', 'tower'].includes(type) && arg) return need('props-' + arg)
     if (type === 'crowd' && arg) return need('people-' + arg)
     if (type === 'flood') return need('props-fish')
+    if (type === 'keys') return need('props-key')
+    if (type === 'cut') return need('props-cash')
+    if (type === 'parachute') return need('people-aunty')
   }
   const stationary = {
     counter: ['coffee', 'idli'],
@@ -68,15 +76,19 @@ export async function ensembleModels(c, low) {
     pipe: ['bucket'],
   }
   const surroundings = c.who === 'landlord' ? ['key'] : stationary[c.decor || c.place] || []
-  const [boy, extra, bag] = await Promise.all([
+  const traffic = c.who === 'auto driver'
+  const [boy, extra, bag, bridge] = await Promise.all([
     load(low ? 'crowd-bachelor' : 'bachelor', low),
     c.decor === 'auto' ? load('auto', low) : c.decor ? need('extras-' + c.decor) : null,
     c.who === 'newcomer' ? load('suitcase', low) : null,
-    need('places-' + c.place),
+    traffic ? load('flyover', low) : null,
     need('people-' + c.who),
+    need('places-' + c.place),
+    ...(traffic ? [need('extras-bus'), need('extras-car')] : []),
     ...chapterScenes(c).map((o) => warm(o.gag)),
     ...surroundings.map((n) => need('props-' + n)),
   ])
+  if (bridge) assets.set('flyover', bridge)
   function object(name) {
     return assets.get('props-' + name).clone()
   }
@@ -108,7 +120,10 @@ export async function ensembleModels(c, low) {
     }
   }
   function person(parent, role = 'bachelor', shade = true) {
-    const rig = role === 'bachelor' ? boy : rigPerson(clone(assets.get('people-' + role)), false)
+    const rig =
+      role === 'bachelor'
+        ? boy
+        : rigPerson(clone(assets.get('people-' + role)), role === 'auto driver')
     const root = group(parent)
     const height = variations[role] ?? 1
     root.scale.setScalar(height)

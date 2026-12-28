@@ -140,6 +140,24 @@ export function synthesize(name) {
       // One lonely chirrup, no looping ambience.
       for (let i = 0; i < 4; i++) tone(i * 0.032, 0.026, 0.088, 4110 + 27 * i, 4460, 0.006, 1.6)
       break
+    case 'moo':
+      layer(
+        0,
+        0.583,
+        0.28,
+        (t, p) => {
+          const phase = tau * (105 * t + 16 * t * Math.sin(4 * p)) + 0.16 * Math.sin(39 * t)
+          return (
+            Math.sin(phase) +
+            0.85 * Math.sin(phase * 2) +
+            0.48 * Math.sin(phase * 3) +
+            0.25 * Math.sin(phase * 5)
+          )
+        },
+        0.112,
+        1.13,
+      )
+      break
     case 'water':
       noise(0, 0.722, 0.59, 126, 3700, 0.13, 2)
       for (let i = 0; i < 16; i++) {
