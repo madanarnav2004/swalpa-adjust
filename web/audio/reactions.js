@@ -98,7 +98,77 @@ const traffic = {
   ],
 }
 
+const passing = {
+  bus: [
+    [0, 'motor', 0.85, 0.69],
+    [0.104, 'horn', 0.724],
+    [0.384, 'step'],
+    [0.531, 'clink', 0.69],
+    [0.712, 'swish', 0.81],
+  ],
+  scooter: [
+    [0, 'motor', 1.46],
+    [0.169, 'horn', 1.43, 0.59],
+    [0.467, 'motor', 1.091, 0.63],
+    [0.785, 'swish', 1.33],
+  ],
+  auto: [0.018, 0.259, 0.501].flatMap((p, i) => [
+    [p, 'motor', 1.42 + i * 0.076, 0.364],
+    [p + 0.118, 'horn', 0.92 + i * 0.116, 0.67],
+  ]),
+}
+
 const shared = {
+  yes: [
+    [0.196, 'confetti'],
+    [0.301, 'crowd', 1.183, 0.592],
+    [0.827, 'step', 0.925],
+  ],
+  bald: [
+    [0.044, 'clipper'],
+    [0.275, 'swish'],
+    [0.591, 'paper', 1.134],
+    [0.797, 'chime', 1.472, 0.781],
+  ],
+  spin: [
+    [0.103, 'swish', 0.864],
+    [0.462, 'swish', 1.127],
+    [0.831, 'squeak', 1.218],
+    [0.894, 'tick'],
+  ],
+  tache: [
+    [0.098, 'paper', 0.91],
+    [0.343, 'squeak', 1.319],
+    [0.708, 'tick', 1.617],
+  ],
+  cow: traffic.cow,
+  weigh: [
+    [0.231, 'swish'],
+    [0.632, 'thud', 1.21],
+    [0.701, 'squeak', 1.61, 0.55],
+  ],
+  grow: [
+    [0.109, 'launch', 0.673],
+    [0.706, 'thud', 0.698],
+    [0.823, 'step', 0.812],
+  ],
+  shrink: [
+    [0.095, 'zip'],
+    [0.521, 'squeak', 1.413],
+    [0.763, 'step', 1.958],
+  ],
+  uncle: [
+    [0.092, 'swish'],
+    [0.466, 'thud', 1.552, 0.74],
+    [0.582, 'clink', 1.389],
+    [0.749, 'paper', 1.275],
+  ],
+  ice: [
+    [0.048, 'water', 1.423],
+    [0.223, 'freeze', 0.863],
+    [0.668, 'step', 1.33],
+    [0.852, 'squeak', 1.199],
+  ],
   parachute: [
     [0.128, 'swish', 0.589],
     [0.774, 'step'],
@@ -185,14 +255,15 @@ const shared = {
   ],
 }
 
-// A shared 'yes' currently shows the fallback stare, whereas Auto's 'yes'
-// actually fires the confetti. Always follow the stage chosen for live replies.
+// A scripted reaction and its live equivalent use the same stage clock.
 export function cues(command, ensemble) {
   if (!ensemble) return auto[command]
   if (!built(command)) return shared.stare
   const name = kind(command)
-  const prop = command.slice(name.length + 1)
+  const prop = command.slice(command.indexOf(':') + 1)
   switch (name) {
+    case 'pass':
+      return passing[prop]
     case 'jam':
       return traffic[prop]
     case 'tree':

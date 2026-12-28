@@ -94,6 +94,9 @@ export function scenery(scene, models, c, low) {
     })
     return item
   }
+  // Hide the parked shadow and sign when the vehicle drives away.
+  const parked = group(set)
+  let busSign
   if (c.place === 'street') {
     const shift = { car: 0, scooter: 1, barricade: 2, auto: 3, cart: 4 }[c.decor] ?? 0
     ui.street.forEach((line, i) =>
@@ -107,9 +110,12 @@ export function scenery(scene, models, c, low) {
         (i + shift) % 2 ? '#165450' : '#a03121',
       ),
     )
-    pool(set, 4.33, 1.492, 0x24132d, 0.84).position.set(-0.538, 0.019, -1.426)
+    pool(parked, 4.33, 1.492, 0x24132d, 0.84).position.set(-0.538, 0.019, -1.426)
     if (c.decor === 'car') board(ui.car, -0.422, 1.591, -1.64, 0.462, 0.13, '#ffbb27', '#201a24')
-    if (c.decor === 'bus') board(ui.bus, -0.361, 2.749, -1.019, 2.785, 0.409, '#23253a', '#ffb446')
+    if (c.decor === 'bus') {
+      busSign = board(ui.bus, -0.361, 2.749, -1.019, 2.785, 0.409, '#23253a', '#ffb446')
+      parked.add(busSign)
+    }
     if (c.decor === 'barricade') board(ui.barricade, 0, 0.495, -1.159, 0.805, 0.345)
   }
   if (jam) {
@@ -189,6 +195,8 @@ export function scenery(scene, models, c, low) {
   return {
     set,
     queue: traffic,
+    parked,
+    busSign,
     sky,
     sun,
     edge,

@@ -35,7 +35,10 @@ test('every playable outcome and live command has audible cues ordered inside it
   for (const c of book.chapters.filter((c) => c.speaker)) {
     for (const { gag } of chapterScenes(c)) {
       check(gag, shared(c))
-      if (shared(c) && !built(gag)) assert.deepEqual(cues(gag, true), cues('stare', true))
+      if (shared(c)) {
+        assert.ok(built(gag), gag)
+        if (gag !== 'stare') assert.notDeepEqual(cues(gag, true), cues('stare', true), gag)
+      }
     }
   }
   for (const command of liveCommands) check(command, !Object.hasOwn(autoScenes, command))
@@ -52,6 +55,7 @@ test('the crash follows the fall, the meter hits on its bounce and the stare get
   assert.equal(cues('drop:key', true)[1][0], 0.622)
   assert.equal(cues('yes', false)[0][1], 'confetti')
   assert.deepEqual(cues('stare', true), [[0.93, 'cricket']])
+  assert.deepEqual(cues('unknown', true), cues('stare', true))
 })
 
 test('a slow frame crosses each cue once, and stopping cancels both tails and future cues', () => {

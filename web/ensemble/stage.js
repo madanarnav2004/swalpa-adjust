@@ -108,21 +108,27 @@ export async function makeEnsemble(canvas, chapter, context, low = false) {
   }
   const leftX = counter ? -0.824 : -0.783
   const leftZ = counter ? -0.655 : -0.107
+  const shadowSize = me.shadow.scale.clone()
   function stand() {
     me.step(0.811, 0, 0.12)
     you.step(leftX, 0, leftZ)
     me.root.rotation.set(0, -0.628, 0)
     you.root.rotation.set(0, 0.598, 0)
+    me.shadow.scale.copy(shadowSize)
+    you.shadow.scale.copy(shadowSize)
     me.root.scale.setScalar(me.height)
     you.root.scale.setScalar(you.height)
   }
   function reset(q) {
+    act?.dispose?.()
     clear(fx, keep)
     act = null
     progress = 0
     shot = {}
     clock = 0
     lights.set.visible = true
+    lights.parked.visible = true
+    if (models.extra) models.extra.visible = true
     if (lights.queue) lights.queue.visible = true
     lights.sun.intensity = lights.key
     lights.sky.intensity = lights.ambient
@@ -214,6 +220,7 @@ export async function makeEnsemble(canvas, chapter, context, low = false) {
       renderer.setDrawingBufferSize(w, h, scale)
     },
     dispose() {
+      act?.dispose?.()
       clear(scene)
       lights.sun.shadow.dispose()
       mainColor.dispose()

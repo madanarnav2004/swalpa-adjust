@@ -140,6 +140,38 @@ export function synthesize(name) {
       // One lonely chirrup, no looping ambience.
       for (let i = 0; i < 4; i++) tone(i * 0.032, 0.026, 0.088, 4110 + 27 * i, 4460, 0.006, 1.6)
       break
+    case 'clipper':
+      layer(
+        0,
+        0.398,
+        0.196,
+        (t, p) => {
+          const phase = tau * (122 * t + 151 * t * t) + 0.84 * Math.sin(32 * t)
+          return (
+            (Math.sin(phase) + 0.48 * Math.sin(3 * phase) + 0.27 * Math.sin(7 * phase)) *
+            (1 + 0.4 * Math.cos(tau * 64 * t))
+          )
+        },
+        0.038,
+        0.63,
+      )
+      noise(0.078, 0.28, 0.132, 1806, 7269)
+      break
+    case 'freeze':
+      // Crystals run up the sides, then the lid sets with one sharp crack.
+      noise(0, 0.39, 0.44, 1600, 7300, 0.098, 0.7)
+      for (let i = 0; i < 10; i++) {
+        const at = i * 0.032 + random() * 0.012
+        noise(at, 0.027, 0.54, 810, 8750)
+        tone(at, 0.076, 0.107, 1400 + i * 249, 1260 + i * 247)
+      }
+      metal(0.329, 0.246, 1791)
+      break
+    case 'zip':
+      tone(0, 0.397, 0.254, 820, 151, 0.018, 0.99)
+      tone(0, 0.397, 0.115, 1622, 397, 0.018, 1.14)
+      noise(0, 0.316, 0.45, 615, 6300, 0.122, 1.47)
+      break
     case 'moo':
       layer(
         0,

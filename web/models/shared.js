@@ -4,11 +4,12 @@ import { load } from './cast.js'
 import { loader, group, pool } from './library.js'
 import { rigPerson } from './performer.js'
 import { chapterScenes } from '../engine.js'
+import { kind } from '../catalog.js'
 
 // URL strings are resolved at build time. Only this chapter's cast, scenery
 // and scripted props are decoded. New live props can be requested on demand.
 const files = import.meta.glob(
-  ['./shared/*.glb', './cast/driver-curls.glb', './cast/crowd-driver-curls.glb'],
+  ['./shared/*.glb', './cast/driver-curls.glb', './cast/crowd-driver-*.glb'],
   {
     query: '?url&no-inline',
     eager: true,
@@ -33,7 +34,9 @@ export async function ensembleModels(c, low) {
     const url =
       key === 'people-auto driver'
         ? files[low ? './cast/crowd-driver-curls.glb' : './cast/driver-curls.glb']
-        : files['./shared/' + key + '.glb']
+        : key.startsWith('people-crowd-driver-')
+          ? files['./cast/' + key.slice('people-'.length) + '.glb']
+          : files['./shared/' + key + '.glb']
     if (!url) throw new Error('Missing asset ' + key)
     const { scene } = await loader.loadAsync(url)
     scene.traverse((m) => {
@@ -60,8 +63,15 @@ export async function ensembleModels(c, low) {
     if (!pending.has(key)) pending.set(key, read(key))
     return pending.get(key)
   }
+  const drivers = ['crowd-driver-silver', 'crowd-driver-quiff', 'crowd-driver-pencil']
   function warm(command) {
-    const [type, arg] = command.split(':')
+    const type = kind(command)
+    const arg = command.split(':')[1]
+    if (type === 'bald') return need('props-hair')
+    if (type === 'weigh') return need('props-' + arg)
+    if (type === 'ice') return need('props-penguin')
+    if (type === 'pass' && arg === 'auto')
+      return Promise.all(drivers.map((role) => need('people-' + role)))
     if (['drop', 'rain', 'fling', 'tower'].includes(type) && arg) return need('props-' + arg)
     if (type === 'crowd' && arg) return need('people-' + arg)
     if (type === 'flood') return need('props-fish')
@@ -123,7 +133,10 @@ export async function ensembleModels(c, low) {
     const rig =
       role === 'bachelor'
         ? boy
-        : rigPerson(clone(assets.get('people-' + role)), role === 'auto driver')
+        : rigPerson(
+            clone(assets.get('people-' + role)),
+            role === 'auto driver' || drivers.includes(role),
+          )
     const root = group(parent)
     const height = variations[role] ?? 1
     root.scale.setScalar(height)
@@ -142,6 +155,7 @@ export async function ensembleModels(c, low) {
   }
   return {
     person,
+    drivers,
     batch,
     object,
     warm,

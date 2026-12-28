@@ -3,14 +3,15 @@ import { group } from '../../models/library.js'
 import { box, ball, solid } from '../../ensemble/effects.js'
 import { arc, beat, ease } from '../../motion.js'
 
-export function make({ fx, you, me, lights }) {
+export function make({ fx, you, me, lights, low }) {
   const mirror = solid(fx, new T.IcosahedronGeometry(0.294, 2), 0xbabcd8, 0, 2.495, 0, {
     flatShading: true,
     roughness: 0.13,
     metalness: 0.4,
   })
-  const spot = new T.PointLight(0xff318f, 9, 4.5)
-  fx.add(spot)
+  // Adding a light mid-shot recompiles the whole set on smaller phones.
+  const spot = low ? lights.sky : new T.PointLight(0xff318f, 9, 4.5)
+  if (!low) fx.add(spot)
   const pink = new T.Color(0xff4398),
     blue = new T.Color(0x3989ff)
   const right = new T.Vector3()
@@ -50,7 +51,8 @@ export function make({ fx, you, me, lights }) {
     const move = reduced ? 0.74 : beat(1.96 * p + 0.09)
     const light = reduced ? 0.32 : arc(p)
     lights.sun.intensity = lights.key * 0.5
-    spot.position.set(move, 1.79, 1.15)
+    if (low) spot.intensity = lights.ambient * 1.49
+    else spot.position.set(move, 1.79, 1.15)
     spot.color.copy(pink).lerp(blue, light)
     mirror.rotation.y = p * 5
     for (const dance of dancers) dance(p, move)

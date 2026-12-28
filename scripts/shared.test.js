@@ -48,8 +48,16 @@ test('only built reactions and exact book arguments can be improvised', async (t
   const { locationFor } = await vite.ssrLoadModule('/web/playback.js')
   const auto = book.chapters.find((c) => c.id === 'auto')
   for (const o of scenes) {
-    assert.equal(gag(o.gag), gag(built(o.gag) ? kind(o.gag) : 'stare'))
+    assert.ok(built(o.gag), o.gag)
+    assert.equal(gag(o.gag), gag(kind(o.gag)))
+    if (o.gag !== 'stare') assert.notEqual(gag(o.gag), gag('stare'), o.gag)
   }
+  assert.equal(gag('unknown'), gag('stare'))
+  for (const [command, action] of [
+    ['shut:CLOSED', 'shutter'], ['party', 'disco'], ['cctv', 'cameras'], ['mother', 'parachute'],
+  ]) assert.equal(gag(command), gag(action), command)
+  for (const [command, id] of [['pass:auto', 'directions'], ['pass:bus', 'bus'], ['pass:scooter', 'delivery']])
+    assert.equal(locationFor(chapters[0], { gag: command, live: true }).id, id)
   assert.equal(locationFor(chapters[0], { gag: 'drop', live: true }).id, 'auto')
   assert.equal(locationFor(chapters[0], { gag: 'yes' }), chapters[0])
   assert.equal(locationFor(auto, { gag: 'drop:chapati', live: true }).id, 'pg')
@@ -78,7 +86,8 @@ test('only built reactions and exact book arguments can be improvised', async (t
   for (const key of [...Object.keys(library.hand_made_scenes.street_auto), ...commands])
     assert.ok(valid(key), key)
   for (const key of [
-    'cow',
+    'cow:missing',
+    'pass:missing',
     'jam:missing',
     'tree:999',
     'sign:UNSCRIPTED',
@@ -91,9 +100,10 @@ test('only built reactions and exact book arguments can be improvised', async (t
   assert.equal(liveCommands.length, new Set(liveCommands).size)
 })
 
-test('every outcome has a Lite frame, with a shared stare for unfinished commands', async () => {
+test('all 190 shared outcomes have Lite frames and only scripted stares use the stare frame', async () => {
   assert.equal(scenes.length, 190)
-  assert.equal(scenes.filter((o) => !built(o.gag)).length, 34)
+  assert.equal(sharedNames.length, 38)
+  assert.equal(scenes.filter((o) => o.gag === 'stare').length, 11)
   for (const c of chapters) {
     const keys = new Set(['stare'])
     for (const q of c.moments) {
@@ -103,8 +113,11 @@ test('every outcome has a Lite frame, with a shared stare for unfinished command
     }
     for (const outcome of chapterScenes(c)) {
       const key = frameKey(c, outcome.gag)
-      if (!built(outcome.gag) || outcome.gag === 'stare') assert.equal(key, 'stare')
-      else assert.equal(chapterScenes(c)[Number(key)].gag, outcome.gag)
+      if (outcome.gag === 'stare') assert.equal(key, 'stare')
+      else {
+        assert.match(key, /^\d+$/, outcome.gag)
+        assert.equal(chapterScenes(c)[Number(key)].gag, outcome.gag)
+      }
       keys.add(key)
     }
     const folder = 'public/frames/' + c.id + '/'

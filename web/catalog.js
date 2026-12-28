@@ -32,11 +32,33 @@ const seconds = {
   cameras: 1.14,
   tree: 1.2,
   jam: 1.2,
+  grow: 1.06,
+  shrink: 0.98,
+  uncle: 1.16,
+  ice: 1.2,
+  pass: 1.2,
+  tache: 0.925,
+  cow: 1.19,
+  weigh: 1.06,
+  bald: 1.195,
+  spin: 1.2,
+  yes: 1.1,
 }
 export const sharedNames = Object.keys(seconds)
 export const duration = (command) => (built(command) ? seconds[kind(command)] : seconds.stare)
 export const shared = (c) => !!c.speaker && !c.set
-export const kind = (command) => command.split(':', 1)[0]
+// The original book and the two newer chapters name a few actions differently.
+// Keep the author's command (and its arguments) when choosing a Lite frame.
+const aliases = new Map([
+  ['shut', 'shutter'],
+  ['party', 'disco'],
+  ['cctv', 'cameras'],
+  ['mother', 'parachute'],
+])
+export function kind(command) {
+  const name = command.split(':', 1)[0]
+  return aliases.get(name) ?? name
+}
 export const built = (command) => sharedNames.includes(kind(command))
 export const commands = [
   ...new Set(
