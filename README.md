@@ -59,7 +59,7 @@ In a Chromium browser we submitted one example per language in its own script, t
 
 Scroll down to the book and choose a chapter. Each has three questions, tap and voice answers, a silent outcome and a report card. Direct links also work, for example `/?play=darshini`, `/?play=pg` and `/?play=wedding`.
 
-Auto Basics has ten hand-made scenes. The other 19 chapters share five settings, the cast, 26 props and 27 reaction modules. Of their 190 outcomes, 156 have their own scripted action. The remaining 34 use a stare with the original headline and punchline until their animation is built.
+All 200 outcomes across 20 chapters play in 3D and Lite. Auto Basics has ten hand-made scenes. The other 19 chapters share five settings, the cast, 26 props and 38 reaction modules. All 190 shared outcomes play their scripted action, including the 11 that call for a stare.
 
 [Landlord Basics](https://swalpa-adjust-alpha.vercel.app/?play=landlord) brings the Deposit landlord back to the gate. Try “Family beda” or say nothing. In [Traffic Basics](https://swalpa-adjust-alpha.vercel.app/?play=traffic), ask the driver to squeeze through the jam with “Swalpa adjust maadi”. Both chapters have all ten outcomes in 3D and Lite.
 
@@ -120,6 +120,20 @@ The browser sends one complete recording to `POST /api/hear?chapter=auto&questio
 
 Ignoring the permission request for eight seconds, or refusing it, opens the tap answers. An empty clip or nine seconds without a transcription asks you to say it again, and a second miss opens the taps. Locking the screen stops recording and discards the unfinished answer. Unlock and tap an answer or choose **Use mic** to start again. A real pause in a working recording still plays the silent scene.
 
+### How well it hears
+
+The game chose the expected response for **140 of 140 clips** across all 20 chapters. We used **synthetic speech** from Sarvam Bulbul v4 Flash (Chaitra). We played the clips through Chromium’s virtual microphone. The game recorded each one, sent it to live Saaras v4 and matched the transcript against the book.
+
+| What we said | What the game should do | Passed |
+| --- | --- | ---: |
+| One correct line per question | Give credit | 60/60 |
+| One scripted mistake per question | Recognise that specific mistake | 60/60 |
+| One unscripted mistake per chapter | Leave it open for improvisation | 20/20 |
+
+Both earlier misses passed on fresh recordings. In Rent, “Elli ide?” earned credit. In Delivery, “Edagade tirugi” (turn left) stayed unscripted instead of scoring as a right turn. [The matcher test](scripts/hear.test.js) also checks the joined spelling “Ellide?”.
+
+These results measure which answer the game chose. They don’t measure word-for-word transcription, the improvised joke or how well a phone hears different speakers in traffic.
+
 ## Unexpected answers
 
 Only a reply the local matcher cannot place goes to `POST /api/reply`. The browser sends the chapter ID, question number and transcript. The server combines the book lines, the live instructions in `content/writer.md` and the allowed Auto and shared reactions, then requests a strict JSON reply from [Sarvam 105B Conversations](https://docs.sarvam.ai/api/token-factory/chat-completions).
@@ -134,7 +148,7 @@ The filename in `content/voices/` identifies the exact Bulbul request. The serve
 
 ## Reaction sounds
 
-All effects are original and generated in the browser. [The synthesizer](web/audio/foley.js) makes the horn, motor, steel cups, coins, crowd, confetti, cricket and other sounds from short tones and filtered noise. There are no external samples or audio downloads for effects. [The cue list](web/audio/reactions.js) uses the same event progress as the 3D and Lite scenes. A fallback stare gets the same single chirp as a scripted stare.
+All effects are original and generated in the browser. [The synthesizer](web/audio/foley.js) makes the horn, motor, steel cups, coins, crowd, confetti, cricket and other sounds from short tones and filtered noise. There are no external samples or audio downloads for effects. [The cue list](web/audio/reactions.js) uses the same event progress as the 3D and Lite scenes. Each scripted stare gets one cricket chirp.
 
 The speaker button controls both dialogue and effects. Muting, leaving the game or switching apps stops active effects and drops the rest of that reaction’s cues. The mic and character lines have priority. Browsers without Web Audio keep the original speech player and silent reactions.
 
