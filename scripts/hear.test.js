@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import book from '../content/book.json' with { type: 'json' }
-import { matchReply } from '../web/match.js'
+import { matchReply, settle } from '../web/match.js'
 import hear from '../api/hear.js'
 
 const c = book.chapters.find((ch) => ch.id === 'auto')
@@ -104,7 +104,13 @@ test('POST only, limited audio, book keyterms, no transcript caching or credenti
     assert.equal(r.status, 200)
     assert.equal(r.headers.get('cache-control'), 'no-store')
     assert.deepEqual(await r.json(), { transcript: 'Koramangala beda' })
-    const [url, opts] = upstream.mock.calls[i].arguments
+    const calls = upstream.mock.calls.slice(i * 2).map((call) => call.arguments)
+    const [url, opts] = calls.find(([, options]) => options.body.has('keyterms'))
+    const plain = calls.find(([, options]) => !options.body.has('keyterms'))[1].body
+    assert.equal(plain.get('model'), 'saaras:v4')
+    assert.equal(plain.get('language_code'), 'kn-IN')
+    assert.equal(plain.get('mode'), 'translit')
+    assert.deepEqual(Buffer.from(await plain.get('file').arrayBuffer()), data)
     assert.equal(url, 'https://api.sarvam.ai/speech-to-text')
     assert.equal(opts.headers['api-subscription-key'], 'test')
     const terms = [
@@ -118,7 +124,8 @@ test('POST only, limited audio, book keyterms, no transcript caching or credenti
     assert.deepEqual(opts.body.getAll('keyterms'), [JSON.stringify(terms[i])])
     assert.deepEqual(Buffer.from(await opts.body.get('file').arrayBuffer()), data)
   }
-  assert.equal(upstream.mock.callCount(), 3)
+  // Each answer is heard twice: with the two lines, and without any hint.
+  assert.equal(upstream.mock.callCount(), 6)
   for (const [id, terms] of [
     ['pg', ['Innond kodi', 'Innond beda']],
     ['landlord', ['Family aamele barthare', 'Family beda']],
@@ -130,7 +137,62 @@ test('POST only, limited audio, book keyterms, no transcript caching or credenti
       body: Buffer.concat([Buffer.from('1a45dfa3', 'hex'), Buffer.alloc(100)]),
     })
     assert.equal(extra.status, 200)
-    const sent = upstream.mock.calls.at(-1).arguments[1].body.get('keyterms')
+    const sent = upstream.mock.calls
+      .slice(-2)
+      .map((call) => call.arguments[1].body.get('keyterms'))
+      .find(Boolean)
     assert.deepEqual(JSON.parse(sent), terms)
   }
+})
+
+const page = (id) => book.chapters.find((ch) => ch.id === id)
+const heard = (id, i, guided, plain) => settle(page(id), page(id).moments[i], guided, plain)
+
+test('a hint never turns something else into a scripted answer', () => {
+  // The first hearing knows the two lines and bends towards them.
+  assert.equal(heard('darshini', 0, 'Hattu coffee kodi', 'Mooru coffee kodi'), 'Mooru coffee kodi')
+  assert.equal(heard('darshini', 0, 'Ond coffee kodi', 'Eradu tea kodi'), 'Eradu tea kodi')
+  assert.equal(heard('auto', 2, 'Swalpa dance maadi', 'Swalpa jaasti maadi'), 'Swalpa jaasti maadi')
+  assert.equal(heard('auto', 0, 'Koramangala beda', 'Indiranagar hogi'), 'Indiranagar hogi')
+  assert.equal(
+    heard('landlord', 1, 'Aaru tingalu saaku', 'Mooru tingalu saaku'),
+    'Mooru tingalu saaku',
+  )
+  assert.equal(heard('auto', 0, 'Koramangala barthira', 'Koramangala?'), 'Koramangala?')
+})
+test('a rough second hearing does not cost the player a scripted answer', () => {
+  for (const [id, i, guided, plain] of [
+    ['darshini', 0, 'Ond coffee kodi', 'And coffee kodi'],
+    ['darshini', 0, 'Hattu coffee kodi', 'Hathu kaapi kodi'],
+    ['auto', 0, 'Koramangala barthira', 'Kormangla bartira'],
+    ['auto', 2, 'Swalpa kammi maadi', 'Swalpa kami madi'],
+    ['cricket', 0, 'Ee sala cup namde', 'I sala cup namdhe'],
+    ['wedding', 0, 'Innu haaki', 'Innu hockey'],
+    ['traffic', 0, 'Aidu nimisha', 'Idu nimisha'],
+  ])
+    assert.equal(heard(id, i, guided, plain), guided)
+  // The two hearings disagree about which line it was. Trust the one that knows both.
+  assert.equal(heard('cricket', 0, 'Ee sala cup nimde', 'Ee sala cup namde'), 'Ee sala cup nimde')
+})
+test('one missing hearing falls back to the other', () => {
+  assert.equal(heard('auto', 0, 'Koramangala beda', null), 'Koramangala beda')
+  assert.equal(heard('auto', 0, null, 'Koramangala beda'), 'Koramangala beda')
+  assert.equal(heard('auto', 0, '', ''), '')
+})
+test('a different number is never the scripted number', () => {
+  const pick = (id, i, said) => matchReply(page(id), page(id).moments[i], said)?.id
+  assert.equal(pick('landlord', 1, 'Aidu tingalu saaku'), undefined)
+  assert.equal(pick('pg', 2, 'Mooru jana iddare'), undefined)
+  assert.equal(pick('landlord', 1, 'Aaru tingalu saaku'), 'right')
+  assert.equal(pick('pg', 2, 'Naalku jana iddare'), 'right')
+})
+test('every scripted line survives two identical hearings', () => {
+  for (const ch of book.chapters)
+    for (const q of ch.moments)
+      for (const [id, said] of [
+        ['right', q.you.roman],
+        ['wrong', q.wrong.said],
+        ['english', q.english.said],
+      ])
+        assert.equal(matchReply(ch, q, settle(ch, q, said, said))?.id, id, ch.id + ': ' + said)
 })

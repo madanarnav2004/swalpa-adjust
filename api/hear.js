@@ -1,4 +1,5 @@
 import book from '../content/book.json' with { type: 'json' }
+import { settle } from '../web/match.js'
 import { audio } from './_lib/audio.js'
 import { withLimit } from './_lib/limit.js'
 
@@ -9,4 +10,13 @@ function moment(query) {
   return chapter?.moments[Number(number) - 1]
 }
 
-export default withLimit((req, res, started) => audio(req, res, started, moment))
+function choose(q, guided, plain) {
+  return settle(
+    book.chapters.find((c) => c.moments.includes(q)),
+    q,
+    guided,
+    plain,
+  )
+}
+
+export default withLimit((req, res, started) => audio(req, res, started, moment, choose))

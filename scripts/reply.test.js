@@ -197,7 +197,7 @@ test('an overlong, too wide or malformed draft gets one fresh attempt', async (t
   }
 })
 
-test('two bad drafts play the current question’s English scene', async (t) => {
+test('two bad drafts ask again instead of acting out another line', async (t) => {
   const send = await endpoint(t)
   let attempts = 0
   t.mock.method(globalThis, 'fetch', async (url, options) => {
@@ -206,7 +206,7 @@ test('two bad drafts play the current question’s English scene', async (t) => 
     return completion({ ...draft, punchline: Array(17).fill('word').join(' ') })
   })
   const question = chapter.moments[2]
-  assert.equal(await improvise(chapter, question, input.said), question.english)
+  assert.equal(await improvise(chapter, question, input.said), null)
   assert.equal(attempts, 2)
 })
 
@@ -344,7 +344,7 @@ test('improvisation can use every gag on every question with the book meter sett
   }
 })
 
-test('broken responses always use the current question’s English scene', async (t) => {
+test('broken responses never act out a line the player did not say', async (t) => {
   let message
   t.mock.method(globalThis, 'fetch', async () => Response.json(message))
   for (const changes of [
@@ -362,7 +362,7 @@ test('broken responses always use the current question’s English scene', async
     message = { ...other, ...changes }
     assert.equal(validReply(message), false)
     for (const question of chapter.moments)
-      assert.equal(await improvise(chapter, question, input.said), question.english)
+      assert.equal(await improvise(chapter, question, input.said), null)
   }
 })
 
@@ -378,11 +378,27 @@ test('a stalled response body aborts at six seconds, and cancellation stops an e
   t.mock.timers.tick(5999)
   assert.equal(request.aborted, false)
   t.mock.timers.tick(1)
-  assert.equal(await pending, q.english)
+  assert.equal(await pending, null)
   assert.equal(request.aborted, true)
   const session = new AbortController()
   const cancelled = improvise(chapter, q, input.said, session.signal)
   session.abort()
   assert.equal(request.aborted, true)
-  assert.equal(await cancelled, q.english)
+  assert.equal(await cancelled, null)
+})
+
+test('a mistake outside the book keeps its own joke instead of the scripted one', async (t) => {
+  const send = await endpoint(t)
+  t.mock.method(globalThis, 'fetch', async () =>
+    completion({
+      ...draft,
+      meant: 'wrong',
+      headline: 'Three coffees',
+      punchline: 'One for you. Two are in a meeting.',
+    }),
+  )
+  const order = async (said) => (await send({ chapter: 'darshini', question: 1, said })).json()
+  assert.equal((await order('Mooru coffee kodi')).meant, 'other')
+  assert.equal((await order('Eradu coffee kodi')).meant, 'other')
+  assert.equal((await order('Hathu kaapi kodi')).meant, 'wrong')
 })

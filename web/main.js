@@ -171,19 +171,20 @@ async function recordAnswer() {
     },
   })
   if (capture !== session) return
-  if (said === null) {
+  function retry() {
     const unavailable = voiceUnavailable()
     if (unavailable || blocked || missed) return offerTaps(unavailable || ui.micError)
     // One bad recording shouldn't take the mic away for the rest of the chapter.
     missed = true
     cancelMic()
-    return text('#teach', ui.micRetry)
+    text('#teach', ui.micRetry)
   }
-  missed = false
+  if (said === null) return retry()
   let reply = matchReply(chapter, question, said)
   if (!reply) {
     let outcome = await improvise(chapter, question, said, session.signal, onLimit)
     if (capture !== session) return
+    if (!outcome) return retry()
     if (outcome.live) {
       const set = locationFor(chapter, outcome)
       const shot = set === chapter ? primary : await screen(set, budget)
@@ -211,7 +212,9 @@ async function recordAnswer() {
     const scripted = replies(chapter, question).find((item) => item.outcome === outcome)
     reply = { id: scripted?.id ?? 'other', outcome }
   }
-  if (capture === session) answer({ ...reply, said })
+  if (capture !== session) return
+  missed = false
+  answer({ ...reply, said })
 }
 
 function makeReplies(options) {

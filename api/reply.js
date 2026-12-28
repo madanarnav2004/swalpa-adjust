@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import book from '../content/book.json' with { type: 'json' }
 import { liveCommands, validReply } from '../web/live.js'
+import { resembles } from '../web/match.js'
 import { withLimit } from './_lib/limit.js'
 
 export default withLimit(reply)
@@ -120,12 +121,15 @@ function genericPayment(text) {
   return text.replace(/\b(?:GPay|Google Pay|PhonePe|Paytm)\b/gi, 'UPI')
 }
 
-function playerReply(data, said) {
+function playerReply(data, { chapter, q, said }) {
   // Strip both writing fields before validating the five-field browser contract.
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null
   const { detail, literal, ...reply } = data
   if (![detail, literal].every((value) => typeof value === 'string' && value.trim())) return null
   if (!validReply(reply)) return null
+  // The scripted mistake has its own punchline, such as ten coffees. Someone who
+  // asked for three did not say that, so they get a joke about three.
+  if (reply.meant === 'wrong' && !resembles(chapter, q, 'wrong', said)) reply.meant = 'other'
   if (reply.meant === 'other') {
     reply.headline = genericPayment(reply.headline)
     reply.punchline = genericPayment(reply.punchline)
@@ -185,7 +189,7 @@ async function writeReply(turn, key, signal, retry) {
     const data = await response.json()
     const choice = data?.choices?.[0]
     if (choice?.finish_reason !== 'stop' || choice.message?.refusal) return null
-    return playerReply(JSON.parse(choice.message?.content), turn.said)
+    return playerReply(JSON.parse(choice.message?.content), turn)
   } catch {
     return null
   }

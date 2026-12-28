@@ -105,12 +105,12 @@ async function microphone(
   }
 }
 
-test('a late start cancels the five-second wait and gets a full 800 ms pause', async (t) => {
+test('a late start cancels the five-second wait and gets a full pause to think', async (t) => {
   const mic = await microphone(t)
   mic.advance(4800, 0)
   mic.listening()
   mic.advance(600, 0.08)
-  mic.advance(799, 0)
+  mic.advance(1399, 0)
   mic.listening()
   mic.advance(1, 0)
   await mic.ended(true)
@@ -132,16 +132,18 @@ test('speech over a noisy road stops after the road becomes audible again', asyn
   mic.advance(480, 0.12)
   mic.advance(520, 0.052)
   mic.advance(360, 0.11)
-  mic.advance(799, 0.05)
+  mic.advance(1399, 0.05)
   mic.listening()
   mic.advance(1, 0.05)
   await mic.ended(true)
 })
 
-test('eight seconds includes the wait before continuous speech', async (t) => {
+test('a late start still gets eight seconds of continuous speech', async (t) => {
   const mic = await microphone(t)
   mic.advance(4000, 0.02)
-  mic.advance(3999, 0.12)
+  // Two loud frames start the turn.
+  mic.advance(80, 0.12)
+  mic.advance(7999, 0.12)
   mic.listening()
   mic.advance(1, 0.12)
   await mic.ended(true)
@@ -237,7 +239,7 @@ test('an answer given before the mic settles still counts', async (t) => {
   const mic = await microphone(t)
   mic.advance(880, 0.09)
   mic.advance(80, 0.002)
-  mic.advance(799, 0.002)
+  mic.advance(1399, 0.002)
   mic.listening()
   mic.advance(1, 0.002)
   await mic.ended(true)
@@ -248,7 +250,7 @@ test('real speech from the first frame is heard through its own pauses', async (
   for (const rms of [0.08, 0.11, 0.06, 0.02, 0.07, 0.12, 0.05, 0.01, 0.08, 0.09])
     mic.advance(80, rms)
   mic.listening()
-  mic.advance(1000, 0.004)
+  mic.advance(1600, 0.004)
   await mic.ended(true)
 })
 
@@ -276,5 +278,33 @@ test('a phone that keeps Web Audio paused still records', async (t) => {
   mic.advance(4999, 0)
   mic.listening()
   mic.advance(1, 0)
+  await mic.ended(true)
+})
+
+test('a learner can stop between words without losing the rest', async (t) => {
+  const mic = await microphone(t)
+  mic.advance(400, 0.004)
+  mic.advance(480, 0.09)
+  mic.advance(1200, 0.004)
+  mic.listening()
+  mic.advance(480, 0.08)
+  mic.advance(1200, 0.004)
+  mic.listening()
+  mic.advance(360, 0.07)
+  mic.advance(1399, 0.004)
+  mic.listening()
+  mic.advance(1, 0.004)
+  await mic.ended(true)
+})
+
+test('a soft ending over traffic keeps the turn open', async (t) => {
+  const mic = await microphone(t)
+  mic.advance(1000, 0.04)
+  mic.advance(480, 0.12)
+  mic.advance(1000, 0.04)
+  mic.advance(400, 0.058)
+  mic.advance(1300, 0.04)
+  mic.listening()
+  mic.advance(100, 0.04)
   await mic.ended(true)
 })

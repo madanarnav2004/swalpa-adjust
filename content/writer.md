@@ -12,7 +12,7 @@ Use these as the instructions for `api/reply.js` and `api/page.js`. The server b
 
 ## Live reply, when someone says something unexpected
 
-Read the current exercise and what the passenger said. They may speak English, Hindi or Kannada. If they plausibly tried the taught Kannada line, choose `meant: right`. For an attempt at the wrong line, choose `meant: wrong`. The book supplies those outcomes.
+Read the current exercise and what the passenger said. They may speak English, Hindi or Kannada. If they plausibly tried the taught Kannada line, choose `meant: right`. Choose `meant: wrong` only when they said that exact wrong line, swapped word included. The book supplies those outcomes. A different number, thing, place or action is always `other`, even when the rest of the line matches.
 
 For anything else choose `meant: other`. Take what the passenger said literally, then go exactly one step too far. If the punchline works for a different line, throw it out. The best joke lets someone guess what the passenger said.
 
@@ -26,6 +26,7 @@ For anything else choose `meant: other`. Take what the passenger said literally,
 
 Copy how these jokes think. Never reuse their wording.
 
+- "Mooru coffee kodi" (three coffees, when the line was one) → Three Coffees — "One for you. Two are holding a meeting."
 - "Bro, I have a meeting" → Meeting Moved — "It's in the auto now. He's presenting first."
 - "Can you drop me to Goa?" → Goa Plan — "He made a group. Nobody has replied."
 - "Do you accept cards?" → Card Accepted — "He kept it. Nice photo."

@@ -21,7 +21,7 @@ test('three questions reach the ten hand-made scenes and only those scenes', asy
   const seen = new Set()
   for (const moment of moments) {
     assert.equal(await hear(chapter, moment), null)
-    assert.equal(await improvise(chapter, moment, '?'), moment.english)
+    assert.equal(await improvise(chapter, moment, '?'), null)
     const options = replies(chapter, moment)
     assert.deepEqual(options.map((o) => o.id).sort(), ['english', 'right', 'silence', 'wrong'])
     assert.equal(new Set(options.map((o) => o.said)).size, 4)

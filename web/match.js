@@ -39,6 +39,15 @@ function edits(a, b) {
   return row[b.length]
 }
 
+// A different number is a different order, however close the rest of the line is.
+const numbers = new Set(
+  'ondu eradu mooru naalku aidu aaru elu entu ombattu hattu'.split(' ').map(sound),
+)
+function otherNumber(phonetic, parts) {
+  const wanted = parts.map(sound).filter((word) => numbers.has(word))
+  return wanted.length > 0 && phonetic.some((word) => numbers.has(word) && !wanted.includes(word))
+}
+
 // Find the distinguishing words from the script before scoring the phrase.
 // An exact contrast takes priority even if a spelling rule joins two sounds.
 export function matchReply(chapter, question, said) {
@@ -71,6 +80,7 @@ export function matchReply(chapter, question, said) {
   if (right && right === wrong) return null
   if (right || wrong) {
     const i = right > wrong ? 0 : 1
+    if (otherNumber(phonetic, script[i])) return null
     if (edits(line, targets[i]) / targets[i].length <= 0.33) return get(i === 0 ? 'right' : 'wrong')
     return null
   }
@@ -83,4 +93,45 @@ export function matchReply(chapter, question, said) {
   if ([targets[2], ...variants].some((target) => edits(line, target) / target.length <= 0.22))
     return get('english')
   return null
+}
+
+// The fewest edits needed to find a word anywhere in a line, joined words included.
+function within(line, word) {
+  let row = new Array(line.length + 1).fill(0)
+  for (let i = 1; i <= word.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= line.length; j++)
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (word[i - 1] !== line[j - 1]))
+    row = next
+  }
+  return Math.min(...row)
+}
+
+// Could this be a rough hearing of that scripted line? Loose about spelling, but
+// the word that separates right from wrong has to be in there somewhere.
+export function resembles(chapter, question, id, said) {
+  const line = (key) => words(replies(chapter, question).find((option) => option.id === key).said)
+  const parts = line(id)
+  const other = line(id === 'right' ? 'wrong' : 'right')
+  const phonetic = words(said).map(sound)
+  const heard = phonetic.join('')
+  const target = parts.map(sound).join('')
+  if (!heard || otherNumber(phonetic, parts)) return false
+  const keys = parts.filter((word) => !other.includes(word)).map(sound)
+  return (
+    edits(heard, target) / target.length <= 0.5 &&
+    (keys.length === 0 || keys.some((key) => within(heard, key) / key.length <= 0.4))
+  )
+}
+
+// Saaras listens twice: once knowing the two lines in the book, once knowing
+// nothing. The first is better at telling those two apart, but it can bend any
+// other sentence into one of them. Only believe it when the second agrees.
+export function settle(chapter, question, guided, plain) {
+  if (!guided || !plain) return guided || plain || ''
+  const id = matchReply(chapter, question, guided)?.id
+  const open = matchReply(chapter, question, plain)?.id
+  if (id !== 'right' && id !== 'wrong') return plain
+  if (open === 'english') return plain
+  return open || resembles(chapter, question, id, plain) ? guided : plain
 }

@@ -233,6 +233,11 @@ export function speak(chapter, question) {
   }
 }
 
+// People pause inside a sentence they are still learning. Wait longer than a
+// breath before ending the turn, and time the limit from the first word.
+const pause = 1400
+const longest = 8000
+
 // The analyser never leaves the browser. MediaRecorder supplies a single native
 // file on stop, including the container metadata Safari writes at the end.
 function recordClip(stream, context, { signal, state, meter }) {
@@ -316,6 +321,12 @@ function recordClip(stream, context, { signal, state, meter }) {
     const threshold = background * 1.5 + 0.003
     meter(Math.min(1, Math.max(0, rms - threshold) * 10))
     if (rms <= threshold) {
+      // The end of a word is softer than its start. Once someone is talking,
+      // a fading syllable keeps the turn open and is not mistaken for the room.
+      if (heard && rms > background * 1.3 + 0.002) {
+        if (++loudFrames >= 2) speaking()
+        return
+      }
       background += (rms - background) * 0.12
       loudFrames = 0
       return
@@ -326,9 +337,13 @@ function recordClip(stream, context, { signal, state, meter }) {
     speaking()
   }
   function speaking() {
-    heard = true
+    if (!heard) {
+      heard = true
+      clearTimeout(deadline)
+      deadline = setTimeout(stop, longest)
+    }
     clearTimeout(quietTimer)
-    quietTimer = setTimeout(stop, 800)
+    quietTimer = setTimeout(stop, pause)
   }
   return new Promise((resolve, reject) => {
     fail = () => reject(new Error('Recording interrupted'))
@@ -345,7 +360,7 @@ function recordClip(stream, context, { signal, state, meter }) {
     }
     recorder.start()
     signal.addEventListener('abort', cancel, { once: true })
-    deadline = setTimeout(stop, 8000)
+    deadline = setTimeout(stop, longest)
     quietTimer = setTimeout(stop, 5000)
     if (analyser) interval = setInterval(sample, 40)
     state('listening', () => {
@@ -445,9 +460,9 @@ async function liveOutcome(chapter, question, said, signal, onLimit) {
     signal,
   })
   if (response.status === 429 && !signal.aborted) onLimit?.()
-  if (!response.ok) return question.english
+  if (!response.ok) return null
   const result = await response.json()
-  if (!validReply(result)) return question.english
+  if (!validReply(result)) return null
   if (result.meant !== 'other') return question[result.meant]
 
   const { gag, headline, punchline, mark } = result
@@ -459,9 +474,8 @@ async function liveOutcome(chapter, question, said, signal, onLimit) {
   return { gag, headline, punchline, mark, fare, live: true }
 }
 
-export async function improvise(chapter, question, said, signal, onLimit) {
-  const outcome = await within(6000, signal, (request) =>
-    liveOutcome(chapter, question, said, request, onLimit),
-  )
-  return outcome ?? question.english
+// null means there is no reply to play. Ask again rather than act out a line
+// the player never said.
+export function improvise(chapter, question, said, signal, onLimit) {
+  return within(6000, signal, (request) => liveOutcome(chapter, question, said, request, onLimit))
 }
