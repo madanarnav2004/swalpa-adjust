@@ -8,6 +8,8 @@ You say each line out loud in a 3D scene. Say one word wrong and the city acts o
 
 **[Play it](https://swalpa-adjust-alpha.vercel.app/)** in a phone browser, with sound on. No sign-up. If you can’t talk right now, you can tap the answers.
 
+**[Watch the demo](https://youtube.com/shorts/QE9v50-XCHM)** (1 min 49 s). First why it exists, then the game being played.
+
 ## At a glance
 
 **Ask in ten Indian languages:** Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Say or type your situation in any of them and you get the Kannada to say back. [See what we checked](#languages-checked).
