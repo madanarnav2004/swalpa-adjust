@@ -91,6 +91,20 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
     back,
     micAccess,
   })
+  // The cover shows the lesson as well as the auto: real situations, real lines.
+  $('#starters h2').textContent = ui.startersTitle
+  $('#starters div').append(
+    ...ui.starters.map(([id, number, when]) => {
+      const card = document.createElement('button')
+      const situation = document.createElement('span')
+      const line = document.createElement('b')
+      situation.textContent = when
+      line.textContent = playable(id).moments[number - 1].you.roman
+      card.append(situation, line)
+      card.onclick = () => play(id)
+      return card
+    }),
+  )
   const drawContents = () =>
     writeBook(book, done, (c) => {
       if (playable(c.id)) play(c.id)

@@ -102,6 +102,59 @@
   left: 0;
   right: 0;
 }
+#starters {
+  margin: 0 calc(var(--gutter) * -1) clamp(12px, 1.8vh, 18px);
+  color: #fff9ef;
+}
+#starters h2 {
+  padding-inline: var(--gutter);
+  font-size: clamp(16px, 4.5vw, 20px);
+  font-weight: 760;
+  line-height: 1.2;
+  text-shadow: 0 1px 7px #180b24;
+}
+#starters div {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px var(--gutter) 2px;
+  scrollbar-width: none;
+}
+#starters div::-webkit-scrollbar {
+  display: none;
+}
+#starters button {
+  flex: none;
+  text-align: left;
+  padding: 9px 14px 6px;
+  border-radius: 12px;
+  color: inherit;
+  background: #21172fe0;
+  border: 1px solid #ffffff38;
+}
+#starters span,
+#starters b {
+  display: block;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+#starters span {
+  font-size: 15px;
+  font-weight: 600;
+}
+#starters b {
+  color: var(--gold);
+  font-size: 19px;
+  font-weight: 800;
+}
+.searching #starters {
+  display: none;
+}
+@media (max-height: 600px) {
+  #starters {
+    display: none;
+  }
+}
 #playAuto {
   width: calc(100% - 4px);
   margin: 0 2px clamp(12px, 1.8vh, 18px);
@@ -679,5 +732,29 @@
 @media (max-width: 370px) {
   #situation:placeholder-shown {
     font-variation-settings: 'wdth' 75;
+  }
+}
+
+/* Keep the lesson cards clear of the auto on short phones and wide screens. */
+@media (max-height: 760px) {
+  #starters h2 {
+    display: none;
+  }
+}
+@media (min-width: 700px) and (min-height: 601px) {
+  #front:not(.searching) .searchbar {
+    display: flex;
+    flex-direction: column;
+    bottom: 3%;
+  }
+  #starters {
+    order: 1;
+    margin: 6px calc(50% - 48vw) 0;
+  }
+  #starters h2 {
+    display: none;
+  }
+  #starters div {
+    justify-content: safe center;
   }
 }

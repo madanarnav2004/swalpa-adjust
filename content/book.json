@@ -2624,7 +2624,7 @@
  },
  "ui": {
   "title": "Swalpa Adjust",
-  "autoButton": "Argue with the autowala",
+  "autoButton": "Say your first line",
   "externalMic": "For the mic, open this in Safari or Chrome",
   "copyLink": "Copy link",
   "sendCard": "Send this to that friend",
@@ -2636,6 +2636,16 @@
   },
   "home": {
    "tagline": "Learn Kannada before the Ejipura flyover is complete",
+   "startersTitle": "Learn what to say when you…",
+   "starters": [
+    ["darshini", 1, "order a coffee"],
+    ["rent", 1, "ask the rent"],
+    ["auto", 1, "need an auto"],
+    ["aunty", 1, "meet an aunty"],
+    ["bus", 2, "take the bus"],
+    ["veg", 1, "buy tomatoes"],
+    ["cop", 3, "get a fine"]
+   ],
    "question": "What's happening to you?",
    "speak": "Describe your situation",
    "board": {

@@ -69,7 +69,7 @@ All 200 outcomes across 20 chapters play in 3D and Lite. Auto Basics has ten han
 
 ### Auto Basics
 
-Tap **Argue with the autowala** above the search box or [open Auto Basics directly](https://swalpa-adjust-alpha.vercel.app/?play=auto). It has three questions and ten outcomes. Tap the microphone and say the gold line. **Can’t talk right now** switches to tap answers, including **Say nothing**. **Use mic** brings back the microphone. Tap the speech bubble to hear the driver again. If your phone blocks autoplay, tap **Tap to hear** for the first line.
+Tap **Say your first line** above the search box or [open Auto Basics directly](https://swalpa-adjust-alpha.vercel.app/?play=auto). It has three questions and ten outcomes. Tap the microphone and say the gold line. **Can’t talk right now** switches to tap answers, including **Say nothing**. **Use mic** brings back the microphone. Tap the speech bubble to hear the driver again. If your phone blocks autoplay, tap **Tap to hear** for the first line.
 
 If Instagram has no microphone access or you decline permission, the game opens the tap answers. Use **Copy link** to take the chapter to Safari or Chrome.
 
@@ -90,7 +90,7 @@ npm ci
 npm run dev
 ```
 
-Open the localhost link Vite prints. Try a typed English lookup or tap **Argue with the autowala**. Choose **Can’t talk right now**, then tap one of the answers. **Next** moves to the following question. Stop the server with Ctrl+C.
+Open the localhost link Vite prints. Try a typed English lookup or tap **Say your first line**. Choose **Can’t talk right now**, then tap one of the answers. **Next** moves to the following question. Stop the server with Ctrl+C.
 
 To try board reading, voice, translations, **Hear it** and semantic search, create a local file named `.env.local` beside `package.json`. Put `SARVAM_API_KEY=` followed by your own key on one line. Run `npm run dev:voice` instead of `npm run dev`. Only server code reads the key. Keep the file out of Git and never use a `VITE_` prefix for secrets. The mic needs localhost or HTTPS. For a phone, use a Vercel preview link.
 
