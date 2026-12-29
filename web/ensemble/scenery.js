@@ -170,7 +170,7 @@ export function scenery(scene, models, c, low) {
   if (c.decor === 'salon') board(ui.salon, 0, 2.276, -1.78, 1.11, 0.32, '#922138')
   if (c.decor === 'beds') board(ui.beds, 0.078, 2.338, -1.82, 1.58, 0.361, '#11545e')
   if (c.decor === 'pub') {
-    board(ui.pub, 0, 2.138, -1.486, 1.953, 0.791, '#132834', '#f7d64c')
+    board(c.sign ?? ui.pub, 0, 2.138, -1.486, 1.953, 0.791, '#132834', '#f7d64c')
     const lamp = new T.PointLight(0xff2658, 6, 4)
     place(set, lamp, -1.88, 2.4, -0.4)
   }

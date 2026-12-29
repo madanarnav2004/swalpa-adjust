@@ -1,3 +1,6 @@
+// The bonus lesson is playable but never counts towards the 20 planks.
+export const allPages = (book) => [...book.chapters, book.bonus]
+
 export const timing = Object.freeze({ listen: 0.4, take: 0.3, hold: 0.5, payoff: 0.5 })
 export function beats(duration) {
   const event = timing.listen + timing.take

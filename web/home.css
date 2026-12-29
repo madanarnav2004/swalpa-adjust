@@ -102,6 +102,24 @@
   left: 0;
   right: 0;
 }
+#skipToParty {
+  position: absolute;
+  z-index: 1;
+  top: max(12px, var(--head));
+  right: 12px;
+  min-height: 44px;
+  padding: 8px 12px 5px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff9efd9;
+  text-decoration: underline;
+  text-decoration-color: #ffcb4a;
+  text-underline-offset: 4px;
+  text-shadow: 0 1px 7px #180b24;
+}
+.searching #skipToParty {
+  display: none;
+}
 #starters {
   margin: 0 calc(var(--gutter) * -1) clamp(12px, 1.8vh, 18px);
   color: #fff9ef;

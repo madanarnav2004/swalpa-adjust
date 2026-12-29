@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>body{margin:0}canvas{display:block}</style>
+<canvas></canvas>
+<script type="module">
+  import '@fontsource-variable/anek-kannada/standard.css'
+  import book from '../../content/book.json'
+  import { makeFilm } from '../../web/finale/film.js'
+  const film = await makeFilm(document.querySelector('canvas'), {
+    traffic: book.chapters.find((c) => c.id === 'traffic'),
+    copy: book.ui.home.finale,
+    low: new URLSearchParams(location.search).has('low'),
+    from: 6,
+    total: 20,
+  })
+  film.resize(innerWidth, innerHeight, 1)
+  window.shoot = (t) => film.render(t)
+  window.ready = true
+</script>

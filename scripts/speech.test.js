@@ -27,7 +27,7 @@ test('only GET for numbered lines in playable chapters can reach the speech serv
     '/api/speak',
     '/api/speak?text=hello',
     '/api/speak?chapter=landlord&question=4',
-    '/api/speak?chapter=stag&question=1',
+    '/api/speak?chapter=stag&question=4',
     ...[
       '',
       '0',

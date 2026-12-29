@@ -75,6 +75,8 @@ If Instagram has no microphone access or you decline permission, the game opens 
 
 After a correct answer, **Say it wrong** lets you explore while keeping the mark. Use **Try again** after a miss. The third question leads to a report card with an optional **Final round** without hints. **Send this to that friend** shares your score and the direct link through the phone’s share menu. If sharing is unavailable, the game copies the same message or selects it for manual copying. Your answers stay off the card you send.
 
+**Skip to the party** at the top right plays the ending straight away. It also plays when you lay the last plank: the auto takes off, flies over the city and lands on Brigade Road, where everyone you argued with is dancing. Then a bouncer turns up with one [bonus lesson](https://swalpa-adjust-alpha.vercel.app/?play=stag), how to get free stag entry. [The film](web/finale/film.js) and [its music](web/finale/score.js) are made in code from the game's own models.
+
 Completing a chapter adds one plank. **See the flyover** returns to the landing. This browser saves completed chapter IDs when local storage is available. Replays keep the same plank.
 
 The auto driver speaks Kannada in Yashas’s voice from [Sarvam Bulbul v4 Flash](https://docs.sarvam.ai/api-reference/text-to-speech/convert). All 60 question recordings, including the 57 for the shared cast, work without a key or microphone. If a recording fails to load or decode, the game plays a short mumble made with Sound.

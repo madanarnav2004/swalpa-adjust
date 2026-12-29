@@ -25,6 +25,23 @@ const variations = {
   delivery: 0.966,
   vendor: 0.933,
   waiter: 0.968,
+  bouncer: 1.2,
+}
+
+// The bouncer is the broker's bigger brother. Same shades, black shirt.
+function blackShirt(scene) {
+  scene.traverse((m) => {
+    if (!m.isMesh) return
+    const colour = m.geometry.attributes.color
+    if (!colour) return
+    for (let i = 0; i < colour.count; i++) {
+      const r = colour.getX(i),
+        g = colour.getY(i),
+        b = colour.getZ(i)
+      if (b > g * 1.12 && r > g * 1.2) colour.setXYZ(i, g * 0.22, g * 0.2, g * 0.27)
+    }
+    colour.needsUpdate = true
+  })
 }
 
 export async function ensembleModels(c, low) {
@@ -36,7 +53,7 @@ export async function ensembleModels(c, low) {
         ? files[low ? './cast/crowd-driver-curls.glb' : './cast/driver-curls.glb']
         : key.startsWith('people-crowd-driver-')
           ? files['./cast/' + key.slice('people-'.length) + '.glb']
-          : files['./shared/' + key + '.glb']
+          : files['./shared/' + (key === 'people-bouncer' ? 'people-broker' : key) + '.glb']
     if (!url) throw new Error('Missing asset ' + key)
     const { scene } = await loader.loadAsync(url)
     scene.traverse((m) => {
@@ -57,6 +74,7 @@ export async function ensembleModels(c, low) {
         })
       }
     })
+    if (key === 'people-bouncer') blackShirt(scene)
     assets.set(key, scene)
   }
   function need(key) {

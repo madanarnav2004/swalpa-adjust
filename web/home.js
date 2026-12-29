@@ -1,5 +1,5 @@
 import './home.css'
-import { fill } from './engine.js'
+import { allPages, fill } from './engine.js'
 import { setupLookup } from './lookup.js'
 import { showSunset } from './sunset.js'
 
@@ -55,7 +55,7 @@ function writeBook(book, done, select) {
   }
 }
 
-export function openBook({ book, chapter, budget, reduced, start, leaveGame, micAccess }) {
+export function openBook({ book, chapter, budget, reduced, start, leaveGame, micAccess, sound }) {
   const front = $('#front')
   const done = progress(book)
   const ui = book.ui.home
@@ -63,11 +63,13 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
   let page = 'cover',
     savedScroll = 0,
     previous,
-    goTop = false
+    goTop = false,
+    celebrate = false,
+    party
   $('.masthead h1').textContent = title.replace(' ', '\n')
   $('.masthead p').textContent = ui.tagline
   const target = new URLSearchParams(location.search).get('play')
-  const playable = (id) => book.chapters.find((c) => c.id === id && c.speaker)
+  const playable = (id) => allPages(book).find((c) => c.id === id && c.speaker)
   const direct = playable(target)
   front.hidden = !!direct
   let panorama
@@ -83,6 +85,12 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
   if (!direct) showCover()
   $('#playAuto span').textContent = book.ui.autoButton
   $('#playAuto').onclick = () => play()
+  const total = book.chapters.length
+  function drawParty() {
+    $('#skipToParty').textContent = done.size === total ? ui.finale.again : ui.finale.open
+  }
+  $('#skipToParty').onclick = () => navigate('finale')
+  drawParty()
   const lookup = setupLookup({
     book,
     playable,
@@ -124,7 +132,8 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
     const state = { page: next, id, questionIndex }
     const link = '/?play=' + encodeURIComponent(id)
     // Refusing the landing mic shouldn't leave an empty lookup on the back stack.
-    if (fullGame && page === 'lookup') history.replaceState(state, '', link)
+    // Leaving the club goes to the flyover, not through the party again.
+    if (fullGame && (page === 'lookup' || page === 'finale')) history.replaceState(state, '', link)
     else history.pushState(state, '', fullGame ? link : location.href)
     display(next, id, questionIndex)
   }
@@ -135,8 +144,9 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
     }
     if (page === 'game') leaveGame()
     if (page === 'lookup') lookup.pause()
+    if (page === 'finale') party?.close()
     page = next
-    front.hidden = page === 'game'
+    front.hidden = page === 'game' || page === 'finale'
     const search = page === 'lookup'
     front.classList.toggle('searching', search)
     $('#results').hidden = $('#closeSearch').hidden = !search
@@ -147,6 +157,11 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
       return
     }
     document.title = title
+    if (page === 'finale') {
+      panorama?.refresh()
+      openFinale()
+      return
+    }
     front.scrollTop = page === 'cover' && !goTop ? savedScroll : 0
     if (page === 'cover') {
       showCover()
@@ -156,6 +171,19 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
       goTop = false
     }
     panorama?.refresh()
+  }
+  async function openFinale() {
+    const { openParty } = await import('./finale/party.js')
+    if (page !== 'finale') return
+    party = openParty({
+      book,
+      budget,
+      reduced,
+      sound,
+      laid: done.size,
+      leave: back,
+      bonus: () => play(book.bonus.id),
+    })
   }
   function play(id = chapter.id, index) {
     navigate('game', id, index)
@@ -183,12 +211,20 @@ export function openBook({ book, chapter, budget, reduced, start, leaveGame, mic
     },
     back,
     finish() {
+      // The last plank gets the whole film. Every other chapter returns to the bridge.
+      if (celebrate) {
+        celebrate = false
+        navigate('finale')
+        return
+      }
       goTop = true
       back()
     },
     complete(id) {
-      if (done.has(id)) return
+      if (done.has(id) || !book.chapters.some((c) => c.id === id)) return
       done.add(id)
+      celebrate = done.size === total
+      drawParty()
       try {
         localStorage.setItem(key, JSON.stringify([...done]))
       } catch {

@@ -1,7 +1,7 @@
 // Development only. Reuse the game camera and the actor rigs, without UI.
 import '@fontsource-variable/anek-kannada/standard.css'
 import { zipSync } from 'three/addons/libs/fflate.module.js'
-import { chapterScenes, beats } from '../../web/engine.js'
+import { allPages, chapterScenes, beats } from '../../web/engine.js'
 import { makeEnsemble } from '../../web/ensemble/stage.js'
 import { frameKey, shared, poseKey } from '../../web/catalog.js'
 import book from '../../content/book.json'
@@ -72,7 +72,7 @@ button.onclick = async () => {
   button.disabled = true
   await document.fonts.load('800 56px "Anek Kannada Variable"', 'ಶ್ರೀ Adjust')
   const requested = new URLSearchParams(location.search).getAll('chapter')
-  for (const c of book.chapters.filter(shared)) {
+  for (const c of allPages(book).filter(shared)) {
     if (requested.length && !requested.includes(c.id)) continue
     status.textContent = c.title
     await render(c)

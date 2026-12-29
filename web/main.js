@@ -1,7 +1,7 @@
 import './style.css'
 import { matchReply } from './match.js'
 import book from '../content/book.json'
-import { speak, hear, improvise, canRecord, within, reactionSound } from './voice.js'
+import { speak, hear, improvise, canRecord, within, reactionSound, soundContext } from './voice.js'
 import { autoLink, copyText, reportShare, sendReport } from './share.js'
 import { visits } from './visits.js'
 import { beats, replies, record, fill } from './engine.js'
@@ -641,7 +641,16 @@ async function start(selected, questionIndex) {
   }
 }
 game.hidden = true
-const home = openBook({ book, chapter: auto, budget, reduced, start, leaveGame, micAccess })
+const home = openBook({
+  book,
+  chapter: auto,
+  budget,
+  reduced,
+  start,
+  leaveGame,
+  micAccess,
+  sound: soundContext,
+})
 home.launch()
 // Check an existing denial without opening a permission prompt on entry.
 async function checkPermission() {

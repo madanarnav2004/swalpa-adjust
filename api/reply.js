@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import book from '../content/book.json' with { type: 'json' }
+import { allPages } from '../web/engine.js'
 import { liveCommands, validReply } from '../web/live.js'
 import { resembles } from '../web/match.js'
 import { withLimit } from './_lib/limit.js'
 
 export default withLimit(reply)
 
-const playable = book.chapters.filter((c) => c.speaker)
+const playable = allPages(book).filter((c) => c.speaker)
 const writer = readFileSync(join(process.cwd(), 'content/writer.md'), 'utf8')
 const rules = writer.match(/^## Always\b[\s\S]*?(?=^## New page)/m)?.[0].trim()
 if (!rules?.includes('## Live reply')) throw new Error('Missing live reply instructions')

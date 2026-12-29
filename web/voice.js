@@ -102,6 +102,7 @@ function prepare() {
 }
 const audio = prepare()
 
+export const soundContext = () => audio?.context
 export function reactionSound(command, ensemble) {
   return reactionTrack(audio?.context, command, ensemble)
 }

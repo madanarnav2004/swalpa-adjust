@@ -2509,7 +2509,10 @@
   "done": "You now know how to get free stag entry.",
   "but": "For two minutes.",
   "opens": "when all 20 planks are down",
-  "place": "club",
+  "place": "room",
+  "decor": "pub",
+  "sign": "NO STAGS",
+  "speaker": "prajwal_kn_narration",
   "who": "bouncer",
   "search": "club pub bar stag entry bouncer couple couples only cover charge guest list party night out nightclub",
   "silence": {
@@ -2600,7 +2603,7 @@
     "search": "cover charge expensive three thousand free entry club discount entry fee stag price",
     "checked_by": null,
     "right": {
-     "gag": "free",
+     "gag": "price:3000:0",
      "headline": "Free entry",
      "punchline": "You got in at 12:58. Everything shuts at one.",
      "mark": "10/10"
@@ -2646,6 +2649,22 @@
     ["veg", 1, "buy tomatoes"],
     ["cop", 3, "get a fine"]
    ],
+   "finale": {
+    "open": "Skip to the party",
+    "again": "Party again",
+    "skip": "Skip",
+    "leave": "Back to the flyover",
+    "road": "ಬ್ರಿಗೇಡ್ ರೋಡ್  BRIGADE ROAD",
+    "shops": ["CHURCH STREET", "MOMOS", "ಕಾಫಿ ₹420", "ಪುಸ್ತಕ", "50% OFF SINCE 1998", "NO PARKING. TRY MYSURU.", "WE CLOSE AT ONE", "SOFTY ₹40"],
+    "entry": "STAG ENTRY",
+    "price": "₹3,000",
+    "endTitle": "The End",
+    "end": "You finished before the flyover did. Brigade Road is yours.",
+    "early": "Lay all 20 planks and Brigade Road is yours.",
+    "twistTitle": "Almost",
+    "twist": "One bonus lesson left: how to get free stag entry at a club.",
+    "bonus": "Take the bonus lesson"
+   },
    "question": "What's happening to you?",
    "speak": "Describe your situation",
    "board": {
