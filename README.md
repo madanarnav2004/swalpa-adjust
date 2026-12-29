@@ -2,7 +2,11 @@
 
 Learn Kannada before the Ejipura flyover is complete.
 
-Swalpa Adjust is a voice-first comedy about everyday Bengaluru Kannada. You tell it what’s happening, learn a line, then practise in a 3D scene. Say one word wrong and the city acts out what you actually said.
+Swalpa Adjust teaches the Kannada you need in your first week in Bengaluru. Not a list of words. You finish knowing how to bargain with an auto driver, order one coffee at a darshini and get through a talk with your landlord.
+
+You say each line out loud in a 3D scene. Say one word wrong and the city acts out what you actually said. Ask for *hattu* coffee instead of *ond* and ten of them arrive.
+
+**[Play it](https://swalpa-adjust-alpha.vercel.app/)** in a phone browser, with sound on. No sign-up. If you can’t talk right now, you can tap the answers.
 
 ## At a glance
 
